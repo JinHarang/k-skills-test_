@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k-skills-test 놀이터</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+  :root {
+    --sky: #dff3ff; --cloud: #fff; --ink: #3d3a5c; --pink: #ff8fb3; --mint: #7ed9b6; --lemon: #ffdc6b; --grass: #bdebb0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    background: var(--sky); color: var(--ink); font: 17px/1.7 "Gowun Dodum", "Malgun Gothic", sans-serif; text-align: center;
+  }
+  main { width: 100%; max-width: 680px; padding: 40px 20px 24px; flex: 1; }
+  h1 { font: 400 clamp(34px, 8vw, 54px)/1.25 "Jua", sans-serif; margin: 0 0 6px; }
+  p { margin: 0; }
+  .bubble {
+    display: inline-block; position: relative; margin: 28px 0 8px; padding: 10px 22px;
+    background: var(--cloud); border: 3px solid var(--ink); border-radius: 999px; min-height: 52px;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; margin-left: -7px;
+    background: var(--cloud); border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg);
+  }
+  .train { display: block; width: min(340px, 90%); margin: 6px auto 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .train svg { display: block; width: 100%; height: auto; animation: bob 1.8s ease-in-out infinite; }
+  .train:active svg { transform: scale(.96); }
+  .track { height: 14px; margin: -4px auto 34px; max-width: 420px; background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 28px); border-top: 4px solid var(--ink); }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  .ticket {
+    display: flex; align-items: center; gap: 16px; text-align: left; text-decoration: none; color: inherit;
+    background: var(--cloud); border: 3px solid var(--ink); border-radius: 24px; padding: 18px 22px;
+    box-shadow: 0 7px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+  }
+  .ticket:hover { transform: translateY(-3px); box-shadow: 0 10px 0 var(--ink); }
+  .ticket:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
+  a:focus-visible, button:focus-visible { outline: 4px dashed var(--pink); outline-offset: 4px; }
+  .ticket b { display: block; font: 400 23px/1.4 "Jua", sans-serif; }
+  .ticket small { font-size: 15px; }
+  .icon { flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--lemon); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 28px; }
+  footer { width: 100%; background: var(--grass); border-top: 3px solid var(--ink); padding: 16px; font-size: 14px; }
+  footer a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>k-skills-test 놀이터</h1>
+  <p>k-skill로 이것저것 만들어 보는 작은 공간이에요.</p>
+
+  <div class="bubble" id="say" aria-live="polite">안녕하세요! 저를 눌러 보세요</div>
+
+  <button class="train" type="button" id="train" aria-label="꼬마 전철 누르기">
+    <svg viewBox="0 0 320 180" aria-hidden="true">
+      <g stroke="#3d3a5c" stroke-width="5" stroke-linejoin="round">
+        <path d="M30 60 Q30 22 76 22 H244 Q290 22 290 60 V132 Q290 150 270 150 H50 Q30 150 30 132 Z" fill="#7ed9b6"/>
+        <rect x="52" y="44" width="62" height="46" rx="14" fill="#fff"/>
+        <rect x="206" y="44" width="62" height="46" rx="14" fill="#fff"/>
+        <rect x="132" y="44" width="56" height="106" rx="14" fill="#ffdc6b"/>
+        <path d="M160 46 V148" fill="none"/>
+        <circle cx="86" cy="152" r="17" fill="#fff"/>
+        <circle cx="234" cy="152" r="17" fill="#fff"/>
+      </g>
+      <g fill="#3d3a5c">
+        <circle cx="72" cy="66" r="6"/><circle cx="96" cy="66" r="6"/>
+        <circle cx="224" cy="66" r="6"/><circle cx="248" cy="66" r="6"/>
+        <circle cx="86" cy="152" r="5"/><circle cx="234" cy="152" r="5"/>
+      </g>
+      <g fill="none" stroke="#3d3a5c" stroke-width="4" stroke-linecap="round">
+        <path d="M76 76 q8 8 16 0"/><path d="M228 76 q8 8 16 0"/>
+      </g>
+      <g fill="#ff8fb3">
+        <ellipse cx="64" cy="108" rx="14" ry="8"/><ellipse cx="256" cy="108" rx="14" ry="8"/>
+      </g>
+    </svg>
+  </button>
+  <div class="track"></div>
+
+  <a class="ticket" href="https://jinharang.github.io/seoul-subway-analysis/">
+    <span class="icon" aria-hidden="true">🚇</span>
+    <span>
+      <b>서울 지하철 시간대별 흐름</b>
+      <small>1~8호선의 승하차와 혼잡도를 지도와 그래프로 봐요</small>
+    </span>
+  </a>
+</main>
+<footer>
+  <a href="https://github.com/JinHarang/k-skills-test_">GitHub 저장소 보기</a>
+</footer>
+<script>
+  var lines = ["칙칙폭폭! 반가워요", "다음 역은 놀이터역입니다", "오늘도 좋은 하루 보내세요", "출입문 닫습니다~"];
+  var n = 0;
+  document.getElementById("train").addEventListener("click", function () {
+    document.getElementById("say").textContent = lines[n++ % lines.length];
+  });
+</script>
+</body>
+</html>
