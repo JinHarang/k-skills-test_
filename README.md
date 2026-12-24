@@ -1,10 +1,10 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 여섯 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 다섯 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 여섯 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘 아래 꼬마 전철이 다섯 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
 
 ## 작품
 
@@ -14,7 +14,6 @@
 | --- | --- | --- |
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건(2023도6411, 2025도36)의 기준을 카드 5장으로 비교합니다. | `law/cardnews/` |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편(금융·재테크 10편, 법률·부동산 10편) 중 하나를 고르면 기사 초안이 나옵니다. 고쳐서 저장하거나 파일로 받을 수 있습니다. | `law/article/` |
-| [YouTube 영상 넣기](https://jinharang.github.io/k-skills-test_/stock-lab/you.html) | 같은 영상을 세 가지 크기로 웹페이지에 넣어 본 연습입니다. | `stock-lab/you.html` |
 
 ### 다른 곳에 있는 것
 
@@ -36,12 +35,10 @@
 k-skills-test_/
 ├─ index.html              첫 페이지
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
-├─ law/
-│  ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
-│  ├─ article/             기사 쓰기 화면
-│  └─ blog-editor.html     예전 주소를 기사 쓰기 화면으로 연결
-└─ stock-lab/
-   └─ you.html             YouTube 영상 넣기
+└─ law/
+   ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
+   ├─ article/             기사 쓰기 화면
+   └─ blog-editor.html     예전 주소를 기사 쓰기 화면으로 연결
 ```
 
 `.nojekyll`은 GitHub Pages가 파일을 그대로 보여주게 하는 빈 파일입니다.
