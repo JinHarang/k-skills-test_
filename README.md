@@ -1,10 +1,10 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 일곱 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 여덟 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 일곱 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘 아래 꼬마 전철이 여덟 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
 
 ## 작품
 
@@ -24,6 +24,7 @@
 | [영사실](https://yeongsasil.onrender.com) | 함께 볼 사람과 기분에 맞춰 영화를 골라 줍니다. 박스오피스와 영화 달력도 있습니다. | 비공개 ([소개](https://github.com/JinHarang/movie-lab)) |
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 시간대별 승하차와 혼잡도를 지도와 그래프로 봅니다. | [공개](https://github.com/JinHarang/seoul-subway-analysis) |
 | [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. [시연 영상](https://jinharang.github.io/HSYH-shop/demo-video/%ED%97%A4%EC%9D%B4%EC%8B%9C_%EC%A7%81%EC%A0%91%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_hyperframes.mp4)(4분 18초)도 있습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
+| [눈 오는 날](https://jinharang.github.io/my-site/) | 한옥 마당에 눈이 내려 쌓이는 풍경입니다. 눈을 털고, 눈사람을 세우고, 김 서린 창에 편지를 쓸 수 있습니다. | [공개](https://github.com/JinHarang/my-site) |
 
 ## 알아 두기
 

@@ -13,6 +13,7 @@
     ['article', '기사 쓰기', '블로그 글로 기사 쓰기. 연필이 종이에 기사를 쓰는 그림'],
     ['shop', '캐릭터샵', '헤이시 HSYH 캐릭터샵. 쇼핑백에서 개구리와 분홍 별이 얼굴을 내민 그림'],
     ['assistant', '개인 비서', 'HSYH-D 인형 개인 비서. 개인 비서 화면 세 장'],
+    ['snow', '눈 오는 날', '눈 오는 날. 지붕에 눈이 쌓인 한옥과 감나무, 장독, 눈사람이 있는 마당 그림'],
   ].map(([id, name, alt]) => ({ id, name, alt, url: `assets/book/${id}.webp` }));
   const $ = id => document.getElementById(id), M = PAGES.length;
   const box = $('book3d'), book = $('bookPages'), glass = $('bookGlass'), zoom = $('bookZoom'), copy = $('bookCopy');
