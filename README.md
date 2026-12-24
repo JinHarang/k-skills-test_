@@ -12,7 +12,6 @@ k-skill로 만든 것들을 모아 두는 첫 페이지입니다. **모두 연�
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 승하차와 혼잡도. [코드](https://github.com/JinHarang/seoul-subway-analysis) |
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건 비교. 이미지 5장과 파워포인트는 `law/cardnews`에 있습니다. |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편을 주제로 새로 쓴 기사 초안을 고치고 저장합니다. 법령 검토는 서버가 필요해 공개 페이지에서는 되지 않습니다. |
-| [블로그 글쓰기 도우미](https://jinharang.github.io/k-skills-test_/law/blog-editor.html) | 초안을 고쳐 복사하거나 저장합니다. 참고한 블로그 글은 제목과 링크만 넣었습니다. |
 | [YouTube 영상 넣기 연습](https://jinharang.github.io/k-skills-test_/stock-lab/you.html) | 영상 퍼오기 연습 |
 
 ## 코드로 보는 것
