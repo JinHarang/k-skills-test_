@@ -11,7 +11,7 @@ k-skill로 만든 것들을 모아 두는 첫 페이지입니다. **모두 연�
 | [영사실](https://yeongsasil.onrender.com) | 영화 추천 사이트. 무료 서버라 처음 열 때 1분쯤 걸립니다. [소개](https://github.com/JinHarang/movie-lab) |
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 승하차와 혼잡도. [코드](https://github.com/JinHarang/seoul-subway-analysis) |
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건 비교. 이미지 5장과 파워포인트는 `law/cardnews`에 있습니다. |
-| [블로그 글쓰기 도우미](https://jinharang.github.io/k-skills-test_/law/blog-editor.html) | 초안을 고쳐 복사하거나 저장합니다. 글은 공개용으로 쓴 예시입니다. |
+| [블로그 글쓰기 도우미](https://jinharang.github.io/k-skills-test_/law/blog-editor.html) | 초안을 고쳐 복사하거나 저장합니다. 참고한 블로그 글은 제목과 링크만 넣었습니다. |
 | [YouTube 영상 넣기 연습](https://jinharang.github.io/k-skills-test_/stock-lab/you.html) | 영상 퍼오기 연습 |
 
 ## 코드로 보는 것
@@ -35,8 +35,8 @@ python -m venv .venv
 
 ### `law`: 법령 검토 서버
 
-`law-review-server.py`와 `blog-law-server.py`는 Claude Code와 한국 법령 MCP로 글을 검토하는 서버 코드입니다. 화면 파일은 다른 사람의 블로그 글이 들어 있어 뺐으므로 코드만 볼 수 있습니다. 법률 자문이 아닙니다.
+`law-review-server.py`와 `blog-law-server.py`는 Claude Code와 한국 법령 MCP로 글을 검토하는 서버 코드입니다. 화면 파일은 다른 사람의 블로그 글 내용을 옮긴 부분이 있어 뺐으므로 코드만 볼 수 있습니다. 법률 자문이 아닙니다.
 
 ## 뺀 것
 
-API 키, 다른 사람의 글과 사진, 회사 로고, 뉴스 발췌문은 올리지 않았습니다. 영사실 코드는 비공개입니다.
+API 키, 다른 사람의 글 본문과 사진, 회사 로고, 뉴스 발췌문은 올리지 않았습니다. 영사실 코드는 비공개입니다.
