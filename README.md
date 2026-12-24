@@ -14,16 +14,6 @@ k-skill로 만든 것들을 모아 두는 첫 페이지입니다. **모두 연�
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편을 주제로 새로 쓴 기사 초안을 고치고 저장합니다. 법령 검토는 서버가 필요해 공개 페이지에서는 되지 않습니다. |
 | [YouTube 영상 넣기 연습](https://jinharang.github.io/k-skills-test_/stock-lab/you.html) | 영상 퍼오기 연습 |
 
-## 코드로 보는 것
-
-### `maps`: 카카오 지도 연습
-
-`kakao-auction.html`과 `kakaomap.html`의 `YOUR_KAKAO_JAVASCRIPT_KEY`를 [카카오 디벨로퍼스](https://developers.kakao.com)에서 받은 JavaScript 키로 바꾸고, 여는 주소를 카카오 앱 설정에 등록하세요. 경매 자료는 법원이 공고한 내용을 2026년 12월 20일에 모은 것이라 지금과 다를 수 있습니다.
-
-### `law`: 법령 검토 서버
-
-`law-review-server.py`와 `blog-law-server.py`는 Claude Code와 한국 법령 MCP로 글을 검토하는 서버 코드입니다. 내 컴퓨터에서 쓰려면 `article/index.html`을 서버 파일 옆에 `한국법령_블로그_응용_예시.html`이라는 이름으로 복사하고 `python blog-law-server.py`를 실행하세요. 법률 자문이 아닙니다.
-
 ## 뺀 것
 
 API 키, 다른 사람의 글 본문과 사진, 회사 로고, 뉴스 발췌문은 올리지 않았습니다. 영사실 코드는 비공개입니다.
