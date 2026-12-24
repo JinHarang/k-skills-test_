@@ -1,130 +1,194 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>k-skills-test 놀이터</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
-<style>
-  :root {
-    --sky: #dff3ff; --cloud: #fff; --ink: #3d3a5c; --pink: #ff8fb3; --mint: #7ed9b6; --lemon: #ffdc6b; --grass: #bdebb0;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    background: var(--sky); color: var(--ink); font: 17px/1.7 "Gowun Dodum", "Malgun Gothic", sans-serif; text-align: center;
-  }
-  main { width: 100%; max-width: 680px; padding: 40px 20px 24px; flex: 1; }
-  h1 { font: 400 clamp(34px, 8vw, 54px)/1.25 "Jua", sans-serif; margin: 0 0 6px; }
-  p { margin: 0; }
-  .bubble {
-    display: inline-block; position: relative; margin: 28px 0 8px; padding: 10px 22px;
-    background: var(--cloud); border: 3px solid var(--ink); border-radius: 999px; min-height: 52px;
-  }
-  .bubble::after {
-    content: ""; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; margin-left: -7px;
-    background: var(--cloud); border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg);
-  }
-  .train { display: block; width: min(340px, 90%); margin: 6px auto 0; padding: 0; border: 0; background: none; cursor: pointer; }
-  .train svg { display: block; width: 100%; height: auto; animation: bob 1.8s ease-in-out infinite; }
-  .train:active svg { transform: scale(.96); }
-  .track { height: 14px; margin: -4px auto 34px; max-width: 420px; background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 28px); border-top: 4px solid var(--ink); }
-  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  .ticket {
-    display: flex; align-items: center; gap: 16px; text-align: left; text-decoration: none; color: inherit;
-    background: var(--cloud); border: 3px solid var(--ink); border-radius: 24px; padding: 18px 22px;
-    box-shadow: 0 7px 0 var(--ink); transition: transform .12s, box-shadow .12s;
-  }
-  .ticket:hover { transform: translateY(-3px); box-shadow: 0 10px 0 var(--ink); }
-  .ticket:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
-  a:focus-visible, button:focus-visible { outline: 4px dashed var(--pink); outline-offset: 4px; }
-  .ticket b { display: block; font: 400 23px/1.4 "Jua", sans-serif; }
-  .ticket small { font-size: 15px; }
-  .ticket + .ticket { margin-top: 20px; }
-  .icon { flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--lemon); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 28px; }
-  footer { width: 100%; background: var(--grass); border-top: 3px solid var(--ink); padding: 16px; font-size: 14px; }
-  footer a { color: inherit; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-</style>
+<meta name="description" content="k-skill로 만든 연습 작품 여섯 개를 한 노선에 모았어요. 주가, 영화, 지하철, 판례 카드뉴스, 기사 쓰기, 영상 넣기.">
+<meta name="theme-color" content="#8fd3f7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="k-skills-test 놀이터">
+<meta property="og:description" content="k-skill로 만든 연습 작품 여섯 개를 한 노선에 모았어요.">
+<meta property="og:url" content="https://jinharang.github.io/k-skills-test_/">
+<meta property="og:image" content="https://jinharang.github.io/k-skills-test_/assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+
+<header class="hero">
+  <div class="hero-copy">
+    <h1><span>k-skills-test</span> 놀이터</h1>
+    <p><a href="https://github.com/NomaDamas/k-skill">k-skill</a>로 만든 연습 작품 여섯 개를 한 노선에 모았어요. 궁금한 역을 골라 타 보세요.</p>
+  </div>
+  <svg class="cloud c1" viewBox="0 0 200 80" aria-hidden="true"><path d="M30 74a26 26 0 0 1 4-51 40 40 0 0 1 74-6 30 30 0 0 1 44 20 19 19 0 0 1 12 37z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 200 80" aria-hidden="true"><path d="M30 74a26 26 0 0 1 4-51 40 40 0 0 1 74-6 30 30 0 0 1 44 20 19 19 0 0 1 12 37z"/></svg>
+
+  <div class="yard">
+    <div class="rail" aria-hidden="true"></div>
+    <div class="ride" id="ride">
+      <p class="bubble" id="say" aria-live="polite">저를 눌러 보세요</p>
+      <button class="train" id="train" type="button" aria-label="꼬마 전철에게 말 걸기">
+        <svg viewBox="0 0 330 156" aria-hidden="true">
+          <g stroke="#25224d" stroke-width="6" stroke-linejoin="round">
+            <circle cx="86" cy="134" r="17" fill="#fff"/><circle cx="136" cy="134" r="17" fill="#fff"/><circle cx="226" cy="134" r="17" fill="#fff"/><circle cx="276" cy="134" r="17" fill="#fff"/>
+            <path d="M70 14H304Q322 14 322 32V112Q322 128 306 128H34Q8 128 9 102Q12 14 70 14Z" fill="#57c99a"/>
+            <path d="M10 98H322V112Q322 128 306 128H34Q8 128 10 98Z" fill="#ffd75e"/>
+            <path d="M66 32H112V78H34Q38 34 66 32Z" fill="#fff"/>
+            <rect x="136" y="32" width="48" height="96" rx="8" fill="#fff"/><path d="M160 32V128" fill="none"/>
+            <rect x="206" y="34" width="42" height="42" rx="10" fill="#fff"/><rect x="262" y="34" width="42" height="42" rx="10" fill="#fff"/>
+          </g>
+          <circle cx="58" cy="54" r="6" fill="#25224d"/><circle cx="90" cy="54" r="6" fill="#25224d"/>
+          <path d="M66 63q8 8 16 0" fill="none" stroke="#25224d" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="36" cy="90" rx="13" ry="7" fill="#ff8a78"/><ellipse cx="104" cy="90" rx="13" ry="7" fill="#ff8a78"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="stops" aria-label="작품 노선도">
+      <a href="#stock">주가</a>
+      <a href="#cinema">영화</a>
+      <a href="#subway">지하철</a>
+      <a href="#cards">판례 카드</a>
+      <a href="#article">기사 쓰기</a>
+      <a href="#video">영상 넣기</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <h1>k-skills-test 놀이터</h1>
-  <p>k-skill로 이것저것 만들어 보는 작은 공간이에요.</p>
+  <div class="rider" aria-hidden="true">
+    <svg viewBox="-2 -3 104 108">
+      <path d="M8 40Q8 5 50 5T92 40V82Q92 97 78 97H22Q8 97 8 82Z" fill="#fff" stroke="#fff" stroke-width="14"/>
+      <g stroke="#25224d" stroke-width="5" stroke-linejoin="round">
+        <path d="M8 40Q8 5 50 5T92 40V82Q92 97 78 97H22Q8 97 8 82Z" fill="#57c99a"/>
+        <path d="M8 70H92V82Q92 97 78 97H22Q8 97 8 82Z" fill="#ffd75e"/>
+        <path d="M20 38Q20 19 50 19T80 38V56H20Z" fill="#fff"/>
+      </g>
+      <circle cx="37" cy="37" r="4.5" fill="#25224d"/><circle cx="63" cy="37" r="4.5" fill="#25224d"/>
+      <path d="M43 44q7 7 14 0" fill="none" stroke="#25224d" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="24" cy="83" r="5" fill="#fff"/><circle cx="76" cy="83" r="5" fill="#fff"/>
+    </svg>
+  </div>
 
-  <div class="bubble" id="say" aria-live="polite">안녕하세요! 저를 눌러 보세요</div>
+  <section class="stop stock" id="stock" aria-labelledby="t-stock">
+    <div class="text">
+      <h2 id="t-stock">오늘 주가 어때?</h2>
+      <p>삼성전자, 네이버, 카카오의 지금 가격과 최근 5거래일 주가를 봐요. 뉴스와 영상, 날씨도 같은 화면에 나와요.</p>
+      <p class="go"><a class="btn" href="https://stock-friends.onrender.com">주가 보기</a></p>
+      <p class="wait">무료 서버라 처음 열 때 1분쯤 걸려요.</p>
+    </div>
+    <svg class="art" viewBox="0 0 560 420" role="img" aria-label="표정이 있는 빨간색, 파란색 주가 막대 다섯 개">
+      <g stroke="#25224d" stroke-width="6" stroke-linejoin="round"><circle cx="452" cy="66" r="38" fill="#ff8a78"/><path d="M420 128a22 22 0 0 1 3-44 34 34 0 0 1 63-4 25 25 0 0 1 36 18 16 16 0 0 1 6 30z" fill="#fff"/></g>
+      <g stroke="#25224d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M66 176V392M172 226V404M278 116V372M384 166V398M490 178V340"/>
+        <rect x="28" y="214" width="76" height="140" rx="16" fill="#ff6f61"/>
+        <rect x="134" y="262" width="76" height="108" rx="16" fill="#5b9df5"/>
+        <rect x="240" y="152" width="76" height="184" rx="16" fill="#ff6f61"/>
+        <rect x="346" y="204" width="76" height="152" rx="16" fill="#5b9df5"/>
+        <rect x="452" y="206" width="76" height="102" rx="16" fill="#ff6f61"/>
+      </g>
+      <g fill="#25224d"><circle cx="53" cy="248" r="5"/><circle cx="79" cy="248" r="5"/><circle cx="159" cy="298" r="5"/><circle cx="185" cy="298" r="5"/><circle cx="265" cy="188" r="5"/><circle cx="291" cy="188" r="5"/><circle cx="371" cy="240" r="5"/><circle cx="397" cy="240" r="5"/><circle cx="477" cy="240" r="5"/><circle cx="503" cy="240" r="5"/></g>
+      <g fill="none" stroke="#25224d" stroke-width="4.5" stroke-linecap="round"><path d="M58 258q8 8 16 0M164 314q8-8 16 0M270 198q8 8 16 0M376 256q8-8 16 0M482 250q8 8 16 0"/></g>
+    </svg>
+  </section>
 
-  <button class="train" type="button" id="train" aria-label="꼬마 전철 누르기">
-    <svg viewBox="0 0 320 180" aria-hidden="true">
-      <g stroke="#3d3a5c" stroke-width="5" stroke-linejoin="round">
-        <path d="M30 60 Q30 22 76 22 H244 Q290 22 290 60 V132 Q290 150 270 150 H50 Q30 150 30 132 Z" fill="#7ed9b6"/>
-        <rect x="52" y="44" width="62" height="46" rx="14" fill="#fff"/>
-        <rect x="206" y="44" width="62" height="46" rx="14" fill="#fff"/>
-        <rect x="132" y="44" width="56" height="106" rx="14" fill="#ffdc6b"/>
-        <path d="M160 46 V148" fill="none"/>
-        <circle cx="86" cy="152" r="17" fill="#fff"/>
-        <circle cx="234" cy="152" r="17" fill="#fff"/>
+  <section class="stop cinema" id="cinema" aria-labelledby="t-cinema">
+    <div class="text">
+      <h2 id="t-cinema">영사실</h2>
+      <p>누구와 어떤 기분으로 볼지 고르면 이유와 함께 영화를 골라 줘요. 박스오피스 순위와 영화 달력도 있어요.</p>
+      <p class="go"><a class="btn" href="https://yeongsasil.onrender.com">영화 고르기</a> <a href="https://github.com/JinHarang/movie-lab">소개 읽기</a></p>
+      <p class="wait">무료 서버라 처음 열 때 1분쯤 걸려요.</p>
+    </div>
+    <svg class="art" viewBox="0 0 560 420" role="img" aria-label="커튼이 열린 상영관에서 관객들이 빈 화면을 보고 있는 그림">
+      <path d="M96 60H464V292H96Z" fill="#fff3cf"/>
+      <text x="280" y="196" text-anchor="middle" class="art-title" fill="#25224d">뭐 볼까?</text>
+      <g stroke="#17143a" stroke-width="6" stroke-linejoin="round">
+        <path d="M20 40H132Q130 190 84 318H20Z" fill="#e2455a"/><path d="M540 40H428Q430 190 476 318H540Z" fill="#e2455a"/>
+        <path d="M58 44Q62 190 46 314M96 44Q96 190 66 314M502 44Q498 190 514 314M464 44Q464 190 494 314" fill="none"/>
+        <path d="M10 22H550V58Q528 84 505 58Q482 84 460 58Q437 84 415 58Q392 84 370 58Q347 84 325 58Q302 84 280 58Q258 84 235 58Q213 84 190 58Q168 84 145 58Q123 84 100 58Q78 84 55 58Q32 84 10 58Z" fill="#ff7484"/>
       </g>
-      <g fill="#3d3a5c">
-        <circle cx="72" cy="66" r="6"/><circle cx="96" cy="66" r="6"/>
-        <circle cx="224" cy="66" r="6"/><circle cx="248" cy="66" r="6"/>
-        <circle cx="86" cy="152" r="5"/><circle cx="234" cy="152" r="5"/>
+      <g fill="#8f86dd"><circle cx="120" cy="330" r="30"/><path d="M66 420Q66 362 120 362T174 420Z"/><circle cx="280" cy="322" r="30"/><path d="M226 420Q226 354 280 354T334 420Z"/><circle cx="440" cy="330" r="30"/><path d="M386 420Q386 362 440 362T494 420Z"/></g>
+    </svg>
+  </section>
+
+  <section class="stop subway" id="subway" aria-labelledby="t-subway">
+    <div class="text">
+      <h2 id="t-subway">서울 지하철 시간대별 흐름</h2>
+      <p>1~8호선이 언제 어디서 붐비는지 지도와 그래프로 봐요. 그래프는 2025년 평일 하루 평균이에요.</p>
+      <p class="go"><a class="btn" href="https://jinharang.github.io/seoul-subway-analysis/">붐비는 시간 보기</a> <a href="https://github.com/JinHarang/seoul-subway-analysis">코드 보기</a></p>
+    </div>
+    <figure class="art">
+      <svg viewBox="0 0 560 410" role="img" aria-label="평일 시간대별 승차와 하차 인원 그래프. 승차는 18시에 59만 6,296명, 하차는 8시에 67만 4,250명으로 가장 많다."><rect x="11" y="173" width="21" height="15" rx="4" fill="#25224d"/><rect x="38" y="155" width="21" height="33" rx="4" fill="#25224d"/><rect x="65" y="98" width="21" height="90" rx="4" fill="#25224d"/><rect x="92" y="79" width="21" height="109" rx="4" fill="#25224d"/><rect x="119" y="125" width="21" height="63" rx="4" fill="#25224d"/><rect x="146" y="145" width="21" height="43" rx="4" fill="#25224d"/><rect x="173" y="145" width="21" height="43" rx="4" fill="#25224d"/><rect x="200" y="142" width="21" height="46" rx="4" fill="#25224d"/><rect x="227" y="140" width="21" height="48" rx="4" fill="#25224d"/><rect x="254" y="138" width="21" height="50" rx="4" fill="#25224d"/><rect x="281" y="129" width="21" height="59" rx="4" fill="#25224d"/><rect x="308" y="116" width="21" height="72" rx="4" fill="#25224d"/><rect x="335" y="83" width="21" height="105" rx="4" fill="#25224d"/><rect x="362" y="55" width="21" height="133" rx="4" fill="#ff6f61"/><rect x="389" y="122" width="21" height="66" rx="4" fill="#25224d"/><rect x="416" y="137" width="21" height="51" rx="4" fill="#25224d"/><rect x="443" y="141" width="21" height="47" rx="4" fill="#25224d"/><rect x="470" y="151" width="21" height="37" rx="4" fill="#25224d"/><rect x="497" y="172" width="21" height="16" rx="4" fill="#25224d"/><rect x="524" y="184" width="21" height="4" rx="4" fill="#25224d"/><rect x="11" y="222" width="21" height="4" rx="4" fill="#fff"/><rect x="38" y="222" width="21" height="24" rx="4" fill="#fff"/><rect x="65" y="222" width="21" height="64" rx="4" fill="#fff"/><rect x="92" y="222" width="21" height="150" rx="4" fill="#ff6f61"/><rect x="119" y="222" width="21" height="93" rx="4" fill="#fff"/><rect x="146" y="222" width="21" height="53" rx="4" fill="#fff"/><rect x="173" y="222" width="21" height="46" rx="4" fill="#fff"/><rect x="200" y="222" width="21" height="46" rx="4" fill="#fff"/><rect x="227" y="222" width="21" height="50" rx="4" fill="#fff"/><rect x="254" y="222" width="21" height="47" rx="4" fill="#fff"/><rect x="281" y="222" width="21" height="52" rx="4" fill="#fff"/><rect x="308" y="222" width="21" height="60" rx="4" fill="#fff"/><rect x="335" y="222" width="21" height="79" rx="4" fill="#fff"/><rect x="362" y="222" width="21" height="117" rx="4" fill="#fff"/><rect x="389" y="222" width="21" height="82" rx="4" fill="#fff"/><rect x="416" y="222" width="21" height="48" rx="4" fill="#fff"/><rect x="443" y="222" width="21" height="42" rx="4" fill="#fff"/><rect x="470" y="222" width="21" height="38" rx="4" fill="#fff"/><rect x="497" y="222" width="21" height="22" rx="4" fill="#fff"/><rect x="524" y="222" width="21" height="9" rx="4" fill="#fff"/><text class="bar-label" x="48" y="212" text-anchor="middle">6시</text><text class="bar-label" x="210" y="212" text-anchor="middle">12시</text><text class="bar-label" x="372" y="212" text-anchor="middle">18시</text><text class="bar-label" x="507" y="212" text-anchor="middle">23시</text><text class="bar-label" x="549" y="42" text-anchor="end">18시에 59만 6,296명이 타요</text><text class="bar-label" x="11" y="402">8시에 67만 4,250명이 내려요</text></svg>
+      <figcaption>자료: 서울교통공사 역별 일별 시간대별 승하차인원</figcaption>
+    </figure>
+  </section>
+
+  <section class="stop cards" id="cards" aria-labelledby="t-cards">
+    <div class="text">
+      <h2 id="t-cards">판례 비교 카드뉴스</h2>
+      <p>피해자가 몰랐어도 스토킹일까요? 대법원 판결 2건의 기준을 카드 5장으로 비교해요. 법률 자문이 아닌 일반 정보예요.</p>
+      <p class="go"><a class="btn" href="law/cardnews/">카드 넘겨 보기</a> <a href="law/cardnews/%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4_%EC%8A%A4%ED%86%A0%ED%82%B9%ED%8C%90%EB%A1%80.pptx" download>파워포인트 받기</a></p>
+    </div>
+    <div class="art fan">
+      <img src="law/cardnews/5_%ED%95%B5%EC%8B%AC%EB%B9%84%EA%B5%90.png" alt="" width="1080" height="1350">
+      <img src="law/cardnews/2_%EC%9F%81%EC%A0%90.png" alt="" width="1080" height="1350">
+      <img src="law/cardnews/1_%EC%A0%9C%EB%AA%A9.png" alt="카드뉴스 첫 장: 피해자가 몰랐어도 스토킹일까?" width="1080" height="1350">
+    </div>
+  </section>
+
+  <section class="stop article" id="article" aria-labelledby="t-article">
+    <div class="text">
+      <h2 id="t-article">블로그 글로 기사 쓰기</h2>
+      <p>금융 글 10편과 법률 글 10편 가운데 하나를 고르면 기사 초안이 나와요. 고쳐서 저장하거나 파일로 받을 수 있어요.</p>
+      <p class="go"><a class="btn" href="law/article/">기사 써 보기</a></p>
+      <p class="wait">법령 검토는 따로 서버가 필요해서 이 사이트에서는 되지 않아요.</p>
+    </div>
+    <svg class="art" viewBox="0 0 560 420" role="img" aria-label="연필이 종이에 기사를 쓰고 있는 그림">
+      <g stroke="#25224d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M118 52L410 26L440 372L148 398Z" fill="#ffd75e"/>
+        <path d="M100 34H396V386H100Z" fill="#fff"/>
+        <path d="M136 176H360V262H136Z" fill="#a9defa"/>
+        <path d="M138 260L196 208L234 240L286 194L358 260Z" fill="#57c99a"/>
+        <path d="M136 294H360M136 322H346M136 350H238" fill="none"/>
+        <path d="M250 352L268 306L452 122L484 154L300 338Z" fill="#ff8a78"/><path d="M250 352L268 306L300 338Z" fill="#fff"/><path d="M430 144L452 122L484 154L462 176Z" fill="#cdbdf7"/>
       </g>
-      <g fill="none" stroke="#3d3a5c" stroke-width="4" stroke-linecap="round">
-        <path d="M76 76 q8 8 16 0"/><path d="M228 76 q8 8 16 0"/>
-      </g>
-      <g fill="#ff8fb3">
-        <ellipse cx="64" cy="108" rx="14" ry="8"/><ellipse cx="256" cy="108" rx="14" ry="8"/>
+      <g fill="#25224d"><rect x="134" y="70" width="216" height="24" rx="12"/><rect x="134" y="108" width="150" height="24" rx="12"/></g>
+    </svg>
+  </section>
+
+  <section class="stop video" id="video" aria-labelledby="t-video">
+    <div class="text">
+      <h2 id="t-video">YouTube 영상 넣기</h2>
+      <p>웹페이지에 영상을 넣는 연습이에요. 같은 영상을 세 가지 크기로 놓아 봤어요.</p>
+      <p class="go"><a class="btn" href="stock-lab/you.html">영상 보기</a></p>
+    </div>
+    <svg class="art" viewBox="0 0 560 420" role="img" aria-label="크기가 다른 영상 화면 세 개가 놓인 그림">
+      <g stroke="#25224d" stroke-width="6" stroke-linejoin="round">
+        <rect x="20" y="24" width="400" height="225" rx="22" fill="#fff"/><path d="M190 92L262 136L190 180Z" fill="#ff5d4a"/>
+        <rect x="236" y="216" width="256" height="144" rx="18" fill="#ffd75e"/><path d="M342 258L390 288L342 318Z" fill="#fff"/>
+        <rect x="96" y="298" width="160" height="90" rx="14" fill="#a9defa"/><path d="M162 322L194 343L162 364Z" fill="#fff"/>
       </g>
     </svg>
-  </button>
-  <div class="track"></div>
-
-  <a class="ticket" href="https://jinharang.github.io/seoul-subway-analysis/">
-    <span class="icon" aria-hidden="true">🚇</span>
-    <span>
-      <b>서울 지하철 시간대별 흐름</b>
-      <small>1~8호선의 승하차와 혼잡도를 지도와 그래프로 봐요</small>
-    </span>
-  </a>
-  <a class="ticket" href="https://yeongsasil.onrender.com">
-    <span class="icon" aria-hidden="true">🎬</span>
-    <span>
-      <b>영사실</b>
-      <small>오늘 볼 영화를 골라 줘요. 처음 열 때 1분쯤 걸려요</small>
-    </span>
-  </a>
-  <a class="ticket" href="https://stock-friends.onrender.com">
-    <span class="icon" aria-hidden="true">📈</span>
-    <span>
-      <b>오늘 주가 어때? (stock-friends)</b>
-      <small>주가와 뉴스, 날씨를 한 번에 봐요. 처음 열 때 1분쯤 걸려요</small>
-    </span>
-  </a>
-  <a class="ticket" href="law/cardnews/">
-    <span class="icon" aria-hidden="true">⚖️</span>
-    <span>
-      <b>판례 비교 카드뉴스</b>
-      <small>스토킹 대법원 판결 2건을 5장으로 비교해요</small>
-    </span>
-  </a>
-  <a class="ticket" href="law/article/">
-    <span class="icon" aria-hidden="true">📰</span>
-    <span>
-      <b>블로그 글로 기사 쓰기</b>
-      <small>글을 고르면 기사 초안이 나와요. 법령 검토는 제 컴퓨터에서만 돼요</small>
-    </span>
-  </a>
+  </section>
 </main>
+
 <footer>
-  <a href="https://github.com/JinHarang/k-skills-test_">GitHub 저장소 보기</a>
+  <div class="end">
+    <h2>저장소에 있는 파일</h2>
+    <dl>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/law/cardnews">law/cardnews</a></dt><dd>카드뉴스 웹페이지, 이미지 5장, 파워포인트</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/law/article">law/article</a></dt><dd>기사 쓰기 화면</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/stock-lab">stock-lab</a></dt><dd>YouTube 영상 넣기 연습</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/blob/main/index.html">index.html</a>, <a href="https://github.com/JinHarang/k-skills-test_/tree/main/assets">assets</a></dt><dd>지금 보는 첫 페이지</dd></div>
+    </dl>
+    <p>주가, 영사실, 지하철은 다른 곳에 있는 사이트로 연결돼요. 모두 연습용이고 실제 서비스가 아니에요.</p>
+    <p class="go"><a class="btn" href="https://github.com/JinHarang/k-skills-test_">GitHub에서 보기</a> <a href="#">맨 위로 가기</a></p>
+  </div>
 </footer>
-<script>
-  var lines = ["칙칙폭폭! 반가워요", "다음 역은 놀이터역입니다", "오늘도 좋은 하루 보내세요", "출입문 닫습니다~"];
-  var n = 0;
-  document.getElementById("train").addEventListener("click", function () {
-    document.getElementById("say").textContent = lines[n++ % lines.length];
-  });
-</script>
+
+<script src="assets/main.js"></script>
 </body>
 </html>
