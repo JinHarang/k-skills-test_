@@ -1,0 +1,4 @@
+.env
+node_modules
+.venv
+public/weather-player.js

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관악구 경매 출품 5건 · 500m 생활권</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap">
+<style>
+  :root {
+    --baize: #23403a;      /* 경매장 펠트 */
+    --baize-soft: #cfdcd4;
+    --paper: #f1efe8;      /* 아이보리 카탈로그 용지 */
+    --paper-deep: #e4e1d6;
+    --ink: #1c1f1d;
+    --muted: #5d625e;
+    --rule: #cbc6b8;
+    --brass: #b8913f;      /* 낙찰 패들 황동색 */
+    --oxblood: #7a1f2b;    /* 도장 색 */
+    --serif: "Nanum Myeongjo", "Batang", serif;
+    --sans: Pretendard, "Malgun Gothic", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+  :focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+
+  .page { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); height: 100%; }
+
+  /* 지도 영역 */
+  .map-col { position: relative; min-width: 0; }
+  #map { position: absolute; inset: 0; }
+  .map-tools { position: absolute; top: 14px; left: 14px; z-index: 2; display: flex; gap: 0; }
+  .map-tools button {
+    font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--ink); margin-right: -1px;
+  }
+  .map-tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .tag {
+    background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+    padding: 4px 9px; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateY(-4px);
+    box-shadow: 0 2px 0 rgba(28, 31, 29, .18);
+  }
+  .tag.sel { background: var(--brass); }
+
+  /* 카탈로그 사이드 */
+  .side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--ink); }
+  .head { background: var(--baize); color: var(--paper); padding: 22px 26px 18px; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.3; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .head p { margin: 0; color: var(--baize-soft); font-size: 13px; max-width: 52ch; }
+
+  .ledger { flex: 0 0 auto; overflow: auto; max-height: 42%; background: var(--paper); border-bottom: 2px solid var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  th { position: sticky; top: 0; z-index: 1; background: var(--paper); font-weight: 600; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--ink); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td .addr { display: block; color: var(--muted); font-size: 12px; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: var(--paper-deep); }
+  tr.row.sel td { background: var(--paper-deep); }
+  tr.row.sel td:first-child { box-shadow: inset 4px 0 0 var(--brass); }
+  .lot {
+    display: inline-grid; place-items: center; width: 30px; height: 30px;
+    border: 1.5px solid var(--ink); font-family: var(--serif); font-weight: 700; font-size: 14px;
+    background: var(--paper);
+  }
+  tr.row.sel .lot { background: var(--brass); }
+  .ratio { color: var(--oxblood); font-weight: 700; }
+
+  .detail { flex: 1 1 auto; overflow: auto; padding: 22px 26px 30px; }
+  .detail h2 { font-family: var(--serif); font-weight: 700; font-size: 22px; margin: 0 0 2px; line-height: 1.3; }
+  .detail .sub { color: var(--muted); margin: 0 0 16px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; margin: 0 0 20px; border-top: 1px solid var(--ink); }
+  dt, dd { padding: 8px 0; border-bottom: 1px dotted var(--rule); margin: 0; }
+  dt { color: var(--muted); padding-right: 24px; }
+  dd { font-variant-numeric: tabular-nums; }
+  dd.strong { font-weight: 700; color: var(--oxblood); }
+  h3 { font-family: var(--serif); font-size: 15px; margin: 16px 0 4px; }
+  .amen { margin: 0 0 6px; padding: 0; list-style: none; }
+  .amen li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 6px 0; border-bottom: 1px dotted var(--rule);
+  }
+  .amen li .n { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .amen .none { color: var(--muted); display: block; padding: 6px 0; }
+  .detail a { color: var(--ink); text-underline-offset: 3px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 20px; }
+  .error { padding: 26px; color: var(--oxblood); font-weight: 700; }
+  .detail.enter { animation: settle 260ms ease-out; }
+  @keyframes settle { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 880px) {
+    .page { grid-template-columns: 1fr; grid-template-rows: 52vh auto; height: auto; }
+    .map-col { min-height: 52vh; }
+    .side { border-left: 0; border-top: 2px solid var(--ink); }
+    .ledger { max-height: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="map-col">
+    <div id="map" role="region" aria-label="출품 물건 지도"></div>
+    <div class="map-tools">
+      <button type="button" id="btnAll">전체 보기</button>
+      <button type="button" id="btnRing" aria-pressed="true">500m 범위 표시</button>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="head">
+      <h1>관악구 경매 출품 5건</h1>
+      <p>최저가율이 낮은 순서로 올렸습니다. 출품 한 점마다 반경 500m 안의 생활 시설을 함께 적었습니다.</p>
+    </div>
+    <div class="ledger">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">번호</th>
+            <th scope="col">물건</th>
+            <th scope="col" class="num">감정가</th>
+            <th scope="col" class="num">최저가</th>
+            <th scope="col" class="num">최저가율</th>
+            <th scope="col" class="num">매각</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </aside>
+</div>
+
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_JAVASCRIPT_KEY&libraries=clusterer&autoload=false"></script>
+<script>
+(function () {
+  "use strict";
+
+  var DATA_URL = "auction-data.json";
+  var BRASS = "#b8913f", INK = "#1c1f1d", BAIZE = "#23403a";
+  var CATS = ["subway", "convenienceStore", "school", "hospital"];
+
+  var items = [];
+  var map, clusterer, ring, overlay = null;
+  var markers = [];          // { marker, normalImg, selImg }
+  var sel = -1;
+  var ringOn = true;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+
+  // 1,227,175,230원 → "12억 2717만원"
+  function won(n) {
+    var eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4);
+    if (eok === 0) return man.toLocaleString() + "만원";
+    return eok + "억 " + (man ? man.toLocaleString() + "만" : "") + "원";
+  }
+  function pct(min, appr) { return Math.round((min / appr) * 100) + "%"; }
+  function saleLabel(it) { return it.saleDate.slice(5).replace("-", "/") + " " + it.saleTime; }
+
+  // 마커: 출품 번호가 적힌 경매 패들 (SVG data URL)
+  function pinSrc(n, active) {
+    var fill = active ? BRASS : BAIZE;
+    var ink = active ? INK : "#ffffff";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 30 38">' +
+      '<path d="M15 1C7.3 1 1 7.2 1 14.9 1 25 15 37 15 37s14-12 14-22.1C29 7.2 22.7 1 15 1z" fill="' + fill + '" stroke="' + INK + '" stroke-width="1.2"/>' +
+      '<text x="15" y="19.5" font-family="Nanum Myeongjo, serif" font-size="13" font-weight="700" fill="' + ink + '" text-anchor="middle">' + n + '</text></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function renderRows() {
+    var tbody = $("rows");
+    tbody.innerHTML = "";
+    items.forEach(function (it, i) {
+      var tr = document.createElement("tr");
+      tr.className = "row";
+      tr.tabIndex = 0;
+      tr.setAttribute("data-i", i);
+      tr.innerHTML =
+        '<td><span class="lot">' + (i + 1) + '</span></td>' +
+        '<td>' + esc(it.caseNumber) + '<span class="addr">' + esc(it.address) + '</span></td>' +
+        '<td class="num">' + won(it.appraisedPrice) + '</td>' +
+        '<td class="num">' + won(it.minimumSalePrice) + '</td>' +
+        '<td class="num ratio">' + pct(it.minimumSalePrice, it.appraisedPrice) + '</td>' +
+        '<td class="num">' + esc(saleLabel(it)) + '</td>';
+      tr.addEventListener("click", function () { select(i, true); });
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i, true); }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderDetail(i) {
+    var it = items[i], n = it.nearby500m || {};
+    var html = '<h2>' + (i + 1) + '번 출품 · ' + esc(it.caseNumber) + '</h2>' +
+      '<p class="sub">' + esc(it.usage) + ' · ' + esc(it.address) + '</p>' +
+      '<dl>' +
+        '<dt>감정가</dt><dd>' + won(it.appraisedPrice) + '</dd>' +
+        '<dt>최저매각가</dt><dd class="strong">' + won(it.minimumSalePrice) + ' (' + pct(it.minimumSalePrice, it.appraisedPrice) + ')</dd>' +
+        '<dt>매각기일</dt><dd>' + esc(it.saleDate) + ' ' + esc(it.saleTime) + '</dd>' +
+        '<dt>좌표</dt><dd>' + it.latitude.toFixed(5) + ', ' + it.longitude.toFixed(5) + '</dd>' +
+      '</dl>';
+
+    CATS.forEach(function (k) {
+      var g = n[k];
+      if (!g) return;
+      html += '<h3>' + esc(g.label) + ' · 500m 내 ' + g.totalCount + '곳</h3>';
+      if (!g.items || g.items.length === 0) {
+        html += '<span class="none">500m 안에 없습니다.</span>';
+        return;
+      }
+      html += '<ul class="amen">' + g.items.slice(0, 3).map(function (x) {
+        return '<li><span>' + esc(x.name) + '</span><span class="n">' + x.distance_m + 'm</span></li>';
+      }).join("") + '</ul>';
+    });
+
+    html += '<p class="note">주변 시설은 Kakao Local 카테고리 검색(반경 500m, 가까운 순 상위 3곳)입니다. ' +
+      '<a href="' + esc(it.kakaoMapLink) + '" target="_blank" rel="noopener">카카오맵에서 위치 보기</a></p>';
+    var d = $("detail");
+    d.innerHTML = html;
+    d.classList.remove("enter");
+    void d.offsetWidth;
+    d.classList.add("enter");
+  }
+
+  function select(i, pan) {
+    sel = i;
+    var it = items[i];
+    var pos = new kakao.maps.LatLng(it.latitude, it.longitude);
+
+    document.querySelectorAll("tr.row").forEach(function (tr) {
+      var on = +tr.getAttribute("data-i") === i;
+      tr.classList.toggle("sel", on);
+      if (on) tr.scrollIntoView({ block: "nearest" });
+    });
+    markers.forEach(function (m, k) { m.marker.setImage(k === i ? m.selImg : m.normalImg); });
+
+    if (overlay) overlay.setMap(null);
+    overlay = new kakao.maps.CustomOverlay({
+      position: pos, yAnchor: 2.1, zIndex: 5,
+      content: '<div class="tag sel">최저 ' + won(it.minimumSalePrice) + '</div>',
+      map: map
+    });
+
+    ring.setCenter(pos);
+    ring.setMap(ringOn ? map : null);
+    if (pan) map.panTo(pos);
+
+    renderDetail(i);
+  }
+
+  function fitAll() {
+    var b = new kakao.maps.LatLngBounds();
+    items.forEach(function (it) { b.extend(new kakao.maps.LatLng(it.latitude, it.longitude)); });
+    map.setBounds(b, 60);
+  }
+
+  function showError(msg) {
+    $("detail").innerHTML = '<p class="error">' + esc(msg) + '</p>';
+  }
+
+  function init(data) {
+    items = data.items || [];
+    if (!items.length) { showError("표시할 물건이 없습니다."); return; }
+
+    renderRows();
+
+    kakao.maps.load(function () {
+      map = new kakao.maps.Map($("map"), { center: new kakao.maps.LatLng(items[0].latitude, items[0].longitude), level: 5 });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+
+      // 500m 반경 원 (선택한 출품 중심)
+      ring = new kakao.maps.Circle({
+        map: map, center: map.getCenter(), radius: 500,
+        strokeColor: BRASS, strokeWeight: 1.5, strokeOpacity: 0.9, strokeStyle: "shortdash",
+        fillColor: BRASS, fillOpacity: 0.08
+      });
+
+      // 클러스터러: 가까이 있는 출품 패들을 묶어서 보여줌
+      clusterer = new kakao.maps.MarkerClusterer({ map: map, averageCenter: true, minLevel: 7 });
+
+      items.forEach(function (it, i) {
+        var size = new kakao.maps.Size(30, 38), offset = new kakao.maps.Point(15, 38);
+        var normalImg = new kakao.maps.MarkerImage(pinSrc(i + 1, false), size, { offset: offset });
+        var selImg = new kakao.maps.MarkerImage(pinSrc(i + 1, true), size, { offset: offset });
+        var marker = new kakao.maps.Marker({
+          position: new kakao.maps.LatLng(it.latitude, it.longitude),
+          image: normalImg, title: it.caseNumber + " " + it.address
+        });
+        kakao.maps.event.addListener(marker, "click", function () { select(i, false); });
+        markers.push({ marker: marker, normalImg: normalImg, selImg: selImg });
+      });
+      clusterer.addMarkers(markers.map(function (m) { return m.marker; }));
+
+      $("btnAll").addEventListener("click", function () { fitAll(); });
+      $("btnRing").addEventListener("click", function () {
+        ringOn = !ringOn;
+        this.setAttribute("aria-pressed", String(ringOn));
+        if (sel >= 0) ring.setMap(ringOn ? map : null);
+      });
+
+      fitAll();
+      select(0, false);
+    });
+  }
+
+  fetch(DATA_URL)
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(init)
+    .catch(function (err) { showError("지도를 불러오지 못했습니다. README에 적힌 대로 카카오 지도 키를 넣어 주세요. (" + err.message + ")"); });
+})();
+</script>
+</body>
+</html>

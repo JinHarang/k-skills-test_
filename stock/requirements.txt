@@ -1,0 +1,5 @@
+certifi==2026.11.20
+curl_cffi==0.17.1
+pandas==3.1.2
+tzdata==2026.6
+yfinance==1.9.0

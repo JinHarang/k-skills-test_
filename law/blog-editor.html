@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로그 글쓰기 도우미</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#1a1d23;font:15px/1.6 "Malgun Gothic",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:20px}
+h1{grid-column:1/-1;margin:0;font-size:24px}
+h2{font-size:17px;margin:16px 0 8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+li.on{border-color:#2f5bea;background:#eef2ff}
+li span{flex:1;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer;border:1px solid #2f5bea;color:#2f5bea;background:#fff;border-radius:8px;padding:5px 14px;white-space:nowrap}
+section{background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:18px;align-self:start;position:sticky;top:16px}
+input,textarea{width:100%;font:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:10px;margin-bottom:10px}
+input{font-weight:700;font-size:17px}
+textarea{height:62vh;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+small{color:#667085}
+a{color:#2f5bea}
+@media(max-width:800px){main{grid-template-columns:1fr}section{position:static}}
+</style>
+</head>
+<body>
+<main>
+<h1>블로그 글쓰기 도우미</h1>
+<div id="list"></div>
+<section>
+<div id="ref"><small>왼쪽에서 [선택]을 누르면 초안이 여기에 표시됩니다.</small></div>
+<input id="title" aria-label="제목" placeholder="제목" disabled>
+<textarea id="body" aria-label="본문" placeholder="본문" disabled></textarea>
+<div class="row">
+<button id="copy">복사</button><button id="save">TXT로 저장</button><button id="reset">초안으로 되돌리기</button>
+<small id="status"></small>
+</div>
+<p><small>초안은 주제를 바탕으로 새로 쓴 글입니다. [ ] 부분을 채우고 사실관계를 확인한 뒤 게시하세요.</small></p>
+</section>
+</main>
+<script>
+// 공개용으로 직접 쓴 예시 글입니다.
+const posts=[{"category":"일상","title":"집에서 가계부 쓰는 법 세 가지","topic":"집에서 쉽게 쓰는 가계부","draftTitle":"가계부, 이렇게 시작했어요","draft":"가계부를 꾸준히 쓰는 방법을 정리했습니다.\n\n1. 쓴 돈은 그날 바로 적습니다.\n2. 항목은 다섯 개만 둡니다.\n3. 한 달에 한 번만 돌아봅니다.\n\n[내 경험을 한 문단 적어 주세요.]","url":"https://example.com/1"},{"category":"일상","title":"겨울 창가 화분 돌보기","topic":"겨울철 화분 관리","draftTitle":"겨울에도 화분이 잘 자라는 창가 만들기","draft":"겨울에는 물보다 찬바람을 먼저 살핍니다.\n\n[키우는 식물 이름]은 창문에서 한 뼘 떨어뜨려 두었습니다.\n\n[사진을 넣어 주세요.]","url":"https://example.com/2"},{"category":"여행","title":"기차로 떠나는 당일 여행 준비물","topic":"당일 기차 여행 준비","draftTitle":"가볍게 떠나는 당일 기차 여행","draft":"가방 하나로 다녀오는 당일 여행 준비물입니다.\n\n- 보조 배터리\n- 물\n- 얇은 겉옷\n\n[다녀온 곳과 날짜를 적어 주세요.]","url":"https://example.com/3"}];
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+let cur=null;
+const key=p=>"draft:"+p.url;
+function load(p){try{return JSON.parse(localStorage.getItem(key(p)))}catch(e){return null}}
+function note(t){$("status").textContent=t}
+function show(p){
+  const s=load(p);
+  $("title").value=s?s.title:p.draftTitle;
+  $("body").value=s?s.body:p.draft;
+  note(s?"이전에 수정한 내용을 불러왔습니다.":"새 초안입니다.");
+}
+for(const cat of new Set(posts.map(p=>p.category))){
+  $("list").append(el("h2",cat));
+  const ul=el("ul");
+  for(const p of posts.filter(x=>x.category===cat)){
+    const li=el("li"),b=el("button","선택");
+    b.onclick=()=>{
+      cur=p;
+      document.querySelectorAll("li").forEach(x=>x.classList.toggle("on",x===li));
+      const a=el("a","예시 링크");a.href=p.url;a.target="_blank";a.rel="noopener noreferrer";
+      $("ref").replaceChildren(el("small","주제: "+p.topic+" · "),a);
+      $("title").disabled=$("body").disabled=false;
+      show(p);
+    };
+    li.append(el("span",p.title),b);ul.append(li);
+  }
+  $("list").append(ul);
+}
+for(const id of ["title","body"])$(id).addEventListener("input",()=>{
+  try{localStorage.setItem(key(cur),JSON.stringify({title:$("title").value,body:$("body").value}));note("자동 저장됨")}
+  catch(e){note("자동 저장 실패: TXT로 저장해 주세요.")}
+});
+const text=()=>$("title").value+"\n\n"+$("body").value;
+$("copy").onclick=()=>{if(cur)navigator.clipboard.writeText(text()).then(()=>note("복사했습니다."),()=>note("복사 실패: 직접 선택해 복사하세요."))};
+$("save").onclick=()=>{
+  if(!cur)return;
+  const a=el("a");a.href=URL.createObjectURL(new Blob([text()],{type:"text/plain;charset=utf-8"}));
+  a.download=($("title").value.replace(/[\\/:*?"<>|]/g,"").trim()||"blog")+".txt";a.click();URL.revokeObjectURL(a.href);
+};
+$("reset").onclick=()=>{
+  if(!cur||!confirm("수정한 내용을 지우고 처음 초안으로 되돌릴까요?"))return;
+  localStorage.removeItem(key(cur));show(cur);
+};
+</script>
+</body>
+</html>
