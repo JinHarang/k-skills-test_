@@ -1,10 +1,10 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 다섯 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 여섯 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 다섯 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘 아래 꼬마 전철이 여섯 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
 
 ## 작품
 
@@ -22,6 +22,7 @@
 | [오늘 주가 어때?](https://stock-friends.onrender.com) | 삼성전자, 네이버, 카카오의 주가와 뉴스, 영상, 날씨를 한 화면에서 봅니다. | 비공개 |
 | [영사실](https://yeongsasil.onrender.com) | 함께 볼 사람과 기분에 맞춰 영화를 골라 줍니다. 박스오피스와 영화 달력도 있습니다. | 비공개 ([소개](https://github.com/JinHarang/movie-lab)) |
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 시간대별 승하차와 혼잡도를 지도와 그래프로 봅니다. | [공개](https://github.com/JinHarang/seoul-subway-analysis) |
+| [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
 
 ## 알아 두기
 
