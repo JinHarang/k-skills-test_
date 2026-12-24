@@ -23,7 +23,7 @@
 | [오늘 주가 어때?](https://stock-friends.onrender.com) | 삼성전자, 네이버, 카카오의 주가와 뉴스, 영상, 날씨를 한 화면에서 봅니다. | 비공개 |
 | [영사실](https://yeongsasil.onrender.com) | 함께 볼 사람과 기분에 맞춰 영화를 골라 줍니다. 박스오피스와 영화 달력도 있습니다. | 비공개 ([소개](https://github.com/JinHarang/movie-lab)) |
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 시간대별 승하차와 혼잡도를 지도와 그래프로 봅니다. | [공개](https://github.com/JinHarang/seoul-subway-analysis) |
-| [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
+| [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. [시연 영상](https://jinharang.github.io/HSYH-shop/demo-video/%ED%97%A4%EC%9D%B4%EC%8B%9C_%EC%A7%81%EC%A0%91%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_hyperframes.mp4)(4분 18초)도 있습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
 
 ## 알아 두기
 
