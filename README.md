@@ -1,10 +1,10 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 여섯 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 일곱 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 여섯 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘 아래 꼬마 전철이 일곱 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
 
 ## 작품
 
@@ -14,6 +14,7 @@
 | --- | --- | --- |
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건(2023도6411, 2025도36)의 기준을 카드 5장으로 비교합니다. | `law/cardnews/` |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편(금융·재테크 10편, 법률·부동산 10편) 중 하나를 고르면 기사 초안이 나옵니다. 고쳐서 저장하거나 파일로 받을 수 있습니다. | `law/article/` |
+| [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
 
 ### 다른 곳에 있는 것
 
@@ -28,6 +29,7 @@
 
 - **처음 열 때 느릴 수 있습니다.** 오늘 주가 어때?와 영사실은 무료 서버를 써서, 한동안 접속이 없었다면 1분쯤 걸립니다.
 - **법령 검토는 공개 사이트에서 되지 않습니다.** 기사 쓰기의 이 기능은 내 컴퓨터에서 따로 켜는 서버가 필요하고, 그 서버 코드는 이 저장소에 없습니다.
+- **개인 비서는 내려받을 수 없습니다.** 설치 파일과 프로그램 코드는 이 저장소에 올리지 않았습니다. 영상과 이미지 속 기록은 시연용이고, 영상의 목소리는 AI로 만들었습니다.
 - **카드뉴스는 일반 정보입니다.** 개별 사건의 법률 자문이 아닙니다. 두 판결 모두 2023. 7. 11. 개정 전 법률을 적용했습니다.
 
 ## 파일 구성
@@ -36,6 +38,7 @@
 k-skills-test_/
 ├─ index.html              첫 페이지
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
+├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
    ├─ article/             기사 쓰기 화면
