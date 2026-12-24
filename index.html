@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/book.css">
 </head>
 <body>
 
@@ -73,6 +74,26 @@
       <circle cx="24" cy="83" r="5" fill="#fff"/><circle cx="76" cy="83" r="5" fill="#fff"/>
     </svg>
   </div>
+
+  <section class="stop booth" id="book" aria-labelledby="t-book">
+    <div class="text">
+      <h2 id="t-book">그림책으로 먼저 볼까요?</h2>
+      <p>책장을 끌거나 눌러서 넘겨 보세요. 마음에 드는 역이 나오면 내리면 돼요.</p>
+    </div>
+    <div class="book3d" id="book3d">
+      <div class="tilt"><div class="pages" id="bookPages"><img class="full" src="assets/book/stock.webp" alt="오늘 주가 어때? 표정이 있는 빨간색, 파란색 주가 막대 다섯 개" width="1600" height="860" loading="lazy"></div></div>
+      <div class="zoom" id="bookZoom" aria-hidden="true"><div class="copy" id="bookCopy"></div></div>
+      <div class="glass" id="bookGlass" aria-hidden="true"></div>
+    </div>
+    <div class="book-bar">
+      <button type="button" id="bookPrev" aria-label="이전 장"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button>
+      <button type="button" id="bookNext" aria-label="다음 장"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button>
+      <span id="bookCount">1 / 7</span>
+      <span id="bookName" aria-live="polite">주가역</span>
+      <a class="btn" id="bookGo" href="#stock">이 역에서 내리기</a>
+      <button type="button" id="bookLens" aria-pressed="true">돋보기</button>
+    </div>
+  </section>
 
   <section class="stop stock" id="stock" aria-labelledby="t-stock">
     <div class="text">
@@ -187,8 +208,8 @@
     <div class="text">
       <h2 id="t-assistant">HSYH-D 인형 개인 비서</h2>
       <p>바탕화면에 사는 헤이시 인형을 누르면 개인 비서가 열려요. “내일 3시 치과”처럼 말하면 일정, 할 일, 가계부에 적어 줘요.</p>
-      <p class="go"><a class="btn" href="assistant/intro.mp4">소개 영상 보기</a></p>
-      <p class="wait">2분 14초이고 소리가 나와요. Windows용 연습 프로그램이라 여기서는 소개만 하고, 설치 파일은 올리지 않았어요.</p>
+      <p class="go"><a class="btn" href="https://jinharang.github.io/HSYH-D-web/">웹에서 써 보기</a> <a href="assistant/intro.mp4">소개 영상 보기</a> <a href="https://github.com/JinHarang/HSYH-D-web">코드 보기</a></p>
+      <p class="wait">웹 체험판은 AI 없이 정해진 규칙으로 답하고, 기록은 쓰는 브라우저에만 저장돼요. 소개 영상은 Windows용이고 소리가 나와요.</p>
     </div>
     <div class="art fan">
       <img src="assistant/ledger.webp" alt="" width="830" height="1360" loading="lazy">
@@ -207,11 +228,13 @@
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/assistant">assistant</a></dt><dd>개인 비서 소개 영상과 화면 이미지 3장</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/blob/main/index.html">index.html</a>, <a href="https://github.com/JinHarang/k-skills-test_/tree/main/assets">assets</a></dt><dd>지금 보는 첫 페이지</dd></div>
     </dl>
-    <p>주가, 영사실, 지하철, 캐릭터샵은 다른 곳에 있는 사이트로 연결돼요. 모두 연습용이고 실제 서비스가 아니에요.</p>
+    <p>주가, 영사실, 지하철, 캐릭터샵, 개인 비서는 다른 곳에 있는 사이트로 연결돼요. 모두 연습용이고 실제 서비스가 아니에요.</p>
+    <p>그림책의 책장 넘김과 돋보기는 <a href="https://github.com/MengTo/threeui">ThreeUI</a>의 Sketchbook을 고쳐 썼어요. <a href="assets/book/LICENSE-ThreeUI.txt">MIT 라이선스 보기</a></p>
     <p class="go"><a class="btn" href="https://github.com/JinHarang/k-skills-test_">GitHub에서 보기</a> <a href="#">맨 위로 가기</a></p>
   </div>
 </footer>
 
 <script src="assets/main.js"></script>
+<script src="assets/book.js"></script>
 </body>
 </html>

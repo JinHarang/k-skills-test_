@@ -75,7 +75,7 @@ footer::after { content: ""; position: absolute; left: calc(var(--line) - 36px);
 dl { margin: 28px 0 32px; max-width: 820px; }
 dl div { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 12px 0; border-top: 3px solid var(--ink); }
 dt { font-weight: 700; }
-.end > p { max-width: 38em; } .end > .go { margin-top: 32px; }
+.end > p { max-width: 38em; } .end > p + p { margin-top: 12px; } .end > .go { margin-top: 32px; }
 
 @media (max-width: 860px) {
   :root { --edge: 20px; --line: 38px; }

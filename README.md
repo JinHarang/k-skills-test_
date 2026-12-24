@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건(2023도6411, 2025도36)의 기준을 카드 5장으로 비교합니다. | `law/cardnews/` |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편(금융·재테크 10편, 법률·부동산 10편) 중 하나를 고르면 기사 초안이 나옵니다. 고쳐서 저장하거나 파일로 받을 수 있습니다. | `law/article/` |
-| [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
+| [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. [웹 체험판](https://jinharang.github.io/HSYH-D-web/)에서 설치 없이 써 볼 수 있습니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
 
 ### 다른 곳에 있는 것
 
@@ -29,7 +29,7 @@
 
 - **처음 열 때 느릴 수 있습니다.** 오늘 주가 어때?와 영사실은 무료 서버를 써서, 한동안 접속이 없었다면 1분쯤 걸립니다.
 - **법령 검토는 공개 사이트에서 되지 않습니다.** 기사 쓰기의 이 기능은 내 컴퓨터에서 따로 켜는 서버가 필요하고, 그 서버 코드는 이 저장소에 없습니다.
-- **개인 비서는 내려받을 수 없습니다.** 설치 파일과 프로그램 코드는 이 저장소에 올리지 않았습니다. 영상과 이미지 속 기록은 시연용이고, 영상의 목소리는 AI로 만들었습니다.
+- **개인 비서의 Windows용 프로그램은 내려받을 수 없습니다.** 대신 AI 없이 동작하는 웹 체험판이 있습니다. 영상과 이미지 속 기록은 시연용이고, 영상의 목소리는 AI로 만들었습니다.
 - **카드뉴스는 일반 정보입니다.** 개별 사건의 법률 자문이 아닙니다. 두 판결 모두 2023. 7. 11. 개정 전 법률을 적용했습니다.
 
 ## 파일 구성
@@ -59,3 +59,4 @@ k-skills-test_/
 - 판결 원문: [국가법령정보센터](https://www.law.go.kr)
 - 첫 페이지의 지하철 그래프: 서울교통공사 [역별 일별 시간대별 승하차인원](https://www.data.go.kr/data/15048032/fileData.do) (2025년 평일 평균)
 - 글꼴: Bagel Fat One, Gothic A1 (Google Fonts)
+- 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.
