@@ -16,19 +16,6 @@ k-skill로 만든 것들을 모아 두는 첫 페이지입니다. **모두 연�
 
 ## 코드로 보는 것
 
-### `stock`: 오늘 주가 어때?
-
-Node.js와 Python이 필요합니다. `stock` 폴더에서 실행합니다.
-
-```
-npm install
-npm run build:weather
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-```
-
-`.env.example`을 `.env`로 복사해 키 3개(공공데이터포털, YouTube, OpenWeather)를 넣고 `npm start`를 실행한 뒤 http://localhost:4310 을 엽니다. 시세는 실제보다 늦을 수 있으며 투자 권유가 아닙니다.
-
 ### `maps`: 카카오 지도 연습
 
 `kakao-auction.html`과 `kakaomap.html`의 `YOUR_KAKAO_JAVASCRIPT_KEY`를 [카카오 디벨로퍼스](https://developers.kakao.com)에서 받은 JavaScript 키로 바꾸고, 여는 주소를 카카오 앱 설정에 등록하세요. 경매 자료는 법원이 공고한 내용을 2026년 12월 20일에 모은 것이라 지금과 다를 수 있습니다.
