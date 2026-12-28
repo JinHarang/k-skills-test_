@@ -14,6 +14,7 @@
     ['shop', '캐릭터샵', '헤이시 HSYH 캐릭터샵. 쇼핑백에서 개구리와 분홍 별이 얼굴을 내민 그림'],
     ['assistant', '개인 비서', 'HSYH-D 인형 개인 비서. 개인 비서 화면 세 장'],
     ['snow', '눈 오는 날', '눈 오는 날. 지붕에 눈이 쌓인 한옥과 감나무, 장독, 눈사람이 있는 마당 그림'],
+    ['mongle', '몽글이', '몽글이 이야기. 연잎 개구리 몽글이 영상 장면 세 장'],
   ].map(([id, name, alt]) => ({ id, name, alt, url: `assets/book/${id}.webp` }));
   const $ = id => document.getElementById(id), M = PAGES.length;
   const box = $('book3d'), book = $('bookPages'), glass = $('bookGlass'), zoom = $('bookZoom'), copy = $('bookCopy');
