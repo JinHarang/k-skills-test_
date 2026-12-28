@@ -67,6 +67,7 @@ figcaption { margin-top: 12px; font-size: 15px; }
 .reel-list a:hover b, .reel-list a:focus-visible b { text-decoration: underline; }
 .reel-list img { display: block; box-sizing: content-box; width: calc(100% - 10px); aspect-ratio: 16 / 9; object-fit: contain; margin-bottom: 8px; border: 5px solid var(--ink); border-radius: 14px; background: var(--ink); }
 .reel-list span { white-space: nowrap; }
+.reel-list .wide { grid-column: 1 / -1; }
 
 /* 스크롤을 따라 선로를 달리는 전철 */
 .rider { position: absolute; z-index: 2; left: calc(var(--line) - 42px); top: 0; bottom: 0; width: 84px; pointer-events: none; }

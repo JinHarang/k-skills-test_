@@ -16,7 +16,7 @@
     ['snow', '눈 오는 날', '눈 오는 날. 지붕에 눈이 쌓인 한옥과 감나무, 장독, 눈사람이 있는 마당 그림'],
     ['weather', '날씨', '신림동 눈 예보. 눈 내리는 밤 날씨 영상 장면 세 장'],
     ['mongle', '몽글이', '몽글이 이야기. 연잎 개구리 몽글이 영상 장면 세 장'],
-    ['videos', '영상 모음', '영상 여섯 편. 뉴스, 차트, 릴스, 카드뉴스, 광고, 지도 영상의 장면'],
+    ['videos', '영상 모음', '영상 여섯 편과 스미싱 예방 영상. 뉴스, 차트, 릴스, 카드뉴스, 광고, 지도 영상의 장면'],
   ].map(([id, name, alt]) => ({ id, name, alt, url: `assets/book/${id}.webp` }));
   const $ = id => document.getElementById(id), M = PAGES.length;
   const box = $('book3d'), book = $('bookPages'), glass = $('bookGlass'), zoom = $('bookZoom'), copy = $('bookCopy');
