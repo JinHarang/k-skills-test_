@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>k-skills-test 놀이터</title>
-<meta name="description" content="k-skill로 만든 연습 작품 아홉 개를 한 노선에 모았어요. 주가, 영화, 지하철, 판례 카드뉴스, 기사 쓰기, 캐릭터샵, 개인 비서, 눈 오는 날, 몽글이.">
+<meta name="description" content="k-skill로 만든 연습 작품을 역 열한 개에 모았어요. 주가, 영화, 지하철, 판례 카드뉴스, 기사 쓰기, 캐릭터샵, 개인 비서, 눈 오는 날, 날씨, 몽글이, 영상 여섯 편.">
 <meta name="theme-color" content="#8fd3f7">
 <meta property="og:type" content="website">
 <meta property="og:title" content="k-skills-test 놀이터">
-<meta property="og:description" content="k-skill로 만든 연습 작품 아홉 개를 한 노선에 모았어요.">
+<meta property="og:description" content="k-skill로 만든 연습 작품을 역 열한 개에 모았어요.">
 <meta property="og:url" content="https://jinharang.github.io/k-skills-test_/">
 <meta property="og:image" content="https://jinharang.github.io/k-skills-test_/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
 <header class="hero">
   <div class="hero-copy">
     <h1><span>k-skills-test</span> 놀이터</h1>
-    <p><a href="https://github.com/NomaDamas/k-skill">k-skill</a>로 만든 연습 작품 아홉 개를 한 노선에 모았어요. 궁금한 역을 골라 타 보세요.</p>
+    <p><a href="https://github.com/NomaDamas/k-skill">k-skill</a>로 만든 연습 작품을 역 열한 개에 모았어요. 궁금한 역을 골라 타 보세요.</p>
   </div>
   <svg class="cloud c1" viewBox="0 0 200 80" aria-hidden="true"><path d="M30 74a26 26 0 0 1 4-51 40 40 0 0 1 74-6 30 30 0 0 1 44 20 19 19 0 0 1 12 37z"/></svg>
   <svg class="cloud c2" viewBox="0 0 200 80" aria-hidden="true"><path d="M30 74a26 26 0 0 1 4-51 40 40 0 0 1 74-6 30 30 0 0 1 44 20 19 19 0 0 1 12 37z"/></svg>
@@ -57,7 +57,9 @@
       <a href="#shop">캐릭터샵</a>
       <a href="#assistant">개인 비서</a>
       <a href="#snow">눈 오는 날</a>
+      <a href="#weather">날씨</a>
       <a href="#mongle">몽글이</a>
+      <a href="#videos">영상 모음</a>
     </nav>
   </div>
 </header>
@@ -90,7 +92,7 @@
     <div class="book-bar">
       <button type="button" id="bookPrev" aria-label="이전 장"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button>
       <button type="button" id="bookNext" aria-label="다음 장"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button>
-      <span id="bookCount">1 / 9</span>
+      <span id="bookCount">1 / 11</span>
       <span id="bookName" aria-live="polite">주가역</span>
       <a class="btn" id="bookGo" href="#stock">이 역에서 내리기</a>
       <button type="button" id="bookLens" aria-pressed="true">돋보기</button>
@@ -248,6 +250,19 @@
       <g fill="#fff"><circle cx="40" cy="60" r="6"/><circle cx="120" cy="30" r="4"/><circle cx="196" cy="70" r="5"/><circle cx="262" cy="28" r="6"/><circle cx="352" cy="44" r="4"/><circle cx="430" cy="24" r="6"/><circle cx="516" cy="60" r="5"/><circle cx="30" cy="170" r="4"/><circle cx="214" cy="140" r="4"/><circle cx="540" cy="150" r="6"/><circle cx="78" cy="112" r="3"/><circle cx="476" cy="104" r="3"/><circle cx="300" cy="84" r="3"/><circle cx="12" cy="262" r="5"/><circle cx="548" cy="262" r="4"/></g>
     </svg>
   </section>
+  <section class="stop tale forecast" id="weather" aria-labelledby="t-weather">
+    <div class="text">
+      <h2 id="t-weather">신림동 눈 예보</h2>
+      <p>눈 내리는 밤, 신림동 날씨를 알려 주는 8초 영상이에요. 기온이 바뀌고, 자막과 소리 막대가 목소리에 맞춰 움직여요.</p>
+      <p class="go"><a class="btn" href="weather/forecast.mp4">영상 보기</a> <a href="https://github.com/JinHarang/Weather-Lab">코드 보기</a></p>
+      <p class="wait">연습용 가상 예보예요. 세로 영상이고 소리가 나와요.</p>
+    </div>
+    <div class="art fan">
+      <img src="weather/slip.webp" alt="" width="720" height="1280" loading="lazy">
+      <img src="weather/caution.webp" alt="" width="720" height="1280" loading="lazy">
+      <img src="weather/snow.webp" alt="영상 첫 장면: 눈 덮인 산과 나무 위로 “오늘은 눈”, 예상 기온 영하 2도가 보인다" width="720" height="1280" loading="lazy">
+    </div>
+  </section>
   <section class="stop tale" id="mongle" aria-labelledby="t-mongle">
     <div class="text">
       <h2 id="t-mongle">몽글이 이야기</h2>
@@ -261,6 +276,23 @@
       <img src="mongle/hello.webp" alt="영상 첫 장면: 연잎 위의 개구리 인형 몽글이가 “안녕, 난 몽글이야~” 하고 인사한다" width="765" height="1360" loading="lazy">
     </div>
   </section>
+  <section class="stop reels" id="videos" aria-labelledby="t-videos">
+    <div class="text">
+      <h2 id="t-videos">영상 여섯 편</h2>
+      <p>뉴스부터 지도까지, 만든 순서대로 모았어요. 그림을 누르면 영상이 열려요.</p>
+      <p class="go"><a class="btn" href="videos/news.mp4">첫 편부터 보기</a> <a href="https://github.com/JinHarang/news-brief">코드 보기</a></p>
+      <p class="wait">모두 소리가 나와요. 뉴스와 차트의 숫자는 예시라서 실제 통계가 아니고, 광고 속 크림은 주문할 수 없어요.</p>
+      <p class="wait">지도 데이터: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+    </div>
+    <ol class="art reel-list">
+      <li><a href="videos/news.mp4"><img src="videos/news.webp" alt="뉴스 브리핑 장면: AI 반도체 수출 제목과 반도체 칩 그림" loading="lazy"><b>뉴스 브리핑 · 속보</b> <span>24초</span></a></li>
+      <li><a href="videos/chart.mp4"><img src="videos/chart.webp" alt="월별 신규 구독자 수 막대 차트" loading="lazy"><b>데이터 · 통계 차트</b> <span>16초</span></a></li>
+      <li><a href="videos/reel.mp4"><img src="videos/reel.webp" alt="“왜 이 영상, 3초면 끝?” 문구가 있는 세로 화면" loading="lazy"><b>릴스 · 쇼츠 자막</b> <span>15초</span></a></li>
+      <li><a href="videos/cardnews.mp4"><img src="videos/cardnews.webp" alt="“하루 20분 공부법” 표지와 시계 그림" loading="lazy"><b>카드뉴스 → 모션</b> <span>15초</span></a></li>
+      <li><a href="videos/promo.mp4"><img src="videos/promo.webp" alt="식물 잎이 둘러싼 수분 크림 용기" loading="lazy"><b>제품 · 홍보 광고</b> <span>15초</span></a></li>
+      <li><a href="videos/map.mp4"><img src="videos/map.webp" alt="강남역에서 한강공원으로 걸어가는 경로 지도" loading="lazy"><b>지도 · 동선 스토리</b> <span>18초</span></a></li>
+    </ol>
+  </section>
 </main>
 
 <footer>
@@ -271,6 +303,8 @@
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/law/article">law/article</a></dt><dd>기사 쓰기 화면</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/assistant">assistant</a></dt><dd>개인 비서 소개 영상과 화면 이미지 3장</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/mongle">mongle</a></dt><dd>몽글이 소개 영상과 장면 이미지 3장</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/weather">weather</a></dt><dd>신림동 눈 예보 영상과 장면 이미지 3장</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/videos">videos</a></dt><dd>영상 여섯 편과 장면 이미지 6장</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/blob/main/index.html">index.html</a>, <a href="https://github.com/JinHarang/k-skills-test_/tree/main/assets">assets</a></dt><dd>지금 보는 첫 페이지</dd></div>
     </dl>
     <p>주가, 영사실, 지하철, 캐릭터샵, 개인 비서, 눈 오는 날은 다른 곳에 있는 사이트로 연결돼요. 모두 연습용이고 실제 서비스가 아니에요.</p>

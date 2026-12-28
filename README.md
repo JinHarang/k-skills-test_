@@ -1,10 +1,10 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품 아홉 개를 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품을 역 열한 개에 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 아홉 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘 아래 꼬마 전철이 열한 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
 
 ## 작품
 
@@ -15,7 +15,9 @@
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건(2023도6411, 2025도36)의 기준을 카드 5장으로 비교합니다. | `law/cardnews/` |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편(금융·재테크 10편, 법률·부동산 10편) 중 하나를 고르면 기사 초안이 나옵니다. 고쳐서 저장하거나 파일로 받을 수 있습니다. | `law/article/` |
 | [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. [웹 체험판](https://jinharang.github.io/HSYH-D-web/)에서 설치 없이 써 볼 수 있습니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
+| [신림동 눈 예보](https://jinharang.github.io/k-skills-test_/#weather) | 눈 내리는 밤의 신림동 날씨를 알려 주는 세로 [영상](https://jinharang.github.io/k-skills-test_/weather/forecast.mp4)(8초)입니다. 연습용 가상 예보입니다. [코드](https://github.com/JinHarang/Weather-Lab)는 따로 있습니다. | `weather/` |
 | [몽글이 이야기](https://jinharang.github.io/k-skills-test_/#mongle) | 연잎 개구리 캐릭터 몽글이를 소개하는 세로 [영상](https://jinharang.github.io/k-skills-test_/mongle/intro.mp4)(50초)입니다. 캐릭터 시트의 이야기를 [Remotion](https://www.remotion.dev)으로 만들었습니다. 여기에는 영상과 장면 이미지만 있고, [코드](https://github.com/JinHarang/mongle-lab)는 따로 있습니다. | `mongle/` |
+| [영상 여섯 편](https://jinharang.github.io/k-skills-test_/#videos) | 만든 순서대로 [뉴스 브리핑 · 속보](https://jinharang.github.io/k-skills-test_/videos/news.mp4)(24초), [데이터 · 통계 차트](https://jinharang.github.io/k-skills-test_/videos/chart.mp4)(16초), [릴스 · 쇼츠 자막](https://jinharang.github.io/k-skills-test_/videos/reel.mp4)(15초), [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4)(15초), [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4)(15초), [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4)(18초)입니다. 뉴스와 차트의 숫자는 예시이고 실제 통계가 아닙니다. [코드](https://github.com/JinHarang/news-brief)는 따로 있습니다. | `videos/` |
 
 ### 다른 곳에 있는 것
 
@@ -41,7 +43,9 @@ k-skills-test_/
 ├─ index.html              첫 페이지
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
 ├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
+├─ weather/                신림동 눈 예보 영상과 장면 이미지 3장
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
+├─ videos/                 영상 여섯 편과 장면 이미지 6장
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
    ├─ article/             기사 쓰기 화면
@@ -61,6 +65,8 @@ k-skills-test_/
 - API 키, 다른 사람의 글 본문과 사진, 회사 로고, 뉴스 발췌문은 이 저장소에 올리지 않았습니다. 링크로 연결된 사이트에는 회사 로고나 뉴스 요약이 나올 수 있습니다.
 - 판결 원문: [국가법령정보센터](https://www.law.go.kr)
 - 첫 페이지의 지하철 그래프: 서울교통공사 [역별 일별 시간대별 승하차인원](https://www.data.go.kr/data/15048032/fileData.do) (2025년 평일 평균)
-- 글꼴: Bagel Fat One, Gothic A1 (Google Fonts), 몽글이 영상은 Jua (SIL OFL 1.1)
+- 글꼴: Bagel Fat One, Gothic A1 (Google Fonts), 몽글이 영상은 Jua, 영상 여섯 편은 Noto Sans KR (SIL OFL 1.1)
 - 몽글이 영상: 음악과 효과음은 외부 음원 없이 직접 합성했습니다. 배경과 말풍선 일부는 Remotion Elements를 고쳐 썼습니다.
+- 신림동 눈 예보: 자막, 소리 막대, 말풍선 등은 Remotion Elements를 고쳐 썼습니다.
+- 영상 여섯 편: 음악은 외부 음원 없이 직접 합성했습니다. 지도 영상의 지도와 경로는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) 데이터로 그렸습니다.
 - 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.
