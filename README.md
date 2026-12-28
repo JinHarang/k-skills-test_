@@ -17,7 +17,7 @@
 | [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. [웹 체험판](https://jinharang.github.io/HSYH-D-web/)에서 설치 없이 써 볼 수 있습니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
 | [신림동 눈 예보](https://jinharang.github.io/k-skills-test_/#weather) | 눈 내리는 밤의 신림동 날씨를 알려 주는 세로 [영상](https://jinharang.github.io/k-skills-test_/weather/forecast.mp4)(8초)입니다. 연습용 가상 예보입니다. [코드](https://github.com/JinHarang/Weather-Lab)는 따로 있습니다. | `weather/` |
 | [몽글이 이야기](https://jinharang.github.io/k-skills-test_/#mongle) | 연잎 개구리 캐릭터 몽글이를 소개하는 세로 [영상](https://jinharang.github.io/k-skills-test_/mongle/intro.mp4)(50초)입니다. 캐릭터 시트의 이야기를 [Remotion](https://www.remotion.dev)으로 만들었습니다. 여기에는 영상과 장면 이미지만 있고, [코드](https://github.com/JinHarang/mongle-lab)는 따로 있습니다. | `mongle/` |
-| [영상 여섯 편](https://jinharang.github.io/k-skills-test_/#videos) | 만든 순서대로 [뉴스 브리핑 · 속보](https://jinharang.github.io/k-skills-test_/videos/news.mp4)(24초), [데이터 · 통계 차트](https://jinharang.github.io/k-skills-test_/videos/chart.mp4)(16초), [릴스 · 쇼츠 자막](https://jinharang.github.io/k-skills-test_/videos/reel.mp4)(15초), [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4)(15초), [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4)(15초), [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4)(18초)입니다. 뉴스와 차트의 숫자는 예시이고 실제 통계가 아닙니다. [코드](https://github.com/JinHarang/news-brief)는 따로 있습니다. | `videos/` |
+| [영상 여섯 편](https://jinharang.github.io/k-skills-test_/#videos) | 영상마다 놀이가 하나씩 있는 [영상 놀이방](https://jinharang.github.io/k-skills-test_/videos/play/)이 있습니다. 만든 순서대로 [뉴스 브리핑 · 속보](https://jinharang.github.io/k-skills-test_/videos/news.mp4)(24초), [데이터 · 통계 차트](https://jinharang.github.io/k-skills-test_/videos/chart.mp4)(16초), [릴스 · 쇼츠 자막](https://jinharang.github.io/k-skills-test_/videos/reel.mp4)(15초), [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4)(15초), [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4)(15초), [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4)(18초)입니다. 뉴스와 차트의 숫자는 예시이고 실제 통계가 아닙니다. [코드](https://github.com/JinHarang/news-brief)는 따로 있습니다. | `videos/` |
 
 ### 다른 곳에 있는 것
 
@@ -45,7 +45,7 @@ k-skills-test_/
 ├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
 ├─ weather/                신림동 눈 예보 영상과 장면 이미지 3장
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
-├─ videos/                 영상 여섯 편과 장면 이미지 6장
+├─ videos/                 영상 여섯 편, 장면 이미지 6장, 영상 놀이방(play/)
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
    ├─ article/             기사 쓰기 화면
