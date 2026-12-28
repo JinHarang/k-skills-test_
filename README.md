@@ -15,7 +15,7 @@
 | [판례 비교 카드뉴스](https://jinharang.github.io/k-skills-test_/law/cardnews/) | 스토킹 대법원 판결 2건(2023도6411, 2025도36)의 기준을 카드 5장으로 비교합니다. | `law/cardnews/` |
 | [블로그 글로 기사 쓰기](https://jinharang.github.io/k-skills-test_/law/article/) | 블로그 글 20편(금융·재테크 10편, 법률·부동산 10편) 중 하나를 고르면 기사 초안이 나옵니다. 고쳐서 저장하거나 파일로 받을 수 있습니다. | `law/article/` |
 | [HSYH-D 인형 개인 비서](https://jinharang.github.io/k-skills-test_/#assistant) | 바탕화면의 헤이시 인형을 누르면 열리는 Windows용 개인 비서입니다. 일정, 할 일, 가계부, 노트를 기록합니다. [웹 체험판](https://jinharang.github.io/HSYH-D-web/)에서 설치 없이 써 볼 수 있습니다. 여기에는 [소개 영상](https://jinharang.github.io/k-skills-test_/assistant/intro.mp4)(2분 14초)과 화면 이미지만 있습니다. | `assistant/` |
-| [몽글이 이야기](https://jinharang.github.io/k-skills-test_/#mongle) | 연잎 개구리 캐릭터 몽글이를 소개하는 세로 [영상](https://jinharang.github.io/k-skills-test_/mongle/intro.mp4)(50초)입니다. 캐릭터 시트의 이야기를 [Remotion](https://www.remotion.dev)으로 만들었습니다. 여기에는 영상과 장면 이미지만 있습니다. | `mongle/` |
+| [몽글이 이야기](https://jinharang.github.io/k-skills-test_/#mongle) | 연잎 개구리 캐릭터 몽글이를 소개하는 세로 [영상](https://jinharang.github.io/k-skills-test_/mongle/intro.mp4)(50초)입니다. 캐릭터 시트의 이야기를 [Remotion](https://www.remotion.dev)으로 만들었습니다. 여기에는 영상과 장면 이미지만 있고, [코드](https://github.com/JinHarang/mongle-lab)는 따로 있습니다. | `mongle/` |
 
 ### 다른 곳에 있는 것
 
