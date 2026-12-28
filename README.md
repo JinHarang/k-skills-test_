@@ -1,10 +1,23 @@
 # k-skills-test 놀이터
 
-[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품을 역 열한 개에 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
+[k-skill](https://github.com/NomaDamas/k-skill)로 만든 연습 작품을 노선도의 역처럼 모아 둔 저장소입니다. **모두 연습용이며 실제 서비스가 아닙니다.**
 
 ### 바로 가기: https://jinharang.github.io/k-skills-test_/
 
-![하늘 아래 꼬마 전철이 열한 역이 있는 선로를 달리는 첫 페이지](assets/og.png)
+![하늘에 뜬 장난감 섬에서 꼬마 전철이 작품을 닮은 건물 사이를 도는 첫 페이지](assets/og.png)
+
+20초 [예고편](https://jinharang.github.io/k-skills-test_/videos/tour.mp4)도 있습니다.
+
+## 둘러보는 방법
+
+- **섬**: 건물을 누르면 그 역으로 갑니다. 끌면 섬이 돌아가고, 전철을 누르면 말을 합니다. 밤 풍경으로 바꿀 수 있습니다.
+- **역마다의 입체 장면**: 만지면 움직입니다. 주가 막대는 뛰고, 영사실은 막이 닫혔다 열리고, 지하철은 시각을 고를 수 있고, 텔레비전을 누르면 그 영상이 나옵니다.
+- **배경과 글씨**: 구름, 깃발, 가로등, 창문, 자동차, 풍선 같은 배경 그림과 제목 글자도 누르면 반응합니다. 풀밭을 누르면 꽃이 피고, 물에서는 물고기가 뛰고, 도로에는 차가 지나가고, 밤하늘에는 별똥별이 떨어집니다.
+- **옆 선로의 전철**: 스크롤하는 쪽으로 달립니다. 누르면 말을 합니다.
+- **그림책**: 책장을 끌어서 넘기며 역을 미리 봅니다. 돋보기로 크게 볼 수 있습니다.
+- **역명판**: 화면 아래 표지판으로 앞뒤 역을 오갑니다. 가운데를 누르면 노선도로 돌아갑니다.
+- **영상**: 페이지 안에서 바로 재생되고, 영상 일곱 편은 이어서 넘길 수 있습니다.
+- 3D를 쓸 수 없는 브라우저에서는 평면 노선도와 그림이 나옵니다. 기기에서 움직임 줄이기를 켜면 애니메이션이 멈춥니다.
 
 ## 작품
 
@@ -42,10 +55,14 @@
 k-skills-test_/
 ├─ index.html              첫 페이지
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
+│  ├─ island/              3D 섬(island.js), 역의 입체 장면(stations.js), 옆 선로의 전철(rider.js). island.min.js는 셋을 묶은 파일
+│  ├─ land.js              역마다의 배경 풍경
+│  ├─ play.js              배경, 글씨, 단추, 전철의 반응
+│  └─ book/                그림책 그림
 ├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
 ├─ weather/                신림동 눈 예보 영상과 장면 이미지 3장
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
-├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/)
+├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/), 텔레비전용 짧은 클립(clips/), 놀이터 예고편
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
    ├─ article/             기사 쓰기 화면
@@ -54,9 +71,31 @@ k-skills-test_/
 
 `.nojekyll`은 GitHub Pages가 파일을 그대로 보여주게 하는 빈 파일입니다.
 
+## 새 작품 추가하기
+
+`index.html`에 작품 구역 하나만 넣으면 됩니다. 파일 끝의 `</main>` 바로 위 주석에 복사할 견본이 있습니다. 노선도, 섬의 건물, 역명판, 그림책 책장, "역 열두 개" 같은 개수 문구는 저절로 늘어납니다.
+
+| 속성 | 뜻 |
+| --- | --- |
+| `id`, `data-name` | 주소와 역 이름 (꼭 필요) |
+| `style="--bg: #dff2ff"` | 바탕색. 배경 풍경의 색도 여기서 만들어집니다. |
+| `data-land` | 배경 풍경: `hills` `market` `theater` `city` `fair` `desk` `street` `room` `night` `alps` `pond` `studio` `sky` |
+| `data-scene` | 입체 장면. `frames`는 구역 안의 그림을 최대 4장까지 겹치지 않게 세웁니다. 전용 장면은 `stations.js`의 `SCENES`에 추가합니다. |
+| `data-line` | 그림책에 들어갈 짧은 설명. `\|`로 줄을 나눕니다. |
+| `data-build` | 섬에 놓을 건물 모양. 적지 않으면 집이 생깁니다. |
+| `data-book` | 미리 그린 책장(`assets/book/역이름.webp`)이 있을 때만 그림 설명을 적습니다. 없으면 책장을 그 자리에서 그립니다. |
+
+영상 모음에 한 편을 더할 때는 `reel-list`에 항목을 하나 더 넣습니다. `data-clip`은 소리 없는 짧은 클립, `data-ratio`는 화면 비율입니다. 텔레비전이 저절로 늘어납니다.
+
 ## 내 컴퓨터에서 보기
 
 설치할 것은 없습니다. 이 폴더에서 `python -m http.server 8080`을 실행하고 http://localhost:8080 을 엽니다.
+
+`assets/island/`의 `island.js`, `stations.js`, `rider.js`를 고쳤을 때만 다시 묶습니다. 저장소에 남기지 않는 임시 폴더에 `three@0.188.0`과 `esbuild`를 설치하고, 그 폴더에서 실행합니다.
+
+```text
+npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --alias:three=three --outfile=<저장소>/assets/island/island.min.js
+```
 
 `main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다.
 
@@ -69,4 +108,6 @@ k-skills-test_/
 - 몽글이 영상: 음악과 효과음은 외부 음원 없이 직접 합성했습니다. 배경과 말풍선 일부는 Remotion Elements를 고쳐 썼습니다.
 - 신림동 눈 예보: 자막, 소리 막대, 말풍선 등은 Remotion Elements를 고쳐 썼습니다.
 - 영상 여섯 편과 스미싱 예방 영상: 음악은 외부 음원 없이 직접 합성했습니다. 지도 영상과 스미싱 예방 영상의 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) 데이터로 그렸습니다.
+- 첫 페이지의 3D 섬과 입체 장면: [three.js](https://threejs.org)([MIT](assets/island/LICENSE-three.txt))로 그렸습니다. 지붕, 나무, 전철 배치 코드는 [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 데모 코드를 고쳐 썼습니다([MIT](assets/island/LICENSE-Lemo-Opuscar.txt)). 원작의 영상, 그림, 음악, 문서는 쓰지 않았습니다.
+- 놀이터 예고편: [Remotion](https://www.remotion.dev)으로 만들었고, 배경의 햇살 무늬는 Remotion Elements의 Rotating Starburst를 고쳐 썼습니다. 음악은 외부 음원 없이 직접 합성했습니다. 글꼴은 Bagel Fat One, Noto Sans KR입니다.
 - 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.
