@@ -8,28 +8,32 @@
   const spring = 'cubic-bezier(.3, 1.6, .5, 1)';
   const move = (el, frames, time = 600, easing = 'ease-out') => { if (!calm.matches) el.animate(frames, { duration: time, easing }); };
 
-  /* 누른 자리에서 튀는 조각 */
-  function burst(x, y, { n = 12, colors = ['#ffd75e', '#ff8a78', '#8fd3f7', '#cdbdf7', '#fff'], shape = 'star', fall = 90, wide = 80 } = {}) {
+  /* 누른 자리에서 튀는 조각. 앞쪽 입체 장면과 같은 재질로 구운 그림이다(island/props.js) */
+  const SKIN = { star: ['gold', 'coral', 'sky', 'lilac', 'white'], dot: ['leaf', 'mint'], drop: ['blue', 'sky'] };
+  function burst(x, y, { n = 12, shape = 'star', skin = SKIN[shape], fall = 90, wide = 80 } = {}) {
     if (calm.matches) return;
     for (let i = 0; i < n; i++) {
-      const b = document.createElement('i'), a = i / n * 6.283 + Math.random() * .5, d = wide * (.5 + Math.random() * .7), s = 10 + Math.random() * 12;
-      b.className = `bit ${shape}`; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${colors[i % colors.length]}`; document.body.append(b);
-      const end = `translate(${Math.cos(a) * d}px, ${shape === 'drop' ? fall + Math.random() * 60 : Math.sin(a) * d + fall * .5}px) rotate(${shape === 'drop' ? 0 : Math.random() * 500 - 250}deg) scale(.2)`;
-      const mid = shape === 'drop' ? `translate(${Math.cos(a) * d}px, 10px)` : `translate(${Math.cos(a) * d * .8}px, ${Math.sin(a) * d - 26}px) rotate(${Math.random() * 200 - 100}deg)`;
-      b.animate([{ transform: 'translate(0, 0) scale(.4)' }, { transform: mid, offset: .45 }, { transform: end, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => b.remove();
+      const b = new Image(), a = i / n * 6.283 + Math.random() * .5, d = wide * (.6 + Math.random() * .8), s = (shape === 'dot' ? 13 : 20) + Math.random() * 14, drop = shape === 'drop';
+      b.src = LAND.url(`bit-${shape}-${skin[i % skin.length]}`); b.alt = ''; b.className = 'bit'; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;margin:${-s / 2}px`; document.body.append(b);
+      const end = `translate(${Math.cos(a) * d}px, ${drop ? fall + Math.random() * 60 : Math.sin(a) * d + fall * .5}px) rotate(${drop ? 0 : Math.random() * 360 - 180}deg) scale(.3)`;
+      const mid = drop ? `translate(${Math.cos(a) * d * .7}px, ${-20 - Math.random() * 30}px) scale(1)` : `translate(${Math.cos(a) * d * .85}px, ${Math.sin(a) * d - 26}px) rotate(${Math.random() * 120 - 60}deg) scale(1)`;
+      b.animate([{ transform: 'translate(0, 0) scale(.3)' }, { transform: mid, offset: .4, easing: 'ease-in' }, { opacity: 1, offset: .8 }, { transform: end, opacity: 0 }], { duration: 800 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => b.remove();
     }
   }
+  /* 처음 누를 때 늦게 나오지 않도록 미리 받아 둔다 */
+  const early = () => ['ring', ...Object.keys(ART).filter(n => /^(bit-|flower|fish)/.test(n))].forEach(n => { new Image().src = LAND.url(n); });
+  addEventListener('load', () => (window.requestIdleCallback || setTimeout)(early));
 
   /* ── 배경의 장난감 ── */
   const hop = el => move(el, [{ transform: 'none' }, { transform: 'scale(1.12, .84)' }, { transform: 'translateY(-26px) scale(.94, 1.1)' }, { transform: 'scale(1.06, .94)' }, { transform: 'none' }], 620);
   const sway = (el, d = 10, time = 900) => move(el, [0, -d, d * .8, -d * .5, d * .25, 0].map(r => ({ transform: `rotate(${r}deg)` })), time, 'ease-in-out');
   const grin = el => { el.classList.add('awake'); clearTimeout(el.nap); el.nap = setTimeout(() => el.classList.remove('awake'), 2200); };
-  const drops = { shape: 'drop', wide: 60, fall: 110, n: 10 }, snow = { colors: ['#fff', '#e6f3ff'], shape: 'dot' };
+  const drops = { shape: 'drop', wide: 60, fall: 110, n: 10 }, snow = { skin: ['white', 'ice'], shape: 'dot' };
   const toys = {
-    cloud(el, x, y) { grin(el); hop(el); burst(x, y + 14, { ...drops, colors: ['#5b9df5', '#8fd3f7'] }); },
+    cloud(el, x, y) { grin(el); hop(el); burst(x, el.getBoundingClientRect().bottom, drops); },
     moon(el) { grin(el); sway(el, 14); },
-    star(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'scale(2.4) rotate(180deg)' }, { transform: 'rotate(360deg)' }], 700); burst(x, y, { n: 6, wide: 40, colors: ['#ffd75e', '#fff'] }); },
-    pine(el, x, y) { sway(el, 7); burst(x, y, el.closest('#snow, #weather') ? snow : { colors: ['#57c99a', '#a5e6c9'], shape: 'dot', n: 9 }); },
+    star(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'scale(2.4) rotate(180deg)' }, { transform: 'rotate(360deg)' }], 700); burst(x, y, { n: 6, wide: 40, skin: ['gold', 'white'] }); },
+    pine(el, x, y) { sway(el, 7); burst(x, y, el.closest('#snow, #weather') ? snow : { shape: 'dot', n: 9 }); },
     peak(el, x, y) { move(el, [0, -5, 5, -4, 3, 0].map(d => ({ transform: `translateX(${d}px)` })), 500); burst(x, y, { ...snow, n: 16, fall: 150 }); },
     flag(el) { const line = [...el.parentNode.parentNode.children].filter(g => g.firstElementChild?.dataset.toy === 'flag'), i = line.indexOf(el.parentNode); line.forEach((g, n) => { const d = Math.abs(n - i); if (d < 6) setTimeout(() => sway(g.firstElementChild, 30 - d * 5), d * 60); }); },
     building(el) { el.classList.toggle('lit'); hop(el); },
@@ -38,44 +42,44 @@
     frame(el) { sway(el, 9); },
     grass(el, x, y) { sway(el, 26); sprout(el.closest('svg').querySelector('[data-zone=grass]'), x, y); },
     seat(el) { el.classList.toggle('sat'); hop(el); }, paper: el => { move(el, [{ transform: 'none' }, { transform: 'translate(20px, -90px) rotate(18deg)' }, { transform: 'translate(-14px, -50px) rotate(-14deg)' }, { transform: 'none' }], 1300, 'ease-in-out'); },
-    coin(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(-110px) scaleX(.1)' }, { transform: 'translateY(-130px)' }, { transform: 'translateY(-70px) scaleX(.1)' }, { transform: 'none' }], 800); burst(x, y - 40, { n: 6, wide: 40, colors: ['#ffd75e', '#fff'] }); },
+    coin(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(-110px) scaleX(.1)' }, { transform: 'translateY(-130px)' }, { transform: 'translateY(-70px) scaleX(.1)' }, { transform: 'none' }], 800); burst(x, y - 40, { n: 6, wide: 40, skin: ['gold', 'white'] }); },
     plane(el) { move(el, [{ transform: 'none' }, { transform: 'translate(180px, -60px) rotate(-30deg)' }, { transform: 'translate(120px, -170px) rotate(-190deg)' }, { transform: 'translate(-60px, -70px) rotate(-330deg)' }, { transform: 'rotate(-360deg)' }], 1900, 'ease-in-out'); },
     balloon(el, x, y) { burst(x, y, { n: 14, wide: 90 }); if (!calm.matches) el.animate([{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'translateY(160px) scale(.2)', opacity: 0, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 2000, easing: spring }); },
-    pad(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.08, .8)' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 700); burst(x, y, { ...drops, colors: ['#fff', '#c9eefc'], fall: 30, n: 8 }); },
+    pad(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.08, .8)' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 700); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 30, n: 8 }); },
     reed: el => sway(el, 16), isle: hop,
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */
-    car(el, x, y) { burst(x, y, { n: 6, wide: 40, colors: ['#fff', '#e6f3ff'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
+    car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
   };
 
   /* ── 넓은 곳: 누른 자리에서 반응한다 ── */
   const draw = (html, x, y, s = 1) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`); g.innerHTML = `<g class="made">${html}</g>`; return g; };
   const spot = (zone, x, y) => new DOMPoint(x, y).matrixTransform(zone.getScreenCTM().inverse());
-  const pick = list => list[Math.floor(Math.random() * list.length)];
+  /* 불러오는 동안에도 자리는 정해져 있다 */
   function sprout(zone, x, y) {   // 풀밭에는 꽃이 핀다. 구역마다 열두 송이까지
     const p = spot(zone, x, y), svg = zone.ownerSVGElement, old = all('.flower', svg); if (old.length > 11) old[0].remove();
-    const f = draw(`<path d="M0 0Q-4-18 0-34" fill="none" stroke="#2f8f68" stroke-width="5" stroke-linecap="round"/><path d="M0-8q14-12 20-4-6 10-20 4z" fill="#2f8f68"/><g fill="${pick(['#fff', '#ffb3c7', '#ffd75e', '#cdbdf7', '#ff8a78'])}">${[0, 1, 2, 3, 4].map(i => `<circle cx="${(Math.cos(i * 1.257) * 10).toFixed(1)}" cy="${(-42 + Math.sin(i * 1.257) * 10).toFixed(1)}" r="8"/>`).join('')}</g><circle cy="-42" r="6.5" fill="#f2a93b"/>`, p.x, p.y, .8 + Math.random() * .4);
+    const f = draw(LAND.now(`flower${Math.floor(Math.random() * 5)}`), p.x, p.y, .8 + Math.random() * .4);
     f.classList.add('flower'); svg.append(f); move(f.firstChild, [{ transform: 'scale(0)' }, { transform: 'scale(1.25)' }, { transform: 'scale(.92)' }, { transform: 'none' }], 520);
   }
   function ripple(zone, x, y, big = 1) {
     if (calm.matches) return; const p = spot(zone, x, y), g = draw('', p.x, p.y);
-    g.innerHTML = [0, 1, 2].slice(0, big > .7 ? 3 : 1).map(() => '<ellipse class="made" rx="70" ry="19" fill="none" stroke="#fff" stroke-width="5"/>').join(''); zone.after(g);
+    g.classList.add('ring'); g.innerHTML = [0, 1, 2].slice(0, big > .7 ? 3 : 1).map(() => `<g class="made">${LAND.now('ring')}</g>`).join(''); zone.after(g);
     [...g.children].forEach((e, i) => { const a = e.animate([{ transform: 'scale(.05)', opacity: .95 }, { transform: `scale(${big * (1 + i * .35)})`, opacity: 0 }], { duration: 1100, delay: i * 170, easing: 'ease-out', fill: 'both' }); if (i === g.children.length - 1) a.onfinish = () => g.remove(); });
   }
   const zones = {
     grass(zone, x, y) { sprout(zone, x, y); stir(x, y, 1, 150); },
     snow(zone, x, y) { burst(x, y, { ...snow, n: 14 }); },
     water(zone, x, y) {
-      ripple(zone, x, y); stir(x, y, 1, 230); burst(x, y, { ...drops, colors: ['#fff', '#c9eefc'], fall: 20, n: 8 }); if (calm.matches) return;
-      const p = spot(zone, x, y), fish = draw(`<path d="M-30 0Q-8-20 18-8 30-2 32 2 26 14 6 14-12 14-30 0Z" fill="${pick(['#ff8a78', '#ffd75e', '#fff'])}"/><path d="M-26 0L-46-15-42 0-46 15Z" fill="#ff8a78"/><circle cx="17" cy="-1" r="3.5" fill="#25224d"/>`, p.x, p.y); zone.ownerSVGElement.append(fish);
+      ripple(zone, x, y); stir(x, y, 1, 230); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 20, n: 8 }); if (calm.matches) return;
+      const p = spot(zone, x, y), fish = draw(LAND.now(`fish${Math.floor(Math.random() * 3)}`), p.x, p.y); zone.ownerSVGElement.append(fish);
       fish.firstChild.animate([{ transform: 'translate(-60px, 20px) rotate(-60deg)', opacity: 0 }, { transform: 'translate(-44px, -50px) rotate(-45deg)', opacity: 1, offset: .2 }, { transform: 'translate(0, -110px) rotate(0deg)', offset: .5 }, { transform: 'translate(44px, -50px) rotate(50deg)', opacity: 1, offset: .82 }, { transform: 'translate(60px, 20px) rotate(65deg)', opacity: 0 }], { duration: 950 }).onfinish = () => { fish.remove(); if (zone.isConnected) ripple(zone, x + 50, y, .7); };
     },
     road(zone, x, y) {   // 새 차가 그 자리를 지나간다. 한 번에 네 대까지
-      const svg = zone.ownerSVGElement, p = spot(zone, x, y); burst(x, y, { n: 6, wide: 40, colors: ['#fff', '#e6f3ff'], shape: 'dot' }); if (calm.matches || all('.passing', svg).length > 3) return;
-      const left = Math.random() < .5, c = draw(`<g transform="scale(${left ? -1 : 1} 1)"><path d="M-62 0V-46q0-10 10-10h70q8 0 12 8l12 20h12q10 0 10 10V0z" fill="${pick(['#cdbdf7', '#ff8a78', '#ffd75e', '#8fd3f7', '#fff'])}"/><path d="M-48-44h22v18h-22zM-18-44h22v18h-22zM14-44l12 18h-12z" fill="#25224d" opacity=".75"/><circle cx="-34" cy="2" r="13" fill="#25224d"/><circle cx="38" cy="2" r="13" fill="#25224d"/><circle cx="-34" cy="2" r="5" fill="#fff"/><circle cx="38" cy="2" r="5" fill="#fff"/></g>`, 720, Math.max(560, Math.min(764, p.y)));
+      const svg = zone.ownerSVGElement, p = spot(zone, x, y); burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (calm.matches || all('.passing', svg).length > 3) return;
+      const left = Math.random() < .5, c = draw(`<g transform="scale(${left ? -1 : 1} 1)">${LAND.now(`car${Math.floor(Math.random() * 3)}`)}</g>`, 720, Math.max(560, Math.min(764, p.y)));
       c.classList.add('passing'); svg.append(c); c.firstChild.animate([{ transform: `translateX(${left ? 860 : -860}px)` }, { transform: `translateX(${left ? -860 : 860}px)` }], { duration: 2300 + Math.random() * 900 }).onfinish = () => c.remove();
     },
     night(zone, x, y) {   // 별똥별
-      stir(x, y, 1, 260); burst(x, y, { n: 6, wide: 34, colors: ['#ffd75e', '#fff'] }); if (calm.matches) return; const p = spot(zone, x, y), s = draw('<path d="M0 0L-170-74" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M0 0L-80-35" stroke="#ffd75e" stroke-width="8" stroke-linecap="round"/><path d="M0-20L6-6 20 0 6 6 0 20-6 6-20 0-6-6Z" fill="#ffd75e"/>', p.x, p.y);
+      stir(x, y, 1, 260); burst(x, y, { n: 6, wide: 34, skin: ['gold', 'white'] }); if (calm.matches) return; const p = spot(zone, x, y), s = draw('<path d="M0 0L-170-74" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M0 0L-80-35" stroke="#ffd75e" stroke-width="8" stroke-linecap="round"/><g transform="scale(1.5)">' + LAND.now('bit-star-gold') + '</g>', p.x, p.y);
       zone.ownerSVGElement.append(s); s.firstChild.animate([{ transform: 'translate(-60px, -26px)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(520px, 226px)', opacity: 0 }], { duration: 1100, easing: 'ease-in' }).onfinish = () => s.remove();
     },
   };

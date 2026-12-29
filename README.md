@@ -98,7 +98,7 @@ k-skills-test_/
 npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --alias:three=three --outfile=<저장소>/assets/island/island.min.js
 ```
 
-배경의 나무, 집, 구름은 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
+배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
 
 `main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다.
 
