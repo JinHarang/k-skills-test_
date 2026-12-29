@@ -34,6 +34,24 @@ function arrive(i) {
   drive(stops[i]); guide()?.goTo(i); speak(`이번 역은 ${name(i)}입니다`);
   stops.forEach((s, n) => s.classList.toggle('on', n === i));
 }
+/* 역이 한 줄에 다 안 들어가면 화살표, 마우스 끌기, 휠로 넘긴다 */
+const bar = document.querySelector('.stops'), arrows = document.querySelector('.stops-go'), [back, next] = arrows.children;
+const room = () => bar.scrollWidth - bar.clientWidth;
+function ends() { const far = room(); arrows.hidden = far < 2; bar.classList.toggle('long', far >= 2); back.disabled = bar.scrollLeft < 2; next.disabled = bar.scrollLeft > far - 2; }
+const slide = n => bar.scrollBy({ left: n * bar.clientWidth * .6, behavior: calm.matches ? 'auto' : 'smooth' });
+back.addEventListener('click', () => slide(-1)); next.addEventListener('click', () => slide(1));
+bar.addEventListener('scroll', ends, { passive: true }); new ResizeObserver(ends).observe(bar);
+bar.addEventListener('wheel', e => {   // 끝까지 넘기면 평소처럼 페이지가 움직인다
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const to = Math.min(room(), Math.max(0, bar.scrollLeft + e.deltaY * (e.deltaMode ? 30 : 1)));
+  if (Math.abs(to - bar.scrollLeft) >= 1) { e.preventDefault(); bar.scrollLeft = to; }
+}, { passive: false });
+let grab = null, dragged = false;
+bar.addEventListener('dragstart', e => e.preventDefault());
+bar.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && !e.button && room() > 1) grab = { x: e.clientX, left: bar.scrollLeft }; });
+addEventListener('pointermove', e => { if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) > 5) { dragged = true; bar.classList.add('pull'); } if (dragged) bar.scrollLeft = grab.left - d; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { grab = null; bar.classList.remove('pull'); });
+bar.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);   // 끌다가 놓은 것은 누른 것이 아니다
 function depart() { guide()?.release(); stops.forEach(s => s.classList.remove('on')); }
 function visit(i) {   // 역 표시가 화면 가운데의 전철과 만나도록 맞춘다
   const section = sections[i];

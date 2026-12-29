@@ -125,7 +125,7 @@
   }
   const brush = { seat: el => move(el, [{ transform: 'none' }, { transform: 'scale(1.05, .9)' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], 380), car: el => { if (!el.away) move(el, [{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(2deg)' }, { transform: 'none' }], 420); }, balloon: el => sway(el, 7, 1500) };
   /* 3D 화면이 배경 위에 있어도 그 자리에 있는 장난감을 찾는다. 3D 물건을 누른 것은 건드리지 않는다 */
-  const free = 'a, button, input, dialog, .text, .hours, .reel-list, .book3d, .sign, .end-board, .hero-copy > *, .stops, .train3d';
+  const free = 'a, button, input, dialog, .text, .hours, .reel-list, .book3d, .sign, .end-board, .hero-copy > *, .stops, .stops-go, .train3d';
   const blocked = e => e.target.closest?.(free) || (e.target.tagName === 'CANVAS' && e.target.style.cursor === 'pointer');
   const find = e => (blocked(e) ? null : e.target.closest?.('.toy') || document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.toy')).find(Boolean));
   document.addEventListener('click', e => { if (e.defaultPrevented) return; const el = find(e); if (el) return toys[el.dataset.toy]?.(el, e.clientX, e.clientY); if (blocked(e)) return;

@@ -285,6 +285,53 @@ const SCENES = {
     } };
   },
 
+  /* 거리를 달리는 2층 버스. 창문마다 영상 속 풍경이 지나간다 */
+  bus({ root, hit, clip, images, play, calm }) {
+    const ROAD = 11.4; kit(root, k => { plinth(k, ROAD, 4.4, '#8b86b8', '#6d679f'); k.add(box(ROAD - .3, .16, .7, .06), '#f4e3c8', { p: [0, .06, -1.7] }).add(cyl(.07, .07, 3.1, 8), INK, { p: [-5.1, 1.55, -1.5] }).add(cyl(.5, .5, .14, 24), SUN, { p: [-5.1, 3.2, -1.5], r: [PI / 2, 0, 0] }).add(box(.46, .26, .08, .06), INK, { p: [-5.1, 3.2, -1.4], edge: false }); tree(k, 5.15, -1.5, 1.35); });
+    const dash = [...Array(6)].map(() => kit(root, k => k.add(box(1, .04, .16, .02), WHITE, { edge: false }), [0, .03, 1.75]));
+    const bus = new THREE.Group(); root.add(bus);
+    kit(bus, k => {
+      k.add(box(8.9, 5, 1.9, .5), BLUE, { p: [0, 3.1, 0] }).add(box(8.96, .24, 1.96, .1), SUN, { p: [0, 3.3, 0], edge: false }).add(box(8.96, .24, 1.96, .1), WHITE, { p: [0, .92, 0], edge: false });
+      k.add(box(1.5, 1.6, .1, .16), CREAM, { p: [3.42, 4.22, .95], glow: true }).add(box(1.5, 1.72, .1, .16), '#ffe2a8', { p: [3.42, 2.05, .95], glow: true });
+      k.add(ball(.22, 14), CREAM, { p: [4.42, 1.3, .6], glow: true }).add(box(.12, .7, .3, .05), INK, { p: [4.62, 2.5, .8], edge: false });
+      for (const x of [-2.7, 2.5]) k.add(cyl(.68, .68, .1, 28), INK, { p: [x, .56, .93], r: [PI / 2, 0, 0], edge: false });
+    });
+    const wheels = [-2.7, 2.5].map(x => { const g = kit(root, k => { k.add(cyl(.54, .54, .5, 26), INK, { r: [PI / 2, 0, 0] }).add(cyl(.3, .3, .54, 20), WHITE, { r: [PI / 2, 0, 0], edge: false }); for (let i = 0; i < 3; i++) k.add(box(.5, .09, .58, .03), LILAC, { r: [0, 0, i * PI / 3], edge: false }); }, [x, .54, .86]); return g; });
+    images.slice(0, 4).forEach((im, i) => { const p = panel(bus, clip(im, im.dataset.clip), 3.08, 1.74, { color: WHITE, rim: .1, deep: .12 }); p.g.position.set(-2.72 + (i % 2) * 3.44, i < 2 ? 4.42 : 2.22, .97); hit(p.g, im.open || play, [3.2, 1.9, .3]); });
+    const doll = hopper(kit(bus, k => frog(k, 0, 0, 0, 1), [3.42, 1.35, .95])); hit(doll.g, () => doll.hop(), [1.2, 1.3, 1.2], [0, .6, 0]);
+    let go = 0; return { cam: { w: 11.8, h: 7.6, y: 2.55, e: .16 }, light: ['#fff0dc', 2.3, '#fff3e4', 1.1], tick(dt, t) {
+      if (!calm) go += dt * 1.6; dash.forEach((d, i) => { const w = ROAD - 1.2; d.position.x = w / 2 - ((go + i * w / 6) % w); }); wheels.forEach(w => { w.rotation.z = -go / .54; });
+      bus.position.y = calm ? 0 : sin(t * 5.2) * .025 + sin(t * 1.7) * .03; bus.rotation.z = calm ? 0 : sin(t * 1.3) * .006; doll.tick(dt);
+    } };
+  },
+
+  /* 캐릭터 작업대. 누르면 동물과 색, 머리 장식이 바뀐다 */
+  studio({ root, hit, tex, images, play, calm }) {
+    kit(root, k => {
+      plinth(k, 11.6, 4.6, '#efe7ff', PURPLE);
+      for (const x of [-2.95, 2.95]) { for (const e of [-1, 1]) k.add(cyl(.09, .09, 4.6, 8), '#a5623c', { p: [x + e * 1.25, 2.2, -.75], r: [0, 0, e * .13] }); k.add(box(3.7, .16, .5, .05), '#c98a5c', { p: [x, 1.5, -.5] }); }
+      k.add(cyl(1.25, 1.4, .5, 36), PURPLE, { p: [0, .25, 1.05] });
+      [[-4.6, RED], [-3.9, SUN], [-3.2, BLUE], [3.2, PINK], [3.9, '#38a67a']].forEach(([x, c]) => k.add(cyl(.27, .23, .5, 16), WHITE, { p: [x, .25, 1.45] }).add(cyl(.22, .22, .06, 16), c, { p: [x, .5, 1.45], edge: false }));
+      k.add(cyl(.27, .23, .7, 16), LILAC, { p: [4.7, .35, 1.3] }); for (const [a, c] of [[-.25, CORAL], [.05, SUN], [.3, BLUE]]) k.add(cyl(.045, .045, 1.2, 8), '#a5623c', { p: [4.7 + a * .8, 1.05, 1.3], r: [0, 0, -a] }).add(ball(.12, 10), c, { p: [4.7 + a * 1.45, 1.72, 1.3], s: [.8, 1.6, .8] });
+    });
+    images.slice(0, 2).forEach((im, i) => { const p = panel(root, tex(im), 4.5, 2.53, { color: [SUN, CORAL][i] }); p.g.position.set(i ? 2.95 : -2.95, 2.98, -.35); p.g.rotation.x = -.05; hit(p.g, im.open || play, [4.8, 2.8, .3]); });
+    const table = hopper(kit(root, k => k.add(cyl(1.08, 1.08, .1, 36), WHITE).add(torus(.9, .03, TAU, 36), SUN, { p: [0, .06, 0], r: [PI / 2, 0, 0], edge: false }), [0, .55, 1.05])), spin = new THREE.Group(); table.g.add(spin);
+    const body = (k, c) => { k.add(ball(.5), c, { p: [0, .38, 0], s: [1.12, .82, 1] }).add(ball(.36), CREAM, { p: [0, .27, .2], s: [1.02, .72, .86], edge: false }).eyes(0, .5, .49, .34, .055); for (const e of [-1, 1]) k.add(ball(.08, 8), CORAL, { p: [e * .34, .37, .4], s: [1, .6, .4], edge: false }); };
+    const pets = [
+      k => { body(k, MINT); for (const e of [-1, 1]) k.add(ball(.16), MINT, { p: [e * .27, .74, .08] }); },
+      k => { body(k, '#ffd3dd'); for (const e of [-1, 1]) k.add(ball(.15), '#ffd3dd', { p: [e * .22, 1, 0], r: [0, 0, -e * .15], s: [.8, 2.3, .6] }).add(ball(.09, 10), PINK, { p: [e * .22, 1, .08], r: [0, 0, -e * .15], s: [.7, 2.4, .4], edge: false }); },
+      k => { body(k, '#e9b98a'); for (const e of [-1, 1]) k.add(ball(.18), '#e9b98a', { p: [e * .38, .74, 0] }).add(ball(.1, 10), CREAM, { p: [e * .38, .75, .12], s: [1, 1, .5], edge: false }); },
+    ].map(f => { const g = kit(spin, f); g.scale.setScalar(1.6); return g; });
+    const hats = [
+      k => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.add(ball(.15, 10), '#6d4f96', { p: [cos(a) * .15, .12, sin(a) * .15], r: [sin(a) * .6, 0, -cos(a) * .6], s: [.7, 1.25, .7] }); } k.add(ball(.13, 10), PINK, { p: [0, .18, .04], s: [.8, 1.5, .8] }); },
+      k => k.add(star(.26, .1), SUN, { p: [0, .2, 0] }),
+      k => { k.add(cyl(.24, .22, .16, 20), SUN, { p: [0, .06, 0] }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + PI / 2; k.add(new THREE.ConeGeometry(.07, .2, 8), SUN, { p: [cos(a) * .19, .22, sin(a) * .19] }); } k.add(ball(.05, 8), RED, { p: [0, .07, .23], edge: false }); },
+    ].map(f => { const g = kit(spin, f); g.scale.setScalar(1.6); g.position.y = 1.28; return g; });
+    const puff = confetti(root); let n = 0, wait = 2, turn = 0; const wear = () => { pets.forEach((g, i) => { g.visible = i === n % 3; }); hats.forEach((g, i) => { g.visible = i === (n + Math.floor(n / 3)) % 3; }); }; wear();
+    const next = () => { n = (n + 1) % 9; wear(); table.hop(); turn = 1; wait = 2; }; hit(table.g, () => { next(); puff.fire(V(0, 1.6, 1.6)); }, [2, 2.4, 1.8], [0, 1, 0]);
+    return { cam: { w: 12, h: 6.7, y: 2.05, e: .18 }, tick(dt, t) { if (!calm && (wait -= dt) < 0) next(); turn = max(0, turn - dt * 1.6); spin.rotation.y = ease(turn) * TAU + (calm ? 0 : sin(t * 1.1) * .18); table.tick(dt); puff.tick(dt); } };
+  },
+
   /* 텔레비전 벽. 영상이 늘면 줄을 바꿔 가며 더 쌓는다 */
   videos({ root, hit, clip, reel, calm }) {
     const H = 1.5, ratio = r => clamp(r, .5, 1.8), rows = []; for (let i = 0, n; i < reel.length; i += n) { n = (reel.length - i) % 3 === 1 && reel.length > 3 ? 4 : 3; rows.push(reel.slice(i, i + n)); }   // 한 대만 남는 줄이 없게 네 대를 놓는다

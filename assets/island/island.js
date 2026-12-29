@@ -1,5 +1,5 @@
 /*
- * 하늘에 뜬 장난감 섬: 열한 역과 꼬마 전철
+ * 하늘에 뜬 장난감 섬: 열세 역과 꼬마 전철
  * 박공지붕, 나무, 전철 배치 코드는 Lemo-Opuscar의 lowpoly-island, tilt-shift 데모를 고쳐 썼다.
  * https://github.com/lemomo-ai/lemo-opuscar  MIT License. 전문: assets/island/LICENSE-Lemo-Opuscar.txt
  * three.js  MIT License. 전문: assets/island/LICENSE-three.txt
@@ -98,7 +98,7 @@ export function frog(k, x, y, z, s = 1) {   // 몽글이
 }
 const flakes = (k, list) => list.forEach(([x, y, z]) => k.add(ball(.08, 8), WHITE, { p: [x, y, z] }));
 
-/* ── 열한 역. 노선도와 같은 순서다 ── */
+/* ── 열세 역. 노선도와 같은 순서다 ── */
 export const BUILDINGS = {
   stock: k => [[-1.15, 1.1, .5, RED], [-.38, .8, .35, BLUE], [.38, 1.5, .6, RED], [1.15, 1.0, .8, BLUE]].forEach(([x, h, y, c]) => {   // 주가
     k.add(cyl(.05, .05, h + .8, 8), INK, { p: [x, y + h / 2, 0], edge: false });
@@ -168,6 +168,19 @@ export const BUILDINGS = {
     k.add(new THREE.ConeGeometry(.32, .2, 3).rotateX(PI / 2).rotateZ(PI / 2), RED, { p: [-.22, .98, .56], s: [1, 1, .6] });
     for (const y of [1.25, .9]) k.add(cyl(.1, .1, .1, 12), INK, { p: [.78, y, .48], r: [PI / 2, 0, 0], edge: false });
     for (const e of [-1, 1]) { k.add(cyl(.035, .035, .95, 6), INK, { p: [e * .32, 2.05, 0], r: [0, 0, -e * .6], edge: false }); k.add(ball(.1, 10), SUN, { p: [e * .59, 2.45, 0] }); k.add(cyl(.09, .06, .3, 8), INK, { p: [e * .7, .1, 0], edge: false }); }
+  },
+  bus: k => {   // 창가 자리
+    k.add(box(2.9, 1.5, 1.2, .24), BLUE, { p: [0, 1.05, 0] }).add(box(2.94, .2, 1.24, .08), SUN, { p: [0, .62, 0], edge: false });
+    for (const x of [-.98, 0]) k.add(box(.8, .66, .08, .1), '#ffb27a', { p: [x, 1.24, .6], glow: true });
+    k.add(box(.56, 1.02, .08, .08), CREAM, { p: [.92, 1.02, .6], glow: true }); frog(k, 0, 1.0, .62, .5);
+    for (const x of [-.85, .85]) k.add(cyl(.3, .3, .2, 18), INK, { p: [x, .3, .56], r: [PI / 2, 0, 0] }).add(cyl(.13, .13, .22, 12), WHITE, { p: [x, .3, .58], r: [PI / 2, 0, 0], edge: false });
+    k.add(cyl(.05, .05, 2.2, 8), INK, { p: [-1.75, 1.1, .5], edge: false }).add(cyl(.34, .34, .1, 20), SUN, { p: [-1.75, 2.2, .5], r: [PI / 2, 0, 0] }).add(box(.3, .18, .06, .04), INK, { p: [-1.75, 2.2, .57], edge: false });
+  },
+  studio: k => {   // 제작소
+    k.add(cyl(1.15, 1.15, .16, 32), LILAC, { p: [-.45, 1.35, -.35], r: [PI / 2 - .12, 0, 0], s: [1.15, 1, 1] });
+    for (const [x, y, c] of [[-1.3, 1.5, RED], [-1.05, 2.05, SUN], [-.4, 2.25, '#38a67a'], [.2, 2.05, BLUE], [.45, 1.5, PINK]]) k.add(ball(.19, 12), c, { p: [x, y, -.24 - (y - 1.35) * .12], s: [1, 1, .5] });
+    k.add(cyl(.85, .95, .26, 28), PURPLE, { p: [-.4, .13, .55] }).add(cyl(.7, .7, .06, 28), WHITE, { p: [-.4, .28, .55], edge: false }); frog(k, -.4, .3, .55, 1);
+    const r = [0, 0, -.28], at = d => [.95 + sin(.28) * d, cos(.28) * d, .3]; k.add(cyl(.09, .12, 1.7, 10), '#a5623c', { p: at(.95), r }).add(cyl(.17, .15, .26, 12), SUN, { p: at(1.85), r }).add(ball(.2, 12), CORAL, { p: at(2.12), r, s: [.8, 1.5, .8] });
   },
 };
 /* 전용 건물이 없는 새 작품은 색이 저마다 다른 집을 받는다 */

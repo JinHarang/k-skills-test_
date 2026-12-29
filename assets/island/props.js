@@ -26,10 +26,24 @@ const bush = ([a, b], snow) => k => {
     if (snow) k.add(ball(r * .9, 40), WHITE, { p: [x, y + r * .42, z + .06], s: [.94, .66, 1], edge: false });
   }
 };
-const house = (wall, h) => k => {
-  k.add(box(2.1, h, 1.3, .1), wall, { p: [0, h / 2, 0] }).add(box(2.2, .2, 1.4, .08), mix(wall, WHITE, .45), { p: [0, h + .06, 0] }); if (h > 4) k.add(box(.7, .5, .6, .08), mix(wall, WHITE, .2), { p: [-.4, h + .36, 0] });
+/* 배경의 집. 아래층은 가게나 현관이고, 지붕은 세 가지다: 물탱크 옥상, 박공지붕(높은 집은 계단식 꼭대기), 나무 심은 옥상 */
+const ROWS = h => { const y = []; for (let v = h - .72; v > 1.55; v -= .92) y.push(v); return y; };
+const house = (wall, h, type, roof, pane) => k => {
+  const pale = mix(wall, WHITE, .5), deep = mix(wall, INK, .28), soft = { edge: false };
+  k.add(box(2.1, h, 1.3, .1), wall, { p: [0, h / 2, 0] }).add(box(2.16, .12, 1.36, .05), pale, { p: [0, 1.3, 0], ...soft });
+  if (h > 5) k.add(box(1.5, .84, .08, .08), pale, { p: [0, .44, .64], ...soft }).add(box(.5, .72, .1, .05), deep, { p: [-.27, .38, .66], ...soft }).add(box(.5, .72, .1, .05), deep, { p: [.27, .38, .66], ...soft }).add(box(1.8, .14, .6, .06), roof, { p: [0, 1.02, .86] });
+  else {
+    k.add(box(1.02, .62, .08, .06), pane, { p: [-.38, .56, .64], ...soft }).add(box(.5, .84, .1, .06), deep, { p: [.62, .43, .64], ...soft }).add(ball(.05, 8), SUN, { p: [.5, .42, .72], ...soft });
+    for (let i = 0; i < 6; i++) k.add(box(.345, .1, .62, .03), i % 2 ? WHITE : roof, { p: [-.8625 + i * .345, 1.06, .9], r: [.42, 0, 0], edge: !i || i > 4 });
+  }
+  for (const y of ROWS(h)) { for (const x of [-.5, .5]) k.add(box(.64, .09, .14, .03), pale, { p: [x, y - .31, .68], ...soft }); for (const z of [-.3, .3]) k.add(box(.06, .46, .32, .03), mix(pane, wall, .35), { p: [1.05, y, z], ...soft }); }
+  if (type === 1 && h < 5) { k.add(gable(2.4, 1.66, .95), roof, { p: [0, h - .04, 0], flat: true }).add(box(.32, .8, .32, .05), pale, { p: [.55, h + .62, -.2] }); return; }
+  k.add(box(2.24, .24, 1.44, .08), pale, { p: [0, h + .06, 0] });
+  if (type === 1) k.add(box(1.5, .6, .95, .08), wall, { p: [0, h + .46, 0] }).add(box(1.62, .16, 1.06, .06), roof, { p: [0, h + .8, 0] }).add(cyl(.04, .05, .9, 8), pale, { p: [.3, h + 1.3, 0] }).add(ball(.1, 10), CORAL, { p: [.3, h + 1.8, 0] });
+  else if (type === 0) k.add(cyl(.34, .34, .5, 18), roof, { p: [-.45, h + .5, 0] }).add(cone(.42, .3, 18), pale, { p: [-.45, h + .9, 0] }).add(box(.5, .34, .5, .06), pale, { p: [.5, h + .34, -.1] });
+  else { k.add(box(1.7, .2, .5, .06), '#c98a5c', { p: [0, h + .26, .3] }); for (const [x, r] of [[-.55, .28], [0, .36], [.52, .26]]) k.add(ball(r, 14), '#7fd8ac', { p: [x, h + .32 + r * .7, .28] }); }
 };
-const windows = (h, c, glow) => k => { for (let y = h - .72; y > .5; y -= .92) for (const x of [-.5, .5]) k.add(box(.52, .5, .06, .06), c, { p: [x, y, .66], glow, edge: false }); };
+const windows = (h, c, glow) => k => { for (const y of ROWS(h)) for (const x of [-.5, .5]) k.add(box(.52, .5, .06, .06), c, { p: [x, y, .66], glow, edge: false }); };
 const mound = c => k => k.add(ball(1, 40), c, { s: [9, 3, 2] });
 const car = c => k => {
   k.add(box(2.9, .85, 1.3, .28), c, { p: [0, .78, 0] }).add(box(1.65, .8, 1.14, .24), c, { p: [-.1, 1.42, 0] }).add(box(2.96, .2, 1.36, .08), WHITE, { p: [0, .52, 0] });
@@ -365,8 +379,8 @@ for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: 
 ['#5a5299', '#4d4789', '#403b78'].forEach((c, i) => { PROPS[`seat${i}`] = [seat(c), { ground: false }]; });
 ['#83dcb5', '#e8b27a', '#ffb3c7', '#8fd3f7'].forEach((c, i) => { PROPS[`fan${i}`] = [fan(c), { ground: false }]; });
 [[CORAL, '#e86a5c'], [SUN, '#efb93a'], ['#7fdcae', '#4fbf8c'], ['#8fc4ff', '#5f9be8'], [PINK, '#ee86a6']].forEach((c, i) => { PROPS[`balloon${i}`] = [balloon(...c), { ground: false, e: 0, rim: 3 }]; });
-for (const [set, list, pane, sky] of [['market', ['#ffc46b', '#ffb27a', '#ffdb8a'], CREAM, '#ffe9a8'], ['city', ['#7fd3c4', '#8fd3f7', '#b9b0f0'], '#f1fffa', '#c4f0dd'], ['street', ['#ffb59a', '#ffc98f', '#f79aa8'], '#fff0dc', '#ffc9b8']])
-  list.forEach((c, i) => [3, 4.5, 6].forEach((h, j) => { PROPS[`${set}${i}${j}`] = [k => { house(c, h)(k); windows(h, pane)(k); }, { yaw: -.42, ground: false, ink: far(c, .4), haze: [sky, .26] }]; }));
+for (const [set, list, pane, sky, roofs] of [['market', ['#ffc46b', '#ffb27a', '#ffdb8a'], '#fff8e2', '#ffe9a8', ['#f0906a', '#e8806c', '#79c79a']], ['city', ['#7fd3c4', '#8fd3f7', '#b9b0f0'], '#f1fffa', '#c4f0dd', ['#5fa9d6', '#8f86dd', '#ff9d8c']], ['street', ['#ffb59a', '#ffd59f', '#f79aa8'], '#fff6e6', '#ffd9c0', ['#6fb7c9', '#ea7f77', '#9a90e0']]])
+  list.forEach((c, i) => [3, 4.5, 6].forEach((h, j) => { PROPS[`${set}${i}${j}`] = [k => { house(c, h, i, roofs[i], pane)(k); windows(h, pane)(k); }, { yaw: -.42, ground: false, ink: far(c, .45), haze: [sky, .2] }]; }));
 [3, 4.5, 6].forEach((h, j) => { PROPS[`lit${j}`] = [windows(h, SUN, true), { yaw: -.42, ground: false }]; });
 
 for (const [n, c] of Object.entries({ gold: SUN, coral: CORAL, sky: '#8fd3f7', lilac: LILAC, white: WHITE })) PROPS[`bit-star-${n}`] = [k => k.add(star(.5, .24), c), { ground: false, e: .1, yaw: .4, res: 3 }];
