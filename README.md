@@ -100,7 +100,7 @@ npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --
 
 배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
 
-`main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다.
+`main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다. `assets/`의 파일이나 예고편을 바꿨으면 `index.html`과 `assets/style.css`에 있는 `?v=` 뒤의 글자도 모두 새것으로 바꿉니다. 바꾸지 않으면 전에 들른 사람에게 예전 화면이 한동안 보입니다.
 
 ## 올리지 않은 것과 출처
 

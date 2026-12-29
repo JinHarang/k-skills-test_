@@ -63,7 +63,7 @@ const staged = root.classList.contains('has-island') ? sections.filter(s => s.da
   return { canvas, section, images, reel, kind: section.dataset.scene, play: () => section.querySelector('a[href$=".mp4"]')?.click(), fail: flatArt };
 }) : [];
 if (root.classList.contains('has-island')) {
-  import('./island/island.min.js').then(({ createIsland, createStages, createRider }) => {
+  import(`./island/island.min.js${V}`).then(({ createIsland, createStages, createRider }) => {
     const stage = $('stage'), say = $('islandSay'), canvas = $('island');
     let hovered = null;
     island = createIsland(canvas, {
@@ -143,7 +143,7 @@ function play(href, title) {
 const skip = d => { const r = reel[(clip + d + reel.length) % reel.length]; play(r.href, r.title); };
 if (player.showModal) {
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href$=".mp4"]');
+    const a = e.target.closest('a:is([href$=".mp4"], [href*=".mp4?"])');
     if (!a || a.id === 'playerFile' || !plain(e)) return;
     e.preventDefault(); play(a.href, a.dataset.title || a.querySelector('b')?.textContent || a.textContent.trim());
   });

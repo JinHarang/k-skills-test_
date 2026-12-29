@@ -6,6 +6,8 @@
  * 땅은 모두 HORIZON에서 시작한다. 3D 받침과 간판 다리가 그 위에 놓인다.
  * data-toy가 붙은 것은 만지면 반응하고, data-zone이 붙은 넓은 곳(풀밭, 물, 도로, 밤하늘)은 누른 자리에서 반응한다(play.js).
  */
+/* 주소 끝의 버전(?v=)을 그림과 다른 파일에도 붙인다. 새로 올린 그림이 예전 것에 가려지지 않는다 */
+const V = new URL(document.currentScript.src).search;
 const LAND = (() => {
   const HORIZON = 488;
   const rgb = c => (c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number));
@@ -91,7 +93,7 @@ const LAND = (() => {
   /* 바깥 풍경은 지평선으로 갈수록 하늘이 밝다 */
   const air = (kind, bg) => (['theater', 'room', 'studio', 'air'].includes(kind) ? '' : up(`<defs><linearGradient id="haze-${kind}" x2="0" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="${rgb(bg).reduce((a, b) => a + b) < 330 ? .2 : .5}"/></linearGradient></defs><path d="M-40 0H1480V${kind === 'sky' ? 600 : 520}H-40Z" fill="url(#haze-${kind})"/>`));
   const draw = (kind, bg) => air(kind, bg) + (kinds[kind] || kinds.hills)(palette(bg, kinds[kind] ? kind : 'hills')), wrap = (s, fit) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" preserveAspectRatio="xMid${fit} slice"><style>.face,.beam,.lights{opacity:0}.on .beam{opacity:.4}</style>${s}</svg>`;
-  const url = name => `assets/land/${name}.webp`;
+  const url = name => `assets/land/${name}.webp${V}`;
   /* 그림책 책장용 한 장. 그림 속 그림은 주소로 불러올 수 없어 안에 넣는다 */
   const svg = async (kind, bg) => {
     const out = wrap(draw(kind, bg), 'YMax').replace('<style>', '<style>.flat{display:none}'),   // 책에서는 책상이 바닥을 다 가린다

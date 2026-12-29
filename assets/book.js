@@ -6,7 +6,7 @@
  */
 (() => {
   /* 책장 그림: 미리 그려 둔 assets/book/역이름.webp를 쓴다. data-book이 없는 새 역은 그 자리에서 paper()가 그린다 */
-  const PAGES = [...document.querySelectorAll('.stop[data-name]')].map(s => ({ s, id: s.id, name: s.dataset.name, alt: s.dataset.book || s.querySelector('h2').textContent, url: s.dataset.book ? `assets/book/${s.id}.webp` : '' }));
+  const PAGES = [...document.querySelectorAll('.stop[data-name]')].map(s => ({ s, id: s.id, name: s.dataset.name, alt: s.dataset.book || s.querySelector('h2').textContent, url: s.dataset.book ? `assets/book/${s.id}.webp${V}` : '' }));
   async function paper(p) {
     const W = 1600, H = 860, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), ink = '#25224d', bg = getComputedStyle(p.s).backgroundColor;
     const load = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
