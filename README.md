@@ -42,6 +42,7 @@
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 시간대별 승하차와 혼잡도를 지도와 그래프로 봅니다. | [공개](https://github.com/JinHarang/seoul-subway-analysis) |
 | [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. [시연 영상](https://jinharang.github.io/HSYH-shop/demo-video/%ED%97%A4%EC%9D%B4%EC%8B%9C_%EC%A7%81%EC%A0%91%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_hyperframes.mp4)(4분 18초)도 있습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
 | [눈 오는 날](https://jinharang.github.io/my-site/) | 한옥 마당에 눈이 내려 쌓이는 풍경입니다. 눈을 털고, 눈사람을 세우고, 김 서린 창에 편지를 쓸 수 있습니다. | [공개](https://github.com/JinHarang/my-site) |
+| [몽글이 브랜드 제작소](https://jinharang.github.io/mongle-studio/) | 동물, 색, 머리 장식을 골라 우리 가게 캐릭터를 만들고 그림책과 간판에서 만나 보는 서비스 소개 페이지입니다. 상호와 가격은 정해지지 않았고 실제 주문은 받지 않습니다. 이 저장소의 `studio/`에는 화면 이미지만 있습니다. | [공개](https://github.com/JinHarang/mongle-studio) |
 
 ## 알아 두기
 
@@ -67,6 +68,7 @@ k-skills-test_/
 ├─ weather/                신림동 눈 예보 영상, 몽글이 날씨 영상 3편, 장면 이미지 6장
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
 ├─ bus/                    창가 자리 영상과 장면 이미지 4장
+├─ studio/                 몽글이 브랜드 제작소 화면 이미지 2장
 ├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/), 텔레비전용 짧은 클립(clips/), 놀이터 예고편
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
