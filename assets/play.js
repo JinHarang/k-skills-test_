@@ -32,13 +32,15 @@
   const gold = { n: 12, skin: ['gold', 'gold', 'white'], wide: 70, fall: 130 };
   /* 나갔다가 반대쪽에서 돌아온다. 다 돌아올 때까지는 다시 누를 수 없다. slope는 줄이 기운 만큼이다 */
   const away = (el, far, time, lift, slope = 0) => { if (el.away || calm.matches) return; el.away = true; const at = d => `translate(${d}px, ${(d * slope + (Math.abs(d) > far / 2 ? lift : 0)).toFixed(1)}px)`; el.animate([{ transform: 'none' }, { transform: at(far), offset: .5 }, { transform: at(-far), offset: .5001 }, { transform: 'none' }], { duration: time, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; };
+  const chain = el => { const line = [...el.parentNode.parentNode.children].map(g => g.firstElementChild).filter(t => t?.dataset.toy === el.dataset.toy).sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x), i = line.indexOf(el); line.forEach((t, n) => { const d = Math.abs(n - i); if (d < 4) setTimeout(() => sway(t, 18 - d * 4), d * 80); }); };
   const toys = {
     cloud(el, x, y) { grin(el); hop(el); burst(x, el.getBoundingClientRect().bottom, drops); },
     moon(el) { grin(el); sway(el, 14); },
     star(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'scale(2.4) rotate(180deg)' }, { transform: 'rotate(360deg)' }], 700); burst(x, y, { n: 6, wide: 40, skin: ['gold', 'white'] }); },
     pine(el, x, y) { sway(el, 7); burst(x, y, el.closest('#snow, #weather') ? snow : { shape: 'dot', n: 9 }); },
     peak(el, x, y) { move(el, [0, -5, 5, -4, 3, 0].map(d => ({ transform: `translateX(${d}px)` })), 500); burst(x, y, { ...snow, n: 16, fall: 150 }); },
-    flag(el) { const line = [...el.parentNode.parentNode.children].filter(g => g.firstElementChild?.dataset.toy === 'flag'), i = line.indexOf(el.parentNode); line.forEach((g, n) => { const d = Math.abs(n - i); if (d < 6) setTimeout(() => sway(g.firstElementChild, 30 - d * 5), d * 60); }); },
+    /* 줄에 달린 장식은 옆의 것도 함께 흔들린다 */
+    ornament(el, x, y) { chain(el); burst(x, y, { n: 8, wide: 60 }); },
     building(el) { el.classList.toggle('lit'); hop(el); },
     lamp(el) { el.classList.toggle('on'); sway(el, 3, 500); },
     window(el) { el.classList.toggle('dark'); },
@@ -50,13 +52,14 @@
     seat(el) { el.classList.toggle('sat'); hop(el); }, paper: el => { move(el, [{ transform: 'none' }, { transform: 'translate(20px, -90px) rotate(18deg)' }, { transform: 'translate(-14px, -50px) rotate(-14deg)' }, { transform: 'none' }], 1300, 'ease-in-out'); },
     coin(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(-110px) scaleX(.1)' }, { transform: 'translateY(-130px)' }, { transform: 'translateY(-70px) scaleX(.1)' }, { transform: 'none' }], 800); burst(x, y - 40, { n: 6, wide: 40, skin: ['gold', 'white'] }); },
     plane(el) { move(el, [{ transform: 'none' }, { transform: 'translate(180px, -60px) rotate(-30deg)' }, { transform: 'translate(120px, -170px) rotate(-190deg)' }, { transform: 'translate(-60px, -70px) rotate(-330deg)' }, { transform: 'rotate(-360deg)' }], 1900, 'ease-in-out'); },
-    balloon(el, x, y) { burst(x, y, { n: 14, wide: 90 }); if (!calm.matches) el.animate([{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'translateY(160px) scale(.2)', opacity: 0, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 2000, easing: spring }); },
+    /* 터지면 묶인 자리에서 새 풍선이 부풀어 오른다 */
+    balloon(el, x, y) { burst(x, y, { n: 14, wide: 90 }); if (!calm.matches) el.animate([{ transform: 'none', opacity: 0 }, { transform: 'scale(.1)', opacity: 0, offset: .45 }, { transform: 'scale(.1)', opacity: 1, offset: .46 }, { transform: 'none', opacity: 1 }], { duration: 1900, easing: spring }); },
     pad(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.08, .8)' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 700); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 30, n: 8 }); },
     reed: el => sway(el, 16), 
     /* 숲에서는 잎이, 오두막에서는 별이, 폭포에서는 물이 튄다 */
     isle(el, x, y) { hop(el); const n = el.src; burst(x, y, n.includes('isle-fall') ? drops : n.includes('isle-wood') ? { shape: 'dot', n: 9 } : { n: 9, wide: 60 }); },
     /* 역마다의 소품. 불이 켜지는 것, 도는 것, 나갔다 오는 것, 튀는 것으로 나뉜다 */
-    light(el) { el.classList.toggle('on'); sway(el, 2, 500); }, chorong(el) { el.classList.toggle('on'); sway(el, 12); },
+    light(el) { el.classList.toggle('on'); sway(el, 2, 500); }, chorong(el) { el.classList.toggle('on'); chain(el); },
     signal(el) { el.step = ((el.step ?? 2) + 1) % 3; all('.bulb', el).forEach((b, i) => { b.style.opacity = +(i === el.step); }); },
     wheel(el, x, y) { const w = el.querySelector('.turn'); w.lap = (w.lap || 0) + 360; w.style.transform = `rotate(${w.lap}deg)`; burst(x, y, { n: 8, wide: 60 }); },
     airship(el) { away(el, 1200, 3600, -40); }, sled(el) { away(el, 900, 2600, 0); }, gondola(el) { away(el, 1500, 5200, 0, 84 / 1520); }, boat(el, x, y) { away(el, 420, 4200, 0); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 30, n: 7 }); },
@@ -112,7 +115,7 @@
   };
 
   /* 스치기만 해도 둘레의 풀, 갈대, 깃발, 연잎, 별이 흔들린다 */
-  const soft = '[data-toy=grass], [data-toy=reed], [data-toy=flag], [data-toy=pad], [data-toy=star]';
+  const soft = '[data-toy=grass], [data-toy=reed], [data-toy=chorong], [data-toy=ornament], [data-toy=pad], [data-toy=star]';
   function stir(x, y, dir, reach = 80) {
     if (calm.matches) return; const land = document.elementsFromPoint(x, y).map(n => n.closest?.('.hero, .stop, footer')).find(Boolean)?.querySelector('.land'); if (!land) return; const now = performance.now();
     for (const el of land.soft ??= all(soft, land)) {
@@ -120,7 +123,7 @@
       if (el.dataset.toy === 'pad') move(el, [{ transform: 'none' }, { transform: `translateY(${6 * k}px) scale(1.04, .9)` }, { transform: `translateY(${-3 * k}px)` }, { transform: 'none' }], 800); else if (el.dataset.toy === 'star') move(el, [{ transform: 'none' }, { transform: 'scale(1.9) rotate(90deg)' }, { transform: 'none' }], 650); else sway(el, -dir * (el.dataset.toy === 'reed' ? 9 : 24) * k, 850);
     }
   }
-  const brush = { seat: el => move(el, [{ transform: 'none' }, { transform: 'scale(1.05, .9)' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], 380), car: el => { if (!el.away) move(el, [{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(2deg)' }, { transform: 'none' }], 420); }, balloon: el => move(el, [{ transform: 'none' }, { transform: `translate(${Math.random() < .5 ? -26 : 26}px, -34px) rotate(8deg)` }, { transform: 'translate(8px, -12px) rotate(-5deg)' }, { transform: 'none' }], 1500, 'ease-in-out') };
+  const brush = { seat: el => move(el, [{ transform: 'none' }, { transform: 'scale(1.05, .9)' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], 380), car: el => { if (!el.away) move(el, [{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(2deg)' }, { transform: 'none' }], 420); }, balloon: el => sway(el, 7, 1500) };
   /* 3D 화면이 배경 위에 있어도 그 자리에 있는 장난감을 찾는다. 3D 물건을 누른 것은 건드리지 않는다 */
   const free = 'a, button, input, dialog, .text, .hours, .reel-list, .book3d, .sign, .end-board, .hero-copy > *, .stops, .train3d';
   const blocked = e => e.target.closest?.(free) || (e.target.tagName === 'CANVAS' && e.target.style.cursor === 'pointer');

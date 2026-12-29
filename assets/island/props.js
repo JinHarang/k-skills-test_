@@ -42,8 +42,12 @@ const seat = c => k => {
   for (const e of [-1, 1]) k.add(box(.42, 1.6, .9, .16), c, { p: [e * 1.35, -.4, .15] });
 };
 const fan = c => k => { k.add(ball(.8, 22), c, { p: [0, .95, 0], s: [1, .92, .9] }); for (const e of [-1, 1]) k.add(ball(.28, 14), c, { p: [e * .5, 1.56, 0] }).add(ball(.1, 10), CORAL, { p: [e * .48, .8, .62], s: [1, .6, .5], edge: false, glow: true }); k.eyes(0, 1.02, .7, .52, .085); };
-const flag = (c, yaw) => k => { const s = new THREE.Shape(); s.moveTo(-.6, 0); s.lineTo(.6, 0); s.lineTo(0, -1.3); s.closePath(); k.add(new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }), c, { r: [.06, yaw, 0] }); };
-const balloon = c => k => { k.add(ball(.86, 26), c, { s: [1, 1.18, 1] }).add(cone(.17, .24, 12), c, { p: [0, -1.1, 0] }).add(ball(.15, 12), WHITE, { p: [-.36, .42, .72], s: [.8, 1.4, .4], glow: true, edge: false }); };
+/* 아래로 갈수록 좁아지는 풍선. 꼭지 아래로 줄이 이어진다(land.js) */
+const drop3 = (r, h, neck, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * PI; return new THREE.Vector2(Math.max(neck * (1 - i / n), sin(t) * r * (t < PI / 2 ? 1 - .24 * cos(t) ** 2 : 1)), -cos(t) * h * (t < PI / 2 ? 1.24 : 1)); });
+const balloon = (c, dark) => k => {
+  k.add(new THREE.LatheGeometry(drop3(.88, .94, .05), 44), c, {}).add(cone(.17, .2, 16), dark, { p: [0, -1.24, 0] }).add(torus(.09, .045, TAU, 16).rotateX(PI / 2), dark, { p: [0, -1.16, 0], edge: false });
+  k.add(ball(.2, 18), WHITE, { p: [-.36, .4, .68], s: [.62, 1.25, .25], r: [-.3, -.45, -.42], ...lit }).add(ball(.08, 12), WHITE, { p: [-.52, .02, .68], s: [.8, 1, .3], ...lit });
+};
 const cloud = k => { for (const [x, y, r] of [[-1.55, .1, .68], [-.62, .5, .92], [.55, .62, 1.05], [1.55, .14, .74], [0, -.02, .8]]) k.add(ball(r, 26), WHITE, { p: [x, y, 0], s: [1, 1, .8] }); };
 const drift = c => k => k.add(ball(1, 40), c, { s: [2.7, .62, 1.5], edge: false }).add(ball(1, 36), c, { p: [1.7, 0, .35], s: [1.7, .4, 1.1], edge: false });
 /* 면마다 밝기가 다른 산. 눈은 들쭉날쭉하게 덮인다 */
@@ -290,8 +294,27 @@ const clapper = k => { k.add(box(3, 2, .22, .1), '#4b4690', { p: [0, 1.05, 0], r
 /* 언덕 */
 const mill = k => { k.add(cyl(.85, 1.35, 3.8, 24), CREAM, { p: [0, 1.9, 0] }).add(cone(1.15, 1.2, 24), CORAL, { p: [0, 4.3, 0] }).add(box(.75, 1.15, .2, .08), '#a5623c', { p: [0, .6, 1.24] }); for (const y of [2, 3]) k.add(cyl(.2, .2, .16, 16), SUN, { p: [0, y, 1.16 - (y - 2) * .13], r: UPX, glow: true }); };
 const blades = k => { for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .4; k.add(box(.14, 2.7, .12, .04), WOOD[2], { p: [sin(a) * 1.35, cos(a) * 1.35, 0], r: [0, 0, -a] }).add(box(.72, 1.9, .06, .05), WHITE, { p: [sin(a) * 1.65 + cos(a) * .3, cos(a) * 1.65 - sin(a) * .3, 0], r: [0, 0, -a] }); } k.add(ball(.26, 16), SUN, { p: [0, 0, .12] }); };
-const hotair = k => { for (let i = 0; i < 10; i++) k.add(new THREE.SphereGeometry(1.9, 6, 24, i / 10 * TAU, TAU / 10), [CORAL, '#fff3dc', SUN, '#fff3dc', BLUE][i % 5], { p: [0, 0, 0], s: [1, 1.12, 1], edge: false }); k.add(ball(1.88, 36), '#fff3dc', { s: [1, 1.12, 1] }).add(cone(1.02, 1.3, 26), CORAL, { p: [0, -2.05, 0], r: [PI, 0, 0] }); for (const e of [-1, 1]) k.add(cyl(.03, .03, 1, 6), INK, { p: [e * .4, -3, .2], ...flat }); k.add(box(1.1, .8, .9, .16), WOOD[0], { p: [0, -3.75, 0] }).add(box(1.2, .16, 1, .06), WOOD[2], { p: [0, -3.36, 0] }); };
+const hotair = k => {   // 열기구: 줄무늬 풍선, 치마, 밧줄 넷, 바구니
+  const n = 12, line = drop3(1.95, 1.95, .52), c = [CORAL, '#fff3dc', SUN, '#fff3dc', '#8fd3f7', '#fff3dc'];
+  k.add(new THREE.LatheGeometry(line, 60), '#fff3dc', {}); for (let i = 0; i < n; i++) k.add(new THREE.LatheGeometry(line, 8, i / n * TAU, TAU / n), c[i % 6], { s: 1.008, edge: false });
+  for (let i = 0; i < 24; i++) k.add(ball(.17, 12), i % 2 ? WHITE : CORAL, { p: [sin(i / 24 * TAU) * 1.84, -.72, cos(i / 24 * TAU) * 1.84], s: [1, 1.15, .6], r: [0, i / 24 * TAU, 0], edge: false });
+  k.add(cyl(.56, .44, .34, 26), CORAL, { p: [0, -2.44, 0] }).add(ball(.16, 12), SUN, { p: [0, -2.78, 0], s: [.8, 1.5, .8], ...lit });
+  for (const x of [-1, 1]) for (const z of [-1, 1]) k.add(cyl(.028, .028, 1.02, 6), INK, { p: [x * .44, -3.02, z * .36], ...flat });
+  k.add(box(1.12, .8, .92, .16), WOOD[0], { p: [0, -3.86, 0] }).add(box(1.26, .17, 1.06, .08), WOOD[2], { p: [0, -3.48, 0] }); for (const y of [-3.74, -3.98]) k.add(box(1.14, .05, .94, .02), WOOD[2], { p: [0, y, 0], ...flat }); for (const x of [-.4, .4]) k.add(ball(.14, 12), CREAM, { p: [x, -3.78, .54], s: [.9, 1.3, .7] });
+};
+/* 줄에 매다는 장식. (0, 0)이 줄에 걸리는 자리다 */
+const hang = (k, h = .55) => k.add(cyl(.03, .03, h, 6), INK, { p: [0, -h / 2, 0], ...flat }).add(ball(.09, 10), SUN, { p: [0, -.02, .04], ...flat });
+const tassel = (k, y, c) => { k.add(ball(.11, 12), SUN, { p: [0, y, 0] }).add(cone(.15, .5, 12), c, { p: [0, y - .3, 0] }); };
+const stripes = (a, b, t) => k => { hang(k); k.add(cyl(.3, .34, .16, 20), SUN, { p: [0, -.6, 0] }).add(ball(.8, 32), a, { p: [0, -1.32, 0], s: [1, .92, 1] }); for (let i = 0; i < 12; i += 2) k.add(new THREE.SphereGeometry(.8, 6, 24, i / 12 * TAU, TAU / 12), b, { p: [0, -1.32, 0], s: [1.012, .93, 1.012], edge: false }); k.add(cyl(.34, .3, .16, 20), SUN, { p: [0, -2.04, 0] }); tassel(k, -2.2, t); };
+const starlamp = k => { hang(k, .5); k.add(star(.82, .4), SUN, { p: [0, -1.3, -.15] }).add(star(.46, .1), '#fff0a8', { p: [0, -1.3, .3], ...lit }); };
+const bulb = c => k => { k.add(cyl(.12, .14, .22, 12), PURPLE, { p: [0, -.08, 0] }).add(ball(.24, 18), c, { p: [0, -.36, 0], s: [1, 1.2, 1], glow: true }).add(ball(.06, 8), WHITE, { p: [-.08, -.3, .22], ...lit }); };
+const smile = (k, y, z) => { for (const e of [-1, 1]) k.add(ball(.075, 12), INK, { p: [e * .22, y, z], ...flat }).add(ball(.09, 10), '#ff8a78', { p: [e * .38, y - .12, z - .02], s: [1, .6, .4], ...lit }); k.add(torus(.08, .024, PI, 12), INK, { p: [0, y - .07, z + .02], r: [0, 0, PI], ...flat }); };
+const ornstar = k => { hang(k); k.add(star(.86, .42), PINK, { p: [0, -1.36, -.18] }); smile(k, -1.36, .11); };
+const orncoin = k => { hang(k); k.add(cyl(.82, .82, .3, 40), SUN, { p: [0, -1.36, 0], r: UPX }).add(cyl(.62, .62, .34, 36), '#ffc94a', { p: [0, -1.36, 0], r: UPX, ...flat }); smile(k, -1.32, .2); };
+const ornbag = k => { hang(k, .3); k.add(torus(.3, .06, PI, 22), WHITE, { p: [0, -.72, 0], s: [1, 1.3, 1] }).add(box(1.36, 1.3, .6, .1), '#8fd3f7', { p: [0, -1.4, 0] }).add(box(1.38, .2, .62, .04), WHITE, { p: [0, -.92, 0], ...flat }); smile(k, -1.42, .32); };
+const ornfrog = k => { hang(k, .8); k.add(ball(.82, 30), '#7fdcae', { p: [0, -1.4, 0], s: [1.08, .86, .8] }); for (const e of [-1, 1]) k.add(ball(.25, 18), '#7fdcae', { p: [e * .42, -.82, .05] }).add(ball(.09, 12), INK, { p: [e * .42, -.8, .28], ...flat }).add(ball(.12, 10), CORAL, { p: [e * .5, -1.4, .55], s: [1, .65, .4], ...lit }); k.add(torus(.14, .03, PI, 14), INK, { p: [0, -1.24, .66], r: [0, 0, PI], ...flat }); };
 
+const HANG = { ground: false, e: 0, yaw: -.16, rim: 3 };
 const PROPS = {
   cloud: [cloud, { ground: false, ink: '#6f76ad' }], 'cloud-face': [face(1.05, .28, .8, .11), { ground: false }], 'moon-face': [face(1.3, .1, .8, .11), { ground: false, e: 0 }],
   pine: [pine(LEAF)], 'pine-night': [pine(NIGHT, true)], 'pine-ice': [pine(ICE, true)],
@@ -332,6 +355,8 @@ const PROPS = {
   /* 몽글이, 영상 모음, 언덕 */
   mushroom: [mushroom, { rim: 3 }], bridge: [bridge, { ground: false, e: .16, yaw: .12, rim: 3 }], duck: [duck, { ground: false, yaw: -.25, e: .16, res: 2.4, cut: true }], boat: [boat, { ground: false, e: .3, yaw: .2, rim: 3 }], dragonfly: [dragonfly, { ground: false, e: 0, res: 2.6 }],
   camera: [camera, { yaw: -.3, rim: 3 }], onair: [onair, { ground: false, e: .04, rim: 3 }], softbox: [softbox, { rim: 3 }], clapper: [clapper, { yaw: .15, rim: 3 }],
+  'fest-coral': [stripes(WHITE, CORAL, CORAL), HANG], 'fest-blue': [stripes(WHITE, BLUE, BLUE), HANG], 'fest-star': [starlamp, HANG], 'bulb-gold': [bulb(SUN), HANG], 'bulb-mint': [bulb(MINT), HANG], 'bulb-coral': [bulb(CORAL), HANG],
+  'orn-star': [ornstar, HANG], 'orn-coin': [orncoin, HANG], 'orn-bag': [ornbag, HANG], 'orn-frog': [ornfrog, HANG],
   mill: [mill, { ground: false, rim: 3 }], blades: [blades, { ground: false, e: 0, rim: 3 }], hotair: [hotair, { ground: false, e: .02, yaw: .3, rim: 3 }],
   'drift-night': [drift('#f3f5ff'), { e: .3, cut: true, dim: .1 }], 'drift-ice': [drift('#ffffff'), { e: .3, cut: true, dim: .08 }],
 };
@@ -339,7 +364,7 @@ for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: 
 ['#ff8a78', SUN, BLUE].forEach((c, i) => { PROPS[`car${i}`] = [car(c), { yaw: -.22, e: .2 }]; });
 ['#5a5299', '#4d4789', '#403b78'].forEach((c, i) => { PROPS[`seat${i}`] = [seat(c), { ground: false }]; });
 ['#83dcb5', '#e8b27a', '#ffb3c7', '#8fd3f7'].forEach((c, i) => { PROPS[`fan${i}`] = [fan(c), { ground: false }]; });
-[WHITE, SUN, '#7fdcae', '#8fc4ff'].forEach((c, i) => { PROPS[`flag${i}`] = [flag(c, i % 2 ? .45 : -.35), { ground: false, e: 0, ink: '#575391' }]; PROPS[`balloon${i}`] = [balloon(c), { ground: false, e: 0 }]; });
+[[CORAL, '#e86a5c'], [SUN, '#efb93a'], ['#7fdcae', '#4fbf8c'], ['#8fc4ff', '#5f9be8'], [PINK, '#ee86a6']].forEach((c, i) => { PROPS[`balloon${i}`] = [balloon(...c), { ground: false, e: 0, rim: 3 }]; });
 for (const [set, list, pane, sky] of [['market', ['#ffc46b', '#ffb27a', '#ffdb8a'], CREAM, '#ffe9a8'], ['city', ['#7fd3c4', '#8fd3f7', '#b9b0f0'], '#f1fffa', '#c4f0dd'], ['street', ['#ffb59a', '#ffc98f', '#f79aa8'], '#fff0dc', '#ffc9b8']])
   list.forEach((c, i) => [3, 4.5, 6].forEach((h, j) => { PROPS[`${set}${i}${j}`] = [k => { house(c, h)(k); windows(h, pane)(k); }, { yaw: -.42, ground: false, ink: far(c, .4), haze: [sky, .26] }]; }));
 [3, 4.5, 6].forEach((h, j) => { PROPS[`lit${j}`] = [windows(h, SUN, true), { yaw: -.42, ground: false }]; });
