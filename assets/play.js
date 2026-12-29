@@ -66,7 +66,12 @@
     piggy(el, x, y) { hop(el); burst(x, y - 30, gold); }, sack(el, x, y) { hop(el); burst(x, y, gold); }, cointree(el, x, y) { sway(el, 6); burst(x, y, { ...gold, fall: 180 }); },
     drape(el) { move(el, [1, .8, 1.05, .97, 1].map(s => ({ transform: `scaleY(${s})` })), 900, 'ease-in-out'); }, popcorn(el, x, y) { hop(el); burst(x, y - 30, { n: 16, shape: 'dot', skin: ['white'], wide: 90, fall: 140 }); },
     tower(el, x, y) { sway(el, 3); burst(x, y, { n: 8, wide: 60 }); }, entrance(el, x, y) { hop(el); burst(x, y, { n: 8, shape: 'dot' }); }, tent(el, x, y) { hop(el); burst(x, y, { n: 14 }); }, candy(el, x, y) { sway(el, 4); burst(x, y, { n: 12, skin: ['coral', 'lilac', 'sky'] }); }, gifts(el, x, y) { hop(el); burst(x, y, { n: 18, wide: 100 }); },
-    globe(el) { move(el, [1, .1, 1, .1, 1].map(s => ({ transform: `scaleX(${s})` })), 1100, 'ease-in-out'); }, bin(el, x, y) { sway(el, 9, 600); burst(x, y - 20, { n: 8, shape: 'dot', skin: ['white'], wide: 90, fall: 120 }); },
+    /* 지구본은 스물네 방향으로 구운 그림을 넘겨 두 바퀴 돌고 제자리에 선다 */
+    globe(el) {
+      const im = el.querySelector('.spin'), t0 = performance.now(); if (calm.matches || el.spinning) return; el.spinning = true;
+      const step = t => { const q = Math.min(1, (t - t0) / 3200), i = Math.round((1 - (1 - q) ** 3) * 48) % 24; im.setAttribute('x', -49 - i % 6 * 98); im.setAttribute('y', -199.9 - Math.floor(i / 6) * 98); if (q < 1) requestAnimationFrame(step); else el.spinning = false; }; requestAnimationFrame(step);
+    },
+    bin(el, x, y) { sway(el, 9, 600); burst(x, y - 20, { n: 8, shape: 'dot', skin: ['white'], wide: 90, fall: 120 }); },
     icecart(el, x, y) { hop(el); burst(x, y, { n: 10, skin: ['coral', 'sky', 'white'] }); }, gumball(el, x, y) { sway(el, 4, 500); burst(x, y, { n: 16, skin: ['gold', 'coral', 'sky', 'lilac'], fall: 170 }); }, mailbox(el, x, y) { move(el, [0, -7, 7, -5, 4, 0].map(d => ({ transform: `translateX(${d}px)` })), 500); burst(x, y - 20, { n: 7, skin: ['white', 'gold'], wide: 60 }); }, planter(el, x, y) { sway(el, 2, 500); burst(x, y, { n: 10, skin: ['coral', 'gold', 'white', 'lilac'] }); },
     hut(el, x, y) { hop(el); burst(x, y - 40, snow); }, skis(el, x, y) { sway(el, 9); burst(x, y, snow); }, penguin(el) { move(el, [['0', 0], ['-14px', -10], ['0', 8], ['-16px', -8], ['0', 6], ['0', 0]].map(([y, r]) => ({ transform: `translateY(${y}) rotate(${r}deg)` })), 1100, 'ease-in-out'); },
     mushroom(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'scale(1.16, .72)' }, { transform: 'scale(.94, 1.12)' }, { transform: 'none' }], 620); burst(x, y, { shape: 'dot', skin: ['white', 'mint'], n: 10 }); }, bridge(el) { move(el, [0, 8, -4, 2, 0].map(d => ({ transform: `translateY(${d}px)` })), 600); },
@@ -79,7 +84,7 @@
 
   /* 벽시계 */
   let laps = 0; const tell = (more = 0) => { laps += more; const d = new Date(), m = d.getMinutes(), h = d.getHours() % 12; all('.land .hour').forEach(e => { e.style.transform = `rotate(${laps * 360 + h * 30 + m / 2}deg)`; }); all('.land .minute').forEach(e => { e.style.transform = `rotate(${laps * 360 + m * 6}deg)`; }); };
-  tell(); setInterval(tell, 20000);
+  tell(); setInterval(tell, 20000); addEventListener('scenery', () => tell());
 
   /* ── 넓은 곳: 누른 자리에서 반응한다 ── */
   const draw = (html, x, y, s = 1) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`); g.innerHTML = `<g class="made">${html}</g>`; return g; };
@@ -125,7 +130,7 @@
   }
   const brush = { seat: el => move(el, [{ transform: 'none' }, { transform: 'scale(1.05, .9)' }, { transform: 'translateY(-9px)' }, { transform: 'none' }], 380), car: el => { if (!el.away) move(el, [{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-3deg)' }, { transform: 'translateY(0) rotate(2deg)' }, { transform: 'none' }], 420); }, balloon: el => sway(el, 7, 1500) };
   /* 3D 화면이 배경 위에 있어도 그 자리에 있는 장난감을 찾는다. 3D 물건을 누른 것은 건드리지 않는다 */
-  const free = 'a, button, input, dialog, .text, .hours, .reel-list, .book3d, .sign, .end-board, .hero-copy > *, .stops, .stops-go, .train3d';
+  const free = 'a, button, input, dialog, .text, .hours, .reel-list, .book3d, .sign, .end-board, .hero-copy > *, .stops, .stops-go, .train3d, .drawer';
   const blocked = e => e.target.closest?.(free) || (e.target.tagName === 'CANVAS' && e.target.style.cursor === 'pointer');
   const find = e => (blocked(e) ? null : e.target.closest?.('.toy') || document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest?.('.toy')).find(Boolean));
   document.addEventListener('click', e => { if (e.defaultPrevented) return; const el = find(e); if (el) return toys[el.dataset.toy]?.(el, e.clientX, e.clientY); if (blocked(e)) return;

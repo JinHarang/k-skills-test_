@@ -13,8 +13,9 @@ p, dl, dd, figure { margin: 0; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 2px; }
 a:focus-visible, button:focus-visible, video:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
 
-/* 첫 화면 */
-.hero { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 900px); background: var(--sky); overflow: hidden; }
+/* 첫 화면. 풀밭의 색은 테마(theme.js)가 바꾼다 */
+.hero { --lawn-top: #6ad6a8; --lawn-low: var(--grass); --tuft: url("land/grass.webp?v=1229l"); --bank: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%23a5e6c9'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%236ad6a8'/%3E%3C/svg%3E"); --bank-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%237fb9b8'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%2351a89d'/%3E%3C/svg%3E"); }
+.hero { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 900px); background: var(--hero-sky, var(--sky)); overflow: hidden; }
 .hero-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px var(--edge) 24px; position: relative; z-index: 1; }
 h1 { font-size: clamp(104px, 21vw, 264px); line-height: .98; letter-spacing: -.02em; color: #fff; -webkit-text-stroke: clamp(10px, 1.5vw, 18px) var(--ink); paint-order: stroke fill; }
 h1 > span:not(.word) { display: block; font-size: .3em; line-height: 1.2; letter-spacing: 0; color: var(--ink); -webkit-text-stroke: 0; }
@@ -108,11 +109,11 @@ figcaption { margin-top: 12px; font-size: 15px; }
 
 /* 풍경 */
 .land { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .land svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; } .land .seam { top: auto; }
-.near > svg:not(.seam) { will-change: transform; } .here .near .drift { animation: drift 16s ease-in-out infinite alternate; }.isle { position: absolute; translate: -50% 0; width: clamp(104px, 9vw, 158px); } .isle img { display: block; width: 100%; height: auto; animation: afloat 5s ease-in-out infinite alternate paused; } .near .isle img { animation-play-state: running; } .isle.at-fall { left: 50%; top: clamp(14px, calc(5vh - 12px), 42px); } .isle.at-wood { left: 84.5%; top: 34px; width: clamp(92px, 7.8vw, 138px); } .isle.at-home { left: 33%; bottom: 72px; width: clamp(92px, 7.6vw, 132px); } .isle.at-wood img { animation-duration: 6.2s; animation-delay: -2s; } .isle.at-home img { animation-duration: 5.6s; animation-delay: -4s; } .isles { position: absolute; inset: 0; transition: filter .8s; } .night .isles { filter: url(#dusk); } @keyframes afloat { from { translate: 0 -6px; } to { translate: 0 8px; } } @keyframes drift { from { translate: -14px 0; } to { translate: 30px 0; } }
+.near > svg:not(.seam) { will-change: transform; } .here .near .drift { animation: drift 16s ease-in-out infinite alternate; }.isle { position: absolute; translate: -50% 0; width: clamp(104px, 9vw, 158px); } .isle img { display: block; width: 100%; height: auto; animation: afloat 5s ease-in-out infinite alternate paused; } .near .isle img { animation-play-state: running; } .isle.at-fall { left: 50%; top: clamp(14px, calc(5vh - 12px), 42px); } .isle.at-wood { left: 84.5%; top: 34px; width: clamp(92px, 7.8vw, 138px); } .isle.at-home { left: 47%; bottom: 72px; width: clamp(92px, 7.6vw, 132px); } .isle.at-wood img { animation-duration: 6.2s; animation-delay: -2s; } .isle.at-home img { animation-duration: 5.6s; animation-delay: -4s; } .isles { position: absolute; inset: 0; transition: filter .8s; } .night .isles { filter: url(#dusk); } @keyframes afloat { from { translate: 0 -6px; } to { translate: 0 8px; } } @keyframes drift { from { translate: -14px 0; } to { translate: 30px 0; } }
 .hero > .land { bottom: 110px; } .hero > .land > svg { transition: opacity .8s; } .hero.night > .land > svg { opacity: .16; }
-.has-island .yard { background: url("land/grass.webp?v=1229k") 3% 88% / 46px auto no-repeat, url("land/grass.webp?v=1229k") 24% 96% / 36px auto no-repeat, url("land/grass.webp?v=1229k") 47% 90% / 42px auto no-repeat, url("land/grass.webp?v=1229k") 66% 98% / 34px auto no-repeat, url("land/grass.webp?v=1229k") 84% 91% / 46px auto no-repeat, url("land/grass.webp?v=1229k") 97% 97% / 36px auto no-repeat, linear-gradient(#6ad6a8, var(--grass) 70%); }
-.has-island .yard::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%23a5e6c9'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%236ad6a8'/%3E%3C/svg%3E") 0 100% / 720px 34px repeat-x; pointer-events: none; }
-.has-island .night .yard { background-color: #c4c8ee; background-blend-mode: multiply; } .has-island .night .yard::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%237fb9b8'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%2351a89d'/%3E%3C/svg%3E"); }   /* 밤에는 풀밭도 어두워진다 */
+.has-island .yard { background: var(--tuft) 3% 88% / 46px auto no-repeat, var(--tuft) 24% 96% / 36px auto no-repeat, var(--tuft) 47% 90% / 42px auto no-repeat, var(--tuft) 66% 98% / 34px auto no-repeat, var(--tuft) 84% 91% / 46px auto no-repeat, var(--tuft) 97% 97% / 36px auto no-repeat, linear-gradient(var(--lawn-top), var(--lawn-low) 70%); }
+.has-island .yard::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 34px; background: var(--bank) 0 100% / 720px 34px repeat-x; pointer-events: none; }
+.has-island .night .yard { background-color: #c4c8ee; background-blend-mode: multiply; } .has-island .night .yard::before { background-image: var(--bank-night); }   /* 밤에는 풀밭도 어두워진다 */
 .land .toy { pointer-events: auto; transform-box: fill-box; transform-origin: 50% 100%; transition: filter .2s; } .land [data-toy=frame] { transform-origin: 50% 0; } .land :is([data-toy=star], [data-toy=plane], [data-toy=moon]) { transform-origin: 50% 50%; }
 .land [data-zone] { pointer-events: auto; } .land .made { transform-box: fill-box; transform-origin: 50% 100%; } .land .ring .made { transform-origin: 50% 50%; } .land .fan { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); } .land .sat .fan { transform: translate(0, -64px); }
 .toy.over { filter: brightness(1.09) saturate(1.15); } .on-toy, .on-toy canvas { cursor: pointer !important; }
@@ -145,7 +146,7 @@ figcaption { margin-top: 12px; font-size: 15px; }
 :is(.stop .text, .end-board) > .go > a:not(.btn) { display: grid; place-items: center; min-height: 46px; padding: 6px 8px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; font-size: 16px; line-height: 1.25; font-weight: 700; text-decoration: none; }
 .go > a:not(.btn):hover { background: #dff2ff; } .go > a:not(.btn):focus-visible { border-radius: 99px; } :is(.stop .text, .end-board) > .go > a:nth-child(2):last-child { grid-column: 1 / -1; }
 .stop .text > .wait { margin-top: 20px; line-height: 1.6; } .end-board > .go { max-width: 420px; }
-.hero-copy .go { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .hero-copy .go > * { text-align: center; padding-inline: 20px; font-size: 18px; }
+.hero-copy .go { display: grid; grid-template-columns: repeat(3, auto); gap: 14px; } .hero-copy .go > * { text-align: center; padding-inline: 20px; font-size: 18px; }
 
 /* 스크롤을 따라 선로를 달리는 전철 */
 .rider { position: absolute; left: calc(var(--line) - 32px); top: 0; bottom: 0; width: 64px; pointer-events: none; } .rider::before { content: ""; position: absolute; z-index: 1; inset: 0; background: var(--track) 0 0 / 100% auto repeat-y; }
@@ -213,7 +214,7 @@ dt { font-weight: 700; }
 
 @media (max-width: 1240px) {
   .stop { gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); padding-left: calc(var(--line) + 68px); } .stop .text { padding: 26px 22px 24px; }
-  .has-island .hero-copy > p:not(.go) { max-width: 14em; padding: 10px 16px; font-size: 17px; margin-top: 20px; } .has-island .hero-copy .go { grid-template-columns: 1fr; }
+  .has-island .hero-copy > p:not(.go) { max-width: 14em; padding: 10px 16px; font-size: 17px; margin-top: 20px; } .has-island .hero-copy .go { grid-template-columns: 1fr 1fr; } .has-island .hero-copy .go .btn { grid-column: 1 / -1; }
   .scene { width: calc(100% + 16px); }
 }
 @media (max-width: 860px) {
@@ -236,7 +237,7 @@ dt { font-weight: 700; }
   :is(.stop .text, .end-board) > .go > a:not(.btn) { padding: 6px 2px; font-size: 15px; letter-spacing: -.02em; }
   .end-board { padding: 24px 20px; } .end-board h2 { margin-top: -50px; }
   .stop .text { padding: 24px 20px; margin-right: -4px; } .stop .text::before, .stop .text::after { height: 40px; } .stop .text h2 { margin-top: -50px; -webkit-text-stroke-width: 8px; }
-  .has-island .hero { min-height: 0; } .has-island .hero-copy { flex: none; padding: 36px 20px 0; } .has-island h1 { font-size: clamp(88px, 29vw, 200px); } .has-island .hero-copy > p:not(.go) { max-width: 24em; margin-top: 18px; } .has-island .hero-copy .go { grid-template-columns: 1fr 1fr; } .hero-copy .go { margin-top: 18px; }
+  .has-island .hero { min-height: 0; } .has-island .hero-copy { flex: none; padding: 36px 20px 0; } .has-island h1 { font-size: clamp(88px, 29vw, 200px); } .has-island .hero-copy > p:not(.go) { max-width: 24em; margin-top: 18px; } .hero-copy .go { margin-top: 18px; }
   .has-island .stage { position: relative; inset: auto; height: clamp(280px, 76vw, 560px); }
   .has-island .yard { padding-bottom: 36px; }
   #islandSay { font-size: 15px; padding: 2px 12px; border-width: 3px; }
@@ -246,3 +247,23 @@ dt { font-weight: 700; }
   dl div { grid-template-columns: 1fr; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* 테마 */
+.end { position: relative; z-index: 1; }
+#themeOpen { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; } #themeOpen img { width: 34px; height: 34px; margin: -8px 0 -8px -8px; object-fit: contain; } .hero-copy .go > * { white-space: nowrap; }
+.hat { position: absolute; z-index: 1; left: 50%; bottom: 74%; width: 62%; height: auto; max-width: none; transform: translateX(-34%) rotate(12deg); transform-origin: 50% 100%; pointer-events: none; animation: hat .6s cubic-bezier(.3, 1.8, .5, 1); } .hat[hidden] { display: none; } @keyframes hat { from { translate: 0 -70px; opacity: 0; } }
+.falling { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; } .falling[hidden] { display: none; }
+.stage .still.themed > :not(.dressed) { opacity: 0; } .stage .still > .dressed { visibility: visible; } [data-theme=halloween] .night :is(.stops a, .stops-go button) { color: #fff; } .night .stage .still .dressed { filter: url(#dusk); }
+.link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; cursor: pointer; }
+.drawer { position: fixed; z-index: 30; left: 50%; bottom: 18px; width: min(1180px, calc(100% - 32px)); transform: translateX(-50%); padding: 16px 20px 18px; border: 5px solid var(--ink); border-radius: 28px; background: #fff; box-shadow: 0 13px 0 -5px #cfcbe8, 0 13px 0 0 var(--ink); margin-bottom: 13px; animation: drawer .35s cubic-bezier(.2, 1.2, .4, 1); } .drawer[hidden] { display: none; } @keyframes drawer { from { translate: 0 60px; opacity: 0; } }
+.drawer-bar { display: flex; align-items: center; gap: 12px 20px; margin-bottom: 12px; } .drawer-bar h2 { font-size: 26px; line-height: 1.2; margin-right: auto; } .drawer-bar .plain { padding: 6px 18px; font-size: 16px; }
+.switch { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 700; font-size: 16px; cursor: pointer; } .switch input { appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border: 4px solid var(--ink); border-radius: 99px; background: radial-gradient(circle at 11px 50%, var(--ink) 7px, transparent 7.5px) #e6e4f3; cursor: pointer; } .switch input:checked { background: radial-gradient(circle at 33px 50%, var(--ink) 7px, transparent 7.5px) var(--grass); }
+.themes { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px; padding: 4px; margin: -4px; }
+.themes label { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border: 4px solid transparent; border-radius: 20px; background: #f1effa; text-align: center; line-height: 1.3; cursor: pointer; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1), background .2s; }
+.themes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .themes img { width: 62px; height: 62px; object-fit: contain; margin-bottom: 6px; } .themes b { font-size: 16px; } .themes small { font-size: 13px; line-height: 1.35; }
+.themes label:hover { background: #fff3cf; transform: translateY(-3px); } .themes label:has(:checked) { border-color: var(--ink); background: var(--sun); } .themes label:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; } :is(.switch, .drawer) input:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.picking .sign { display: none; }
+@media (max-width: 1100px) { .themes { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; padding: 9px 9px 12px; margin: -5px -9px 0; } .themes label { flex: 0 0 118px; scroll-snap-align: center; } }
+@media (max-width: 560px) { .drawer { padding: 12px 12px 10px; } .drawer-bar { flex-wrap: wrap; gap: 6px 14px; } .drawer-bar h2 { font-size: 22px; } .drawer-bar .switch { order: 3; width: 100%; } .themes label { flex-basis: 104px; } .themes img { width: 52px; height: 52px; } }
+@media (max-width: 860px) { .has-island .hero-copy .go { grid-template-columns: 1fr 1fr; } .hero-copy .go > * { padding-inline: 12px; } }
+@media (prefers-reduced-motion: reduce) { .hat, .drawer { animation: none; } .themes label { transition: none; } }

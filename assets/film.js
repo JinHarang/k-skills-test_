@@ -72,7 +72,7 @@ export async function scene(box, id, { play, open, section }) {
 export async function island(box, { onPick, onHover, onTrain, night }) {
   if (!able) return null; const info = (await facts()).island, film = reel(box, night ? 'island-night' : 'island', info), find = finder(box, info), W = info.w, H = info.h;
   const hit = e => { const i = find(e, film.time()); return i < 0 ? null : info.hit[i]; };
-  let over = null, halt = 0, soon = 0, dark = night;
+  let over = null, halt = 0, soon = 0, dark = night, frozen = false;
   box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const k = hit(e); box.style.cursor = k === null ? '' : 'pointer'; if (k !== over) { over = k; onHover(typeof k === 'number' ? k : null); } });
   box.addEventListener('pointerleave', () => { over = null; onHover(null); });
   box.addEventListener('click', e => { const k = hit(e); if (k !== null) onPick(k); });
@@ -85,8 +85,10 @@ export async function island(box, { onPick, onHover, onTrain, night }) {
   };
   requestAnimationFrame(say);
   return {
-    goTo(i) { clearTimeout(soon); soon = setTimeout(() => { const n = info.hit.filter(h => h !== 'train').length, T = info.dur, stop = ((i - 1 + n) % n + .9) * info.leg % T; halt = stop; film.to((stop - info.leg * .62 + T) % T, { ms: 220 }); }, 130); },
-    release() { clearTimeout(soon); halt = 0; if (film.base.paused && box.offsetParent && !calm) film.base.play().catch(() => {}); },
+    /* 테마의 멈춘 그림을 얹었을 때. 첫 장면에 세워 두면 누르는 자리가 그림과 맞는다 */
+    freeze(on) { if (on === frozen) return; frozen = on; clearTimeout(soon); halt = 0; if (on) film.to(0, { hold: true }); else { film.to(0); } },
+    goTo(i) { if (frozen) return; clearTimeout(soon); soon = setTimeout(() => { const n = info.hit.filter(h => h !== 'train').length, T = info.dur, stop = ((i - 1 + n) % n + .9) * info.leg % T; halt = stop; film.to((stop - info.leg * .62 + T) % T, { ms: 220 }); }, 130); },
+    release() { if (frozen) return; clearTimeout(soon); halt = 0; if (film.base.paused && box.offsetParent && !calm) film.base.play().catch(() => {}); },
     setNight(on) { if (on !== dark) { dark = on; film.swap(on ? 'island-night' : 'island'); } },
   };
 }

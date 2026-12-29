@@ -6,85 +6,21 @@
  * 브라우저는 이 파일을 묶은 island.min.js를 읽는다. 묶는 방법은 README에 있다.
  */
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-
-export const INK = '#25224d', WHITE = '#ffffff', GRASS = '#57c99a', SUN = '#ffd75e', CORAL = '#ff8a78', RED = '#ff6f61',
-  BLUE = '#5b9df5', LILAC = '#cdbdf7', PURPLE = '#8f86dd', MINT = '#a5e6c9', PINK = '#ff8fb3', EARTH = '#ffcf9c', CREAM = '#fff3cf';
-export const TAU = Math.PI * 2, { sin, cos, PI } = Math;
-export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-export const hash = n => { const s = sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-
-/* ── 모양 ── */
-export const box = (w, h, d, r = .1) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-export const cyl = (r0, r1, h, n = 20) => new THREE.CylinderGeometry(r0, r1, h, n);
-export const ball = (r, n = 16) => new THREE.SphereGeometry(r, n, Math.round(n * .7));
-export const torus = (r, t, arc = TAU, n = 28) => new THREE.TorusGeometry(r, t, 8, n, arc);
-export function gable(w, d, h) {   // 박공지붕 (Lemo-Opuscar lowpoly-island)
-  const W = w / 2, D = d / 2, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([
-    -W, 0, -D, W, h, 0, W, 0, -D, -W, 0, -D, -W, h, 0, W, h, 0, -W, 0, D, W, h, 0, -W, h, 0, -W, 0, D, W, 0, D, W, h, 0,
-    -W, 0, -D, W, 0, D, -W, 0, D, -W, 0, -D, W, 0, -D, W, 0, D, W, 0, -D, W, h, 0, W, 0, D, -W, 0, D, -W, h, 0, -W, 0, -D], 3));
-  g.computeVertexNormals(); return g;
-}
-export function star(r, d) {
-  const s = new THREE.Shape();
-  for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, q = i % 2 ? r * .52 : r; s[i ? 'lineTo' : 'moveTo'](cos(a) * q, sin(a) * q); }
-  s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 1 }).translate(0, 0, -d / 2);
-}
-
-/* ── 조각을 모아 한 번에 그린다. 겉선은 뒤집은 껍데기로 그려 2D 그림과 같은 선을 낸다 ── */
-const steps = new THREE.DataTexture(new Uint8Array([176, 222, 255]), 3, 1, THREE.RedFormat);
-steps.minFilter = steps.magFilter = THREE.NearestFilter; steps.needsUpdate = true;
-export const toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
-export const lamp = new THREE.MeshBasicMaterial({ vertexColors: true });
-export const line = new THREE.ShaderMaterial({
-  side: THREE.BackSide, uniforms: { ink: { value: new THREE.Color(INK) }, w: { value: .002 } },
-  vertexShader: 'uniform float w; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); p.xyz += normalize(normalMatrix * normal) * w * -p.z; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'uniform vec3 ink; void main(){ gl_FragColor = vec4(ink, 1.);\n#include <colorspace_fragment>\n}',
-});
-export class Kit {
-  constructor() { this.body = []; this.glow = []; this.edge = []; }
-  add(geo, color, { p = [0, 0, 0], r = [0, 0, 0], s = 1, glow = false, edge = true, flat = false } = {}) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-    g.clearGroups();
-    if (flat) g.computeVertexNormals();
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),
-      Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)));
-    const n = g.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    (glow ? this.glow : this.body).push(g);
-    if (edge) {
-      const e = new THREE.BufferGeometry(); e.setAttribute('position', g.attributes.position.clone());
-      const m = mergeVertices(e, 1e-3); m.computeVertexNormals(); this.edge.push(m);
-    }
-    return this;
-  }
-  eyes(x, y, z, gap = .3, r = .055) {   // 이 사이트의 그림에 나오는 얼굴
-    for (const k of [-1, 1]) this.add(ball(r, 10), INK, { p: [x + k * gap / 2, y, z], edge: false });
-    return this.add(torus(gap * .2, .02, PI, 10), INK, { p: [x, y - r * .8, z], r: [0, 0, PI], edge: false });
-  }
-  build() {
-    const g = new THREE.Group();
-    const mesh = (list, mat, shadow) => {
-      if (!list.length) return;
-      const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = shadow; g.add(m);
-    };
-    mesh(this.body, toon, true); mesh(this.glow, lamp, false); mesh(this.edge, line, false);
-    return g;
-  }
-}
+import { INK, TAU, clamp, hash, box, cyl, ball, torus, gable, star, lamp, line, Kit, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM, sin, cos, PI } from './kit.js';
+import { LOOKS, put } from './themes.js';
+export * from './kit.js';
 
 /* ── 되풀이해서 쓰는 소품 ── */
-export function tree(k, x, z, s = 1, y = 0) {
+export function tree(k, x, z, s = 1, y = 0, [round, low, high] = ['#7fdcae', '#38a67a', '#46b98a'], snow = false) {
   k.add(cyl(.07, .1, .5 * s, 8), '#a5623c', { p: [x, y + .25 * s, z] });
   if (hash(x * 3 + z) > .5) {
-    k.add(new THREE.ConeGeometry(.5, .8, 9), '#38a67a', { p: [x, y + .8 * s, z], s });
-    k.add(new THREE.ConeGeometry(.38, .7, 9), '#46b98a', { p: [x, y + 1.25 * s, z], s });
-  } else k.add(new THREE.IcosahedronGeometry(.52, 1), '#7fdcae', { p: [x, y + .9 * s, z], s, r: [x, z, 0] });
+    k.add(new THREE.ConeGeometry(.5, .8, 9), low, { p: [x, y + .8 * s, z], s });
+    k.add(new THREE.ConeGeometry(.38, .7, 9), high, { p: [x, y + 1.25 * s, z], s });
+    if (snow) k.add(new THREE.ConeGeometry(.25, .4, 9), WHITE, { p: [x, y + 1.45 * s, z], s, edge: false });
+  } else {
+    k.add(new THREE.IcosahedronGeometry(.52, 1), round, { p: [x, y + .9 * s, z], s, r: [x, z, 0] });
+    if (snow) k.add(ball(.44, 14), WHITE, { p: [x, y + 1.2 * s, z], s: [s, s * .56, s], edge: false });
+  }
 }
 export function frog(k, x, y, z, s = 1) {   // 몽글이
   k.add(ball(.5), MINT, { p: [x, y + .38 * s, z], s: [s * 1.12, s * .82, s] });
@@ -213,7 +149,7 @@ export function onScreen(mesh, cam) {
   for (let i = 0; i < 8; i++) { p.set(i & 1 ? w / 2 : -w / 2, i & 2 ? h / 2 : -h / 2, i & 4 ? d / 2 : -d / 2).applyMatrix4(mesh.matrixWorld).project(cam); const x = Math.round((p.x + 1) * 500), y = Math.round((1 - p.y) * 500); r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y); }
   return [...r, Math.round(mesh.getWorldPosition(p).distanceTo(cam.position) * 10)];
 }
-export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick = () => {}, onHover = () => {}, onTrain = () => {}, still = false, capture = false } = {}) {
+export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick = () => {}, onHover = () => {}, onTrain = () => {}, still = false, capture = false, theme = '', year = new Date().getFullYear() } = {}) {
   /* 역이 열한 개를 넘으면 섬과 선로가 그만큼 넓어진다 */
   const LEN = stations.length, GROW = Math.max(1, LEN / 11), RX = 8.6 * GROW, RZ = 5.9 * GROW, loop = new Loop(RX, RZ);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: capture });
@@ -227,10 +163,7 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
 
   /* 땅 */
   const land = new Kit(), side = (list, s) => new THREE.LatheGeometry(list.map(p => new THREE.Vector2(...p)), 44).scale(GROW, 1, s * GROW);
-  land.add(side([[0, -4.6], [3, -4.4], [6.5, -3.8], [9.8, -2.9], [11.8, -1.7], [12.3, -.7], [12.2, -.3], [0, -.3]], .76), EARTH);
-  land.add(side([[0, -.75], [12.5, -.75], [12.85, -.55], [12.85, -.2], [12.6, 0], [0, 0]], .76), GRASS);
   land.add(...ribbon(loop, 1.0, .02, WHITE)); land.add(...ribbon(loop, .42, .06, INK, .09), { edge: false });
-  for (const [x, z, s] of [[-3.4, -2.9, 1.1], [-4.4, -1.8, .9], [4.6, -2.4, 1.15], [5.3, -1.2, .9], [-5.4, .9, .85], [5.3, 1.6, .8], [-11.2, 1.9, .9], [11.3, 1.7, .9], [-9.9, -4.2, 1], [10.1, -4, .95], [.3, -3.9, .9]]) tree(land, x * GROW, z * GROW, s);
   /* 놀이터: 미끄럼틀, 그네, 시소 */
   land.add(cyl(2.1, 2.1, .1, 36), '#ffe9b8', { p: [-2.5, .04, 1.4], s: [1, 1, .8] });
   land.add(box(.9, .12, .9, .04), SUN, { p: [-3.4, 1.4, .9] });
@@ -239,6 +172,22 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
   land.add(gable(1.15, 1.15, .5), CORAL, { p: [-3.4, 1.9, .9] });
   land.add(box(1.9, .1, .3, .04), LILAC, { p: [-2.3, .42, 2.2], r: [0, .2, .2] }); land.add(new THREE.ConeGeometry(.26, .42, 10), INK, { p: [-2.3, .22, 2.2], edge: false });
   world.add(land.build());
+
+  /* 땅빛과 나무, 철마다의 장식. 테마(themes.js)를 고르면 이 묶음만 새로 만든다 */
+  const TREES = [[-3.4, -2.9, 1.1], [-4.4, -1.8, .9], [4.6, -2.4, 1.15], [5.3, -1.2, .9], [-5.4, .9, .85], [5.3, 1.6, .8], [-11.2, 1.9, .9], [11.3, 1.7, .9], [-9.9, -4.2, 1], [10.1, -4, .95], [.3, -3.9, .9]];
+  const gaps = stations.map((_, i) => { const p = loop.getPointAt((i + .5) / LEN), a = Math.atan2(p.z / RZ, p.x / RX); return [cos(a) * (RX + 2.3), sin(a) * (RZ + 1.9)]; });
+  const scrap = g => { g.removeFromParent(); g.traverse(o => o.geometry?.dispose()); };
+  let ground = null, hat = null, drifting = [];
+  function dress(name, year) {
+    const look = LOOKS[name], k = new Kit(); if (ground) scrap(ground); if (hat) scrap(hat); drifting.forEach(d => scrap(d.g)); hat = null;
+    k.add(side([[0, -4.6], [3, -4.4], [6.5, -3.8], [9.8, -2.9], [11.8, -1.7], [12.3, -.7], [12.2, -.3], [0, -.3]], .76), look?.side || EARTH);
+    k.add(side([[0, -.75], [12.5, -.75], [12.85, -.55], [12.85, -.2], [12.6, 0], [0, 0]], .76), look?.grass || GRASS);
+    if (look?.rim) k.add(side([[12.9, -.5], [12.9, -.16], [12.62, .03], [11.9, .03], [11.9, 0], [12.6, -.02]], .76), look.rim, { edge: false });
+    for (const [x, z, s] of TREES) if (!look || !(x === -5.4 || (x === 5.3 && z === 1.6))) tree(k, x * GROW, z * GROW, s, 0, look?.tree, look?.snow);   // 앞쪽 두 그루 자리는 테마의 큰 장식이 쓴다
+    look?.set(k, GROW, { year, gaps }); ground = k.build(); world.add(ground);
+    drifting = (look?.float || []).map(([make, x, y, z, s, w]) => { const g = put(new Kit(), make, { s }).build(); g.position.set(x * GROW, y, z * GROW); world.add(g); return { g, y, w }; });
+    if (look) { hat = put(new Kit(), look.hat, { s: .46 }).build(); hat.position.set(.18, 1.14, 0); hat.rotation.set(0, PI / 2, .1); cars[0].add(hat); }
+  }
 
   /* 대관람차 */
   const wheel = new THREE.Group(), rim = new Kit(), R = 1.9;
@@ -313,6 +262,7 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
     wheel.rotation.z = time * .16; cabins.forEach(c => { c.rotation.z = -wheel.rotation.z + sin(time * 1.3 + c.position.x) * .06; });
     for (const s of stops) { s.hop += dt; const q = s.hop < 1.1 ? Math.exp(-s.hop * 4.2) * sin(s.hop * 15) : 0; s.house.scale.set(SIZE * (1 - q * .1), SIZE * (1 + q * .22), SIZE * (1 - q * .1)); }
     for (const c of clouds) c.position.set(c.userData.x + sin(time * .11 + c.userData.i * 2) * .7, c.userData.y + sin(time * .4 + c.userData.i) * .12, c.position.z);
+    for (const { g, y, w } of drifting) { g.position.y = y + sin(time * w + y) * .22; g.rotation.set(0, sin(time * w * .6) * .3, sin(time * w * .8 + y) * .1); }
     world.position.y = sin(time * .7) * .13;
     if (!drag) yawTo *= Math.exp(-dt * .5);
     yaw += (yawTo - yaw) * Math.min(1, dt * 6); tilt += (tiltTo - tilt) * Math.min(1, dt * 4); world.rotation.set(tilt, yaw, 0);
@@ -376,10 +326,11 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);
     document.addEventListener('visibilitychange', wake);
   }
-  placeTrain(0);
+  dress(theme, year); placeTrain(0);
   return {
     resize, goTo, release() { held = null; dwell = 1; settle(); },
     setNight(on, now) { nightTo = on ? 1 : 0; if (now) night = nightTo; settle(); },
+    setTheme(name, year) { dress(name, year); settle(); },
     /* 영상용: 정해진 시각의 장면을 그린다 */
     pose({ time: at, u: where, yaw: turn = 0, night: dark = 0, hops = {}, look = { x: 0, z: 0, k: 1 } }) {
       time = at; u = target = where; v = 0; held = 0; yaw = yawTo = turn; night = nightTo = dark; focus = look;

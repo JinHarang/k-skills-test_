@@ -11,6 +11,7 @@
 ## 둘러보는 방법
 
 - **섬**: 건물을 누르면 그 역으로 갑니다. 끌면 섬이 돌아가고, 전철을 누르면 말을 합니다. 밤 풍경으로 바꿀 수 있습니다. 아래 노선도에 역이 다 안 들어가면 화살표를 누르거나, 마우스로 끌거나, 휠을 굴려 넘깁니다.
+- **테마**: 새해, 설날, 벚꽃, 여름 바다, 한가위, 할로윈, 크리스마스 일곱 가지입니다. 섬, 전철, 역마다의 배경, 첫 화면의 색이 함께 바뀝니다. 따로 고르지 않으면 한국 날짜에 맞는 테마가 저절로 나오고, `테마 고르기`에서 바꾸거나 눈과 꽃잎을 끌 수 있습니다. 설날과 한가위는 음력으로 찾습니다. 주소 끝에 `?theme=christmas`처럼 붙여도 됩니다.
 - **역마다의 입체 장면**: 만지면 움직입니다. 주가 막대는 뛰고, 영사실은 막이 닫혔다 열리고, 지하철은 시각을 고를 수 있고, 텔레비전을 누르면 그 영상이 나옵니다.
 - **배경과 글씨**: 구름, 깃발, 가로등, 창문, 자동차, 풍선 같은 배경 그림과 제목 글자도 누르면 반응합니다. 풀밭을 누르면 꽃이 피고, 물에서는 물고기가 뛰고, 도로에는 차가 지나가고, 밤하늘에는 별똥별이 떨어집니다.
 - **옆 선로의 전철**: 스크롤하는 쪽으로 달립니다. 누르면 말을 합니다.
@@ -58,6 +59,7 @@ k-skills-test_/
 ├─ index.html              첫 페이지
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
 │  ├─ island/              3D 섬(island.js), 역의 입체 장면(stations.js), 옆 선로의 전철(rider.js). island.min.js는 셋을 묶은 파일
+│  ├─ theme.js             테마의 날짜, 색, 소품, 흩날리는 것, 고르기 화면
 │  ├─ land.js              역마다의 배경 풍경
 │  ├─ land/                배경에 놓는 입체 소품 그림과 자리표(art.js). island/props.js로 구운 결과
 │  ├─ film.js, film/        3D를 못 쓸 때 섬과 역을 움직이는 재생기와 영상
@@ -100,13 +102,15 @@ k-skills-test_/
 
 설치할 것은 없습니다. 이 폴더에서 `python -m http.server 8080`을 실행하고 http://localhost:8080 을 엽니다.
 
-`assets/island/`의 `island.js`, `stations.js`, `rider.js`를 고쳤을 때만 다시 묶습니다. 저장소에 남기지 않는 임시 폴더에 `three@0.188.0`과 `esbuild`를 설치하고, 그 폴더에서 실행합니다.
+`assets/island/`의 `island.js`, `stations.js`, `rider.js`, `kit.js`, `themes.js`를 고쳤을 때만 다시 묶습니다. 저장소에 남기지 않는 임시 폴더에 `three@0.188.0`과 `esbuild`를 설치하고, 그 폴더에서 실행합니다.
 
 ```text
 npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --alias:three=three --outfile=<저장소>/assets/island/island.min.js
 ```
 
-배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
+배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다. 누르면 도는 지구본의 그림(`globe-spin.webp`)은 `P.spinSheet()`로 굽습니다.
+
+새 테마는 `assets/theme.js`의 `LIST`(이름, 날짜, 색, 배경 소품)와 `assets/island/themes.js`의 `LOOKS`(섬의 장식, 전철의 모자)에 같은 이름으로 한 칸씩 더합니다. 모자 그림 `assets/land/hat-이름.webp`와 3D를 못 쓰는 브라우저용 `assets/still/island-이름.webp`도 필요합니다. 테마의 소품은 모두 이 저장소의 코드로 직접 만든 모양이라 외부 그림을 쓰지 않습니다.
 
 3D를 못 쓰는 브라우저에서는 `assets/still/`의 그림을 대신 보여 줍니다. 섬은 `island.webp`, 옆 전철은 `train.webp`, 역은 `역의 id.webp`입니다. 섬이나 역의 3D를 바꿨으면 이 그림도 `stages.snap(id, 1200)`으로 다시 만듭니다. 그림이 없는 새 역에는 `art`에 넣은 그림이 나옵니다.
 

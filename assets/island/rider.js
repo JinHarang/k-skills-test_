@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { Kit, box, cyl, ball, torus, frog, line, lamp, INK, WHITE, GRASS, SUN, CORAL, CREAM } from './island.js';
+import { LOOKS, put } from './themes.js';
 export function createRider(canvas, { calm = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 1, 60), all = new THREE.Group();
   scene.add(all); const sun = new THREE.DirectionalLight('#fff', 2.4); sun.position.set(-4, 9, 6); scene.add(sun, new THREE.HemisphereLight('#fff', '#e4e2ff', 1.05));
@@ -18,6 +19,8 @@ export function createRider(canvas, { calm = false } = {}) {
     g.add(k.build()); g.position.z = z; all.add(g); return g;
   };
   const cars = [car(true, .95), car(false, -1.5)]; const link = new Kit().add(box(.3, .2, .6, .06), INK, { p: [0, .4, -.28] }).build(); all.add(link);
+  let hat = null;   // 테마마다 앞 칸에 모자를 씌운다
+  const setTheme = name => { if (hat) { hat.removeFromParent(); hat.traverse(o => o.geometry?.dispose()); hat = null; } if (LOOKS[name]) { hat = put(new Kit(), LOOKS[name].hat, { s: .74 }).build(); hat.position.set(-.12, 1.74, .3); hat.rotation.z = .1; cars[0].add(hat); } dirty = true; };
   /* 화면은 가로 7, 세로 6.2칸이다. 전철 길이가 4.7칸이라 옆으로 돌아도 잘리지 않는다 */
   const WIDE = 7, TALL = 6.2;
   let lost = false, raf = 0, last = 0, shown = false, y = scrollY, speed = 0, yaw = 0, spin = 0, face = 0, way = 0, idle = 0, honk = 9, time = 0, roll = 0, tight = 0, dirty = true;
@@ -47,5 +50,5 @@ export function createRider(canvas, { calm = false } = {}) {
   new ResizeObserver(() => { size(); kick(); }).observe(canvas); new IntersectionObserver(([e]) => { shown = e.isIntersecting; y = scrollY; kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.dispatchEvent(new Event('rider-lost')); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; size(); kick(); canvas.dispatchEvent(new Event('rider-back')); }); size();
-  return { pose(r) { shown = false; all.rotation.y = r; all.position.set(0, Math.abs(Math.sin(r)) * .25, 0); renderer.render(scene, cam); }, honk() { honk = 0; kick(); } };
+  return { pose(r) { shown = false; all.rotation.y = r; all.position.set(0, Math.abs(Math.sin(r)) * .25, 0); renderer.render(scene, cam); }, honk() { honk = 0; kick(); }, setTheme(name) { setTheme(name); if (calm) renderer.render(scene, cam); kick(); } };
 }

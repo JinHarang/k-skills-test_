@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { Kit, box, cyl, ball, torus, star, gable, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
+import { THEME_PROPS } from './themes.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -257,10 +258,25 @@ const pinboard = k => {
   for (let i = 0; i < 4; i++) k.add(box(i === 3 ? .6 : 1.05, .09, .03, .01), i ? '#c3cbe6' : INK, { p: [2.95 - (i === 3 ? .22 : 0), -1.75 - i * .28, .24], r: [0, 0, .03], ...flat }); for (let i = 0; i < 3; i++) k.add(box(.2, .3 + i * .16, .03, .01), [CORAL, SUN, BLUE][i], { p: [4.4 + i * .34, -1.45 + i * .08, .24], ...flat });
 };
 const floorlamp = k => { k.add(cyl(.75, .85, .2, 26), WOOD[2], { p: [0, .1, 0] }).add(cyl(.09, .09, 5.4, 10), WOOD[2], { p: [0, 2.8, 0] }).add(cyl(.62, 1.15, 1.4, 30), '#ffe9a8', { p: [0, 5.9, 0] }).add(cyl(1.16, 1.18, .14, 30), WHITE, { p: [0, 5.25, 0], ...flat }).add(cyl(.02, .02, .8, 6), INK, { p: [.6, 4.8, .6], ...flat }).add(ball(.1, 10), CORAL, { p: [.6, 4.36, .6] }); };
-const globe = k => {
-  for (const [x, z] of [[-.6, .4], [.6, .4], [0, -.6]]) k.add(cyl(.12, .09, 2, 10), WOOD[2], { p: [x, 1, z], r: [-z * .12, 0, x * .12] }); k.add(cyl(1.05, 1.05, .24, 30), WOOD[1], { p: [0, 2.1, 0] }).add(cyl(.5, .6, .18, 22), SUN, { p: [0, 2.3, 0] }).add(cyl(.09, .09, .4, 10), SUN, { p: [0, 2.55, 0] });
-  k.add(ball(1.1, 36), '#8fd3f7', { p: [0, 3.85, 0] }); for (const [x, y, sx, sy, r] of [[-.4, .35, .5, .34, .4], [.42, .1, .34, .52, -.2], [-.2, -.55, .36, .26, .2], [.25, .78, .34, .17, 0]]) { const z = Math.sqrt(Math.max(.05, 1.18 - x * x - y * y)); k.add(ball(1, 20), LEAF[0], { p: [x, 3.85 + y, z - .02], s: [sx, sy, .1], r: [-y * .8, x * .8, r], ...flat }); }
-  k.add(torus(1.28, .07, PI * 1.1, 40), SUN, { p: [0, 3.85, 0], r: [0, 0, PI * .95 + .4] });
+/* 지구본: 대륙은 [경도, 위도]로 어림해 직접 찍은 테두리다. 땅은 바다보다 도드라지고, turn만큼 돌려 여러 장을 굽는다 */
+const LANDS = [
+  [[-17, 15], [-10, 30], [-6, 35], [10, 37], [32, 31], [43, 11], [51, 12], [40, -5], [40, -16], [32, -28], [20, -35], [12, -17], [9, 3], [-8, 5]],
+  [[-10, 37], [-9, 43], [-2, 48], [8, 54], [5, 60], [15, 69], [30, 71], [70, 73], [105, 77], [140, 73], [180, 69], [178, 63], [162, 60], [157, 52], [152, 59], [140, 54], [135, 44], [128, 39], [130, 35], [126, 34], [124, 39], [120, 38], [121, 28], [108, 20], [107, 10], [101, 13], [103, 2], [98, 9], [92, 22], [80, 15], [77, 8], [72, 20], [60, 25], [56, 18], [44, 13], [35, 29], [36, 37], [26, 38], [15, 41], [3, 43], [0, 38]],
+  [[-166, 66], [-156, 71], [-125, 70], [-95, 70], [-80, 64], [-65, 60], [-56, 52], [-66, 45], [-75, 36], [-81, 26], [-90, 30], [-97, 26], [-95, 18], [-88, 20], [-82, 9], [-92, 14], [-106, 22], [-115, 31], [-124, 41], [-130, 54], [-150, 60]],
+  [[-80, 6], [-62, 11], [-50, 0], [-35, -7], [-40, -22], [-55, -35], [-65, -43], [-68, -54], [-74, -48], [-71, -20], [-81, -5]], [[114, -22], [122, -17], [131, -12], [142, -11], [146, -19], [153, -27], [149, -38], [138, -35], [130, -32], [116, -35]],
+  [[-55, 82], [-20, 80], [-22, 70], [-43, 60], [-54, 70]], [[130, 32], [136, 34], [141, 36], [146, 44], [141, 45], [138, 38], [131, 35]], [[44, -14], [50, -14], [48, -26], [44, -25]], [[96, 5], [104, -5], [115, -9], [106, -5], [101, 3]], [[109, 1], [117, 6], [118, -3], [111, -3]], [[131, -1], [150, -8], [138, -8]], [[166, -46], [178, -38], [174, -36], [170, -43]],
+];
+const isLand = (lon, lat) => lat < -72 || LANDS.some(p => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [c, d] = p[j]; if ((b > lat) !== (d > lat) && lon < (c - a) * (lat - b) / (d - b) + a) on = !on; } return on; });
+function earth(k, R, place) {
+  const g = new THREE.SphereGeometry(R, 200, 100), P = g.attributes.position, hot = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), lat = Math.asin(y / R) * 180 / PI, lon = Math.atan2(x, z) * 180 / PI; hot[i] = isLand(lon, lat); if (hot[i]) P.setXYZ(i, x * 1.045, y * 1.045, z * 1.045); }
+  g.computeVertexNormals(); const land = [], sea = [], ice = [], ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const v = [ix[i], ix[i + 1], ix[i + 2]]; (v.some(n => hot[n]) ? (Math.abs(P.getY(v[0])) > R * .95 ? ice : land) : sea).push(...v); }
+  for (const [list, c] of [[sea, '#7cc8f5'], [land, LEAF[0]], [ice, WHITE]]) { const m = g.clone(); m.setIndex(list); k.add(m, c, { ...place, edge: false }); }
+}
+const TILT = .41, globe = (turn = 0) => k => {
+  for (const [x, z] of [[-.6, .4], [.6, .4], [0, -.6]]) k.add(cyl(.12, .09, 2, 10), WOOD[2], { p: [x, 1, z], r: [-z * .12, 0, x * .12] }); k.add(cyl(1.05, 1.05, .24, 30), WOOD[1], { p: [0, 2.1, 0] }).add(cyl(.5, .6, .18, 22), SUN, { p: [0, 2.3, 0] }).add(cyl(.09, .09, .3, 10), SUN, { p: [0, 2.48, 0] });
+  const spin = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -TILT).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn - 2.05)));
+  earth(k, 1.1, { p: [0, 3.85, 0], r: [spin.x, spin.y, spin.z] }); const rim = new THREE.SphereGeometry(1.12, 40, 28).translate(0, 3.85, 0); rim.deleteAttribute('uv'); k.edge.push(rim);
+  k.add(torus(1.28, .07, PI, 40), SUN, { p: [0, 3.85, 0], r: [0, 0, -PI / 2 - TILT] }); for (const e of [-1, 1]) k.add(ball(.13, 14), SUN, { p: [e * sin(TILT) * 1.24, 3.85 + e * cos(TILT) * 1.24, 0] });
 };
 const bin = k => { k.add(cyl(.95, .7, 1.7, 26), '#8fb8ea', { p: [0, .85, 0] }).add(torus(.95, .1, TAU, 30).rotateX(PI / 2), WHITE, { p: [0, 1.7, 0] }); for (let i = 0; i < 9; i++) k.add(box(.07, 1.35, .05, .02), '#6fa0dc', { p: [sin(i / 9 * PI - PI / 2) * .86, .85, cos(i / 9 * PI - PI / 2) * .86], r: [.14 * cos(i / 9 * PI - PI / 2), 0, -.14 * sin(i / 9 * PI - PI / 2)], ...flat }); for (const [x, y, z, r] of [[-.35, 1.85, .1, .42], [.35, 1.9, -.1, .45], [.05, 2.2, .2, .4], [1.55, .32, .6, .36], [-1.35, .28, .75, .3]]) k.add(new THREE.IcosahedronGeometry(r, 1), WHITE, { p: [x, y, z], r: [x, y, z], flat: true }); };
 /* 캐릭터샵 */
@@ -361,9 +377,10 @@ const PROPS = {
   tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
   wheel: [wheel, { ground: false, e: 0, ink: '#6a5fa8' }], wheelbase: [wheelbase, { ground: false, e: 0, ink: '#6a5fa8' }], tent: [tent, { yaw: .1, rim: 3, e: .16 }], candy: [candy, { yaw: -.25, rim: 3 }], gifts: [gifts, { yaw: .3, rim: 3 }],
   /* 기사 쓰기, 캐릭터샵 */
-  pinboard: [pinboard, { ground: false, e: .06, rim: 3 }], floorlamp: [floorlamp, { rim: 3 }], globe: [globe, { rim: 3 }], bin: [bin, { rim: 3 }],
+  pinboard: [pinboard, { ground: false, e: .06, rim: 3 }], floorlamp: [floorlamp, { rim: 3 }], globe: [globe(), { rim: 3 }], bin: [bin, { rim: 3 }],
   icecart: [icecart, { yaw: .25, rim: 3 }], gumball: [gumball, { rim: 3 }], mailbox: [mailbox, { yaw: -.45, rim: 3 }], planter: [planter, { rim: 3 }],
   /* 눈 오는 날, 날씨 */
+  ...Object.fromEntries([['autumn', '#e0b34f', '#f3cf73', '#9a6b34'], ['violet', '#7a63b8', '#a08be0', '#4b3a86']].map(([n, a, b, ink]) => [`grass-${n}`, [k => [[-.46, .62, .75], [.5, .56, -.8], [-.2, .95, .3], [.24, .88, -.34], [.02, 1.15, 0]].forEach(([x, h, r], i) => petal(k, i > 1 ? b : a, x, h * .42, i > 1 ? .1 : 0, [0, 0, r], [.62, h * 1.7, .5])), { e: .3, rim: 1.8, ink, dim: .12 }]])),
   chorong: [chorong, { ground: false, e: 0, rim: 3 }], cabin: [cabin, { yaw: .35, rim: 3, dim: .12 }], seokdeung: [seokdeung, { rim: 3, dim: .12 }], sled: [sled, { yaw: .3, rim: 3, dim: .12 }],
   gondola0: [gondola(CORAL), { ground: false, e: .06, yaw: -.25, rim: 3 }], gondola1: [gondola(SUN), { ground: false, e: .06, yaw: -.25, rim: 3 }], chalet: [chalet, { yaw: -.3, rim: 3, dim: .12 }], skis: [skis, { rim: 3, dim: .12, cut: true }], penguin: [penguin, { yaw: -.2, rim: 3, dim: .14 }],
   /* 몽글이, 영상 모음, 언덕 */
@@ -374,7 +391,7 @@ const PROPS = {
   mill: [mill, { ground: false, rim: 3 }], blades: [blades, { ground: false, e: 0, rim: 3 }], hotair: [hotair, { ground: false, e: .02, yaw: .3, rim: 3 }],
   'drift-night': [drift('#f3f5ff'), { e: .3, cut: true, dim: .1 }], 'drift-ice': [drift('#ffffff'), { e: .3, cut: true, dim: .08 }],
 };
-for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: '#b9a8f2', night: '#5f69a6' })) PROPS[`hill-${n}`] = [mound(c), { ground: false, res: 1.2, ink: far(c, .32) }];
+for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: '#b9a8f2', night: '#5f69a6', snow: '#eaf4ff', autumn: '#f3c877', violet: '#8d76cc' })) PROPS[`hill-${n}`] = [mound(c), { ground: false, res: 1.2, ink: far(c, .32) }];
 ['#ff8a78', SUN, BLUE].forEach((c, i) => { PROPS[`car${i}`] = [car(c), { yaw: -.22, e: .2 }]; });
 ['#5a5299', '#4d4789', '#403b78'].forEach((c, i) => { PROPS[`seat${i}`] = [seat(c), { ground: false }]; });
 ['#83dcb5', '#e8b27a', '#ffb3c7', '#8fd3f7'].forEach((c, i) => { PROPS[`fan${i}`] = [fan(c), { ground: false }]; });
@@ -389,6 +406,8 @@ for (const [n, c] of Object.entries({ blue: BLUE, sky: '#8fd3f7', white: WHITE, 
 [WHITE, '#ffb3c7', SUN, LILAC, CORAL].forEach((c, i) => { PROPS[`flower${i}`] = [flower(c), { e: .16 }]; });
 [[CORAL, '#ff6f61'], [SUN, '#ffb84d'], [WHITE, CORAL]].forEach((c, i) => { PROPS[`fish${i}`] = [fish(...c), { ground: false, e: .1 }]; });
 PROPS.ring = [k => k.add(torus(1.7, .07, TAU, 60).rotateX(PI / 2), WHITE, { glow: true }), { ground: false, e: .28, ink: '#5fa9d6', rim: 1.6 }];
+
+Object.assign(PROPS, THEME_PROPS);
 
 /* 소품마다 한 장씩 굽는다. { 이름: [webp, [x, y, w, h]] } */
 export async function bake(only) {
@@ -412,4 +431,11 @@ export async function bake(only) {
     g.traverse(m => m.geometry?.dispose());
   }
   renderer.dispose(); return out;
+}
+
+/* 지구본이 도는 스물네 장. 공이 있는 네모(배경 그림의 자로 98칸)만 잘라 가로 여섯, 세로 네 줄로 붙인다 */
+export async function spinSheet() {
+  const N = 24, C = 6, Q = 196, o = document.createElement('canvas'), x = o.getContext('2d'); o.width = Q * C; o.height = Q * N / C;
+  for (let i = 0; i < N; i++) { PROPS.turning = [globe(i / N * TAU), { rim: 3 }]; const [u, [l, t]] = (await bake(['turning'])).turning, m = new Image(); m.src = u; await m.decode(); const s = document.createElement('canvas'); s.width = s.height = Q; s.getContext('2d').drawImage(m, (l + 49) * 2, (t + 199.9) * 2); x.drawImage(s, i % C * Q, Math.floor(i / C) * Q); }
+  delete PROPS.turning; return o.toDataURL('image/webp', .86);
 }

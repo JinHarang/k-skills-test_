@@ -20,7 +20,7 @@ let here = stops[0];
 let island = null;
 
 function speak(text) { $('say').textContent = text; $('islandSay').textContent = text; }
-const chat = () => speak(lines[turn++ % lines.length]);
+const chat = () => { const list = Theme.line ? [Theme.line, ...lines] : lines; speak(list[turn++ % list.length]); };
 
 /* ── 노선도 ── */
 function drive(stop) {   // 2D 전철
@@ -105,8 +105,14 @@ const hands = {
   },
 };
 const flatIsland = on => { hero.classList.toggle('island-on', !on); hero.classList.toggle('flat', on); if (!on || $('stage').querySelector('.still')) return;
-  const w = frame(picture('island')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', $('island').getAttribute('aria-label')); $('stage').prepend(w); films().then(f => f.island(w, { ...hands, night: dark })).then(f => { moving = f; f?.setNight(dark); }).catch(() => {});
+  const w = frame(picture('island')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', $('island').getAttribute('aria-label')); $('stage').prepend(w); dressStill(); films().then(f => f.island(w, { ...hands, night: dark })).then(f => { moving = f; f?.setNight(dark); dressStill(); }).catch(() => {});
 };
+/* 3D 대신 도는 섬 영상은 기본 모습뿐이다. 테마를 고르면 그 테마의 멈춘 그림을 위에 얹는다 */
+const dressStill = () => {
+  const w = $('stage').querySelector('.still'); if (!w) return; let im = w.querySelector('.dressed'); moving?.freeze(!!Theme.name); w.classList.toggle('themed', !!Theme.name);
+  if (!Theme.name) return im?.remove(); if (!im) { im = new Image(); im.className = 'dressed'; im.alt = ''; w.append(im); } im.src = `assets/still/island-${Theme.name}.webp${VER}`;
+};
+addEventListener('theme', ({ detail: { name, year, line } }) => { island?.setTheme(name, year); window.train?.setTheme?.(name); dressStill(); turn = line ? 1 : 0; speak(line || '저를 눌러 보세요'); });
 const box = document.querySelector('.train3d'); let trolley = null;
 const flatRider = on => { box.classList.toggle('live', !on); if (!on) return; if (trolley) return trolley.wake(); if (box.querySelector('.still')) return; box.prepend(picture('train')); films().then(f => f.rider(box)).then(t => { trolley = t; window.trolley = t; }).catch(() => {}); };
 
@@ -127,7 +133,7 @@ async function start() {
       need(); const stage = $('stage'), canvas = $('island');
       island = kit.createIsland(canvas, {
         stations: sections.map(s => s.dataset.build || s.id),
-        still: calm.matches,
+        still: calm.matches, theme: Theme.name, year: Theme.year,
         ...hands,
       });
       const fit = () => island.resize(wide.matches ? { x: .675, y: .56, w: .63, h: .98 } : { x: .5, y: .5, w: .98, h: .98 });
@@ -137,7 +143,7 @@ async function start() {
     part(window.stages, () => { need(); window.stages = kit.createStages(staged, { calm: calm.matches, onLost: () => flatScenes(true), onBack: () => flatScenes(false) }); dispatchEvent(new Event('stages')); }, flatScenes),
     part(window.train, () => {
       need(); const track = document.createElement('canvas'); box.prepend(track);
-      try { window.train = kit.createRider(track, { calm: calm.matches }); } catch (e) { track.remove(); throw e; }
+      try { window.train = kit.createRider(track, { calm: calm.matches }); window.train.setTheme(Theme.name); } catch (e) { track.remove(); throw e; }
       track.addEventListener('rider-lost', () => flatRider(true)); track.addEventListener('rider-back', () => flatRider(false));
     }, flatRider),
   ];
