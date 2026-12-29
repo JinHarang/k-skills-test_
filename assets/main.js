@@ -61,7 +61,9 @@ const staged = sections.filter(s => s.dataset.scene).map(section => {
   canvas.className = 'scene'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', alt);
   section.querySelector('.text').after(canvas); section.classList.add('staged');
   const reel = [...section.querySelectorAll('.reel-list a')].map(a => { const [w, h] = (a.dataset.ratio || '16/9').split('/'); return { poster: a.querySelector('img'), clip: a.dataset.clip, ratio: w / h, open: () => a.click() }; });
-  return { canvas, section, images, reel, alt, kind: section.dataset.scene, play: () => section.querySelector('a[href*=".mp4"]')?.click() };
+  const play = () => section.querySelector('a[href*=".mp4"]')?.click();
+  for (const im of images) if (im.dataset.video) im.open = () => (section.querySelector(`a[href="${im.dataset.video}"]`) || im).click();   // 그림마다 여는 영상이 다른 역
+  return { canvas, section, images, reel, alt, kind: section.dataset.scene, play };
 });
 /* 구워 둔 그림은 필요할 때 한 번만 넣는다. 그림이 없는 새 역은 원래 그림을 쓴다 */
 let filled = false, filming = null;
@@ -71,7 +73,7 @@ const flatScenes = on => {
   root.classList.toggle('flat-scenes', on); if (!on || filled) return; filled = true;
   for (const s of staged) {
     const w = frame(picture(s.section.id, s.alt)), p = w.firstChild; w.classList.add('scene', 'on'); w.setAttribute('role', 'img'); w.setAttribute('aria-label', s.alt); p.loading = 'lazy'; p.onerror = () => { w.remove(); s.section.classList.remove('staged'); }; s.canvas.after(w); seen.observe(w);
-    films().then(f => f.scene(w, s.section.id, { section: s.section, play: s.play, open: i => s.reel[i].open() })).catch(() => {});
+    films().then(f => f.scene(w, s.section.id, { section: s.section, play: s.play, open: i => (s.reel[i] || s.images[i]).open() })).catch(() => {});
   }
 };
 let moving = null, hovered = null;   // moving: 3D 대신 도는 섬 영상

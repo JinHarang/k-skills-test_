@@ -244,17 +244,18 @@ const SCENES = {
     return { cam: { w: 10.2, h: 7.6, y: 2, e: .24 }, light: ['#dfe3ff', 2.1, '#c9ceff', 1], tick(dt, t) { if (!calm) fall(t); man.tick(dt); jars.forEach(j => j.tick(dt)); puff.tick(dt); } };
   },
 
-  /* 눈 계단 위의 예보 화면. 누르면 영상이 열린다 */
+  /* 눈 계단 위의 날씨 화면. 누르면 그 화면의 영상이 열린다. 몽글이와 구름은 통 튄다 */
   weather({ root, hit, tex, clip, images, play, calm }) {
     kit(root, k => {
-      plinth(k, 10, 4.2, WHITE, '#8fc4ee'); [[0, .55], [3.1, 1.1]].forEach(([x, h]) => k.add(box(3.3, h, 3.2, .18), WHITE, { p: [x, h / 2, -.3] }));
-      for (const [x, z, s, y] of [[-4.4, -1.2, 1.5, 0], [-4.5, 1.2, 1, 0], [4.55, 1.3, 1.2, 0], [1.55, 1.75, .5, 0], [-1.55, 1.75, .55, 0]]) { k.add(cyl(.1, .13, .4 * s, 8), '#8a4b34', { p: [x, y + .2 * s, z] }); [[.62, .8, .7], [.48, .7, 1.15], [.34, .6, 1.6]].forEach(([r, h, d], i) => k.add(new THREE.ConeGeometry(r, h, 9), i === 2 ? WHITE : ['#3f7fc4', BLUE][i % 2], { p: [x, y + d * s, z], s })); }
+      plinth(k, 11.2, 4.2, WHITE, '#8fc4ee'); for (let i = 1; i < images.length; i++) { const h = i * .42; k.add(box(2.75, h, 3.2, .18), WHITE, { p: [(i - (images.length - 1) / 2) * 2.55, h / 2, -.3] }); }
+      for (const [x, z, s, y] of [[-5, -1.2, 1.5, 0], [-5.1, 1.2, .9, 0], [5.15, 1.35, 1.05, 0], [2.55, 1.75, .5, 0], [-2.55, 1.75, .55, 0]]) { k.add(cyl(.1, .13, .4 * s, 8), '#8a4b34', { p: [x, y + .2 * s, z] }); [[.62, .8, .7], [.48, .7, 1.15], [.34, .6, 1.6]].forEach(([r, h, d], i) => k.add(new THREE.ConeGeometry(r, h, 9), i === 2 ? WHITE : ['#3f7fc4', BLUE][i % 2], { p: [x, y + d * s, z], s })); }
     });
-    const cloud = hopper(kit(root, k => { for (const [x, y, r] of [[-.95, 0, .55], [-.2, .3, .78], [.65, .12, .66], [1.25, -.08, .42]]) k.add(ball(r, 18), WHITE, { p: [x, y, 0] }); k.eyes(0, .22, .8, .4, .07); }, [-3.1, 5.05, -.2]));
-    const N = images.length, all = images.map((im, i) => { const p = panel(root, i === 0 ? clip(im, 'videos/clips/weather.mp4') : tex(im), 2.02, 3.59, { color: [SUN, BLUE, CORAL][i % 3] }); p.g.position.set((i - (N - 1) / 2) * 3.1, 1.95 + i * .55, .1); hit(p.g, play, [2.3, 3.9, .3]); return p; });
+    const cloud = hopper(kit(root, k => { for (const [x, y, r] of [[-.95, 0, .55], [-.2, .3, .78], [.65, .12, .66], [1.25, -.08, .42]]) k.add(ball(r, 18), WHITE, { p: [x, y, 0] }); k.eyes(0, .22, .8, .4, .07); }, [-3.3, 5.05, -.2]));
+    const doll = hopper(kit(root, k => frog(k, 0, 0, 0, .62), [0, 0, 1.72])); hit(doll.g, () => doll.hop(), [.95, 1, .9], [0, .4, 0]);
+    const N = images.length, all = images.map((im, i) => { const p = panel(root, clip(im, im.dataset.clip), 2.02, 3.59, { color: [SUN, BLUE, PURPLE, CORAL][i % 4] }); p.g.position.set((i - (N - 1) / 2) * 2.55, 1.95 + i * .42, .1); hit(p.g, im.open || play, [2.3, 3.9, .3]); return p; });
     let puffs = 0; const drops = snowfall(root, 110, 11, 7.4, 4.6); drops(2); hit(cloud.g, () => { cloud.hop(); puffs = 3; }, [3, 1.7, 1.4]);
     let time = 0;
-    return { cam: { w: 10.6, h: 8.2, y: 2.35, e: .16 }, tick(dt, t) { puffs -= dt; if (!calm) { time += dt * (puffs > 0 ? 4 : 1); drops(time); } cloud.tick(dt); cloud.g.position.x = -3.1 + sin(t * .5) * .35; all.forEach((p, i) => { p.g.rotation.z = sin(t * .8 + i * 1.7) * .012; }); } };
+    return { cam: { w: 11.8, h: 8.2, y: 2.45, e: .16 }, tick(dt, t) { puffs -= dt; doll.tick(dt); if (!calm) { time += dt * (puffs > 0 ? 4 : 1); drops(time); } cloud.tick(dt); cloud.g.position.x = -3.3 + sin(t * .5) * .35; all.forEach((p, i) => { p.g.rotation.z = sin(t * .8 + i * 1.7) * .012; }); } };
   },
 
   /* 연못에 뜬 둥근 화면 셋. 몽글이가 연잎을 건너뛴다 */

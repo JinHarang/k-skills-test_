@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700&display=swap">
 <script>document.documentElement.classList.add('js', 'has-island');</script>
-<link rel="stylesheet" href="assets/style.css?v=1229g">
-<link rel="stylesheet" href="assets/book.css?v=1229g">
+<link rel="stylesheet" href="assets/style.css?v=1229h">
+<link rel="stylesheet" href="assets/book.css?v=1229h">
 </head>
 <body id="top">
 <a class="skip" href="#stock">작품으로 바로 가기</a>
@@ -31,7 +31,7 @@
   <div class="hero-copy">
     <h1><span>k-skills-test</span> 놀이터</h1>
     <p><a href="https://github.com/NomaDamas/k-skill">k-skill</a>로 만든 연습 작품을 역 <span data-count>열한</span> 개에 모았어요. 궁금한 역을 골라 타 보세요.</p>
-    <p class="go"><a class="btn" href="videos/tour.mp4?v=1229g" data-title="놀이터 예고편">예고편 보기</a> <button class="plain" type="button" id="night" aria-pressed="false">밤 풍경 보기</button></p>
+    <p class="go"><a class="btn" href="videos/tour.mp4?v=1229h" data-title="놀이터 예고편">예고편 보기</a> <button class="plain" type="button" id="night" aria-pressed="false">밤 풍경 보기</button></p>
   </div>
   <div class="stage" id="stage">
     <canvas id="island" role="img" aria-label="하늘에 뜬 장난감 섬. 꼬마 전철이 작품을 닮은 건물들과 놀이터 둘레를 돈다. 같은 역을 아래 노선도에서 고를 수 있다."></canvas>
@@ -88,7 +88,7 @@
       <p>책장을 끌거나 눌러서 넘겨 보세요. 마음에 드는 역이 나오면 내리면 돼요.</p>
     </div>
     <div class="book3d" id="book3d">
-      <div class="pages" id="bookPages"><img class="full" src="assets/book/stock.webp?v=1229g" alt="오늘 주가 어때? 표정이 있는 빨간색, 파란색 막대 여섯 개가 선 주가 판" width="1600" height="860" loading="lazy"><canvas id="bookView" role="img" aria-label=""></canvas></div>
+      <div class="pages" id="bookPages"><img class="full" src="assets/book/stock.webp?v=1229h" alt="오늘 주가 어때? 표정이 있는 빨간색, 파란색 막대 여섯 개가 선 주가 판" width="1600" height="860" loading="lazy"><canvas id="bookView" role="img" aria-label=""></canvas></div>
       <div class="glass" id="bookGlass" aria-hidden="true"><canvas id="bookLensView"></canvas></div>
     </div>
     <div class="book-bar">
@@ -258,7 +258,7 @@
       <g fill="#fff"><circle cx="40" cy="60" r="6"/><circle cx="120" cy="30" r="4"/><circle cx="196" cy="70" r="5"/><circle cx="262" cy="28" r="6"/><circle cx="352" cy="44" r="4"/><circle cx="430" cy="24" r="6"/><circle cx="516" cy="60" r="5"/><circle cx="30" cy="170" r="4"/><circle cx="214" cy="140" r="4"/><circle cx="540" cy="150" r="6"/><circle cx="78" cy="112" r="3"/><circle cx="476" cy="104" r="3"/><circle cx="300" cy="84" r="3"/><circle cx="12" cy="262" r="5"/><circle cx="548" cy="262" r="4"/></g>
     </svg>
   </section>
-  <section class="stop tale forecast" id="weather" data-name="날씨" data-land="alps" data-line="눈 내리는 밤의|8초 예보" data-scene="weather" data-book="신림동 눈 예보. 눈 계단에 선 예보 화면 세 개" aria-labelledby="t-weather">
+  <section class="stop tale forecast" id="weather" data-name="날씨" data-land="alps" data-line="눈 내리는 밤의|8초 예보" data-scene="weather" data-book="신림동 눈 예보와 몽글이 날씨. 눈 계단에 선 날씨 화면 네 개" aria-labelledby="t-weather">
     <div class="text">
       <h2 id="t-weather">신림동 눈 예보</h2>
       <p>눈 내리는 밤, 신림동 날씨를 알려 주는 8초 영상이에요. 기온이 바뀌고, 자막과 소리 막대가 목소리에 맞춰 움직여요. 몽글이가 실제 날씨와 일주일 날씨를 알려 주는 15초 영상도 있어요. 밤과 눈 오는 날에는 하늘과 몽글이 모습이 달라져요.</p>
@@ -267,9 +267,10 @@
       <p class="wait">날씨 데이터: <a href="https://openweathermap.org/">OpenWeather</a>, <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0)</p>
     </div>
     <div class="art fan">
-      <img src="weather/snow.webp" alt="영상 첫 장면: 눈 덮인 산과 나무 위로 “오늘은 눈”, 예상 기온 영하 2도가 보인다" width="720" height="1280" loading="lazy">
-      <img src="weather/caution.webp" alt="" width="720" height="1280" loading="lazy">
-      <img src="weather/slip.webp" alt="" width="720" height="1280" loading="lazy">
+      <img src="weather/snow.webp" data-video="weather/forecast.mp4" data-clip="videos/clips/weather.mp4" alt="신림동 눈 예보: 눈 덮인 산과 나무 위로 “오늘은 눈”, 예상 기온 영하 2도가 보인다" width="720" height="1280" loading="lazy">
+      <img src="weather/mongle.webp" data-video="weather/mongle-weather.mp4" data-clip="videos/clips/mongle-weather.mp4" alt="몽글이 날씨: 12월 29일 낮 서울시청의 실제 날씨" width="720" height="1280" loading="lazy">
+      <img src="weather/mongle-night.webp" data-video="weather/mongle-weather-night.mp4" data-clip="videos/clips/mongle-night-weather.mp4" alt="몽글이 날씨 밤 예시: 달이 뜬 보랏빛 하늘 아래 몽글이" width="720" height="1280" loading="lazy">
+      <img src="weather/mongle-snow.webp" data-video="weather/mongle-weather-snow.mp4" data-clip="videos/clips/mongle-snow-weather.mp4" alt="몽글이 날씨 눈 예시: 목도리를 두른 몽글이와 함박눈" width="720" height="1280" loading="lazy">
     </div>
   </section>
   <section class="stop tale" id="mongle" data-name="몽글이" data-land="pond" data-line="연못에 사는|연잎 개구리" data-scene="mongle" data-book="몽글이 이야기. 연못에 뜬 둥근 화면 세 개와 연잎 위의 몽글이" aria-labelledby="t-mongle">
@@ -329,7 +330,7 @@
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/law/article">law/article</a></dt><dd>기사 쓰기 화면</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/assistant">assistant</a></dt><dd>개인 비서 소개 영상과 화면 이미지 3장</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/mongle">mongle</a></dt><dd>몽글이 소개 영상과 장면 이미지 3장</dd></div>
-      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/weather">weather</a></dt><dd>신림동 눈 예보 영상과 장면 이미지 3장, 몽글이 날씨 영상 3편</dd></div>
+      <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/weather">weather</a></dt><dd>신림동 눈 예보 영상, 몽글이 날씨 영상 3편, 장면 이미지 6장</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/tree/main/videos">videos</a></dt><dd>영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방, 놀이터 예고편</dd></div>
       <div><dt><a href="https://github.com/JinHarang/k-skills-test_/blob/main/index.html">index.html</a>, <a href="https://github.com/JinHarang/k-skills-test_/tree/main/assets">assets</a></dt><dd>지금 보는 첫 페이지</dd></div>
     </dl>
@@ -354,10 +355,10 @@
   <p id="playerError" role="alert" hidden>영상을 불러오지 못했어요. 인터넷 연결을 확인하거나 ‘파일로 열기’를 눌러 보세요.</p>
 </dialog>
 
-<script src="assets/land/art.js?v=1229g"></script>
-<script src="assets/land.js?v=1229g"></script>
-<script src="assets/main.js?v=1229g"></script>
-<script src="assets/play.js?v=1229g"></script>
-<script src="assets/book.js?v=1229g"></script>
+<script src="assets/land/art.js?v=1229h"></script>
+<script src="assets/land.js?v=1229h"></script>
+<script src="assets/main.js?v=1229h"></script>
+<script src="assets/play.js?v=1229h"></script>
+<script src="assets/book.js?v=1229h"></script>
 </body>
 </html>
