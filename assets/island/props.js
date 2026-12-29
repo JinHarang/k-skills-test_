@@ -4,7 +4,7 @@
  * 다시 굽는 방법은 README에 있다.
  */
 import * as THREE from 'three';
-import { Kit, box, cyl, ball, torus, star, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM } from './island.js';
+import { Kit, box, cyl, ball, torus, star, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -104,6 +104,64 @@ const fish = (c, fin) => k => {
 };
 const face = (z, y, gap, r) => k => { k.eyes(0, y, z, gap, r); for (const e of [-1, 1]) k.add(ball(r * 1.7, 12), '#ffb0a3', { p: [e * gap * .85, y - gap * .3, z], s: [1, .6, .3], edge: false, glow: true }); };
 
+/* 개인 비서의 방 */
+const WOOD = ['#e2a56e', '#f0bd8a', '#c98a5e'];
+const portrait = k => {   // 못에 걸린 몽글이 초상화
+  k.add(ball(.13, 12), SUN, { p: [1.62, .62, 0] }); for (const e of [-1, 1]) k.add(cyl(.035, .035, 1.3, 6), INK, { p: [1.62 + e * .55, .31, -.05], r: [0, 0, e * 1.06], edge: false });
+  k.add(box(2.7, 3.2, .1, .04), '#cfeafc', { p: [1.62, -1.87, -1.3], glow: true, edge: false }).add(ball(1, 26), '#a5e6c9', { p: [1.62, -3.25, -1.2], s: [1.45, .5, .1], glow: true, edge: false }).add(ball(.3, 18), SUN, { p: [2.45, -.95, -1.2], s: [1, 1, .2], glow: true, edge: false });
+  for (const y of [0, -3.75]) k.add(box(3.4, .42, .44, .14), WOOD[0], { p: [1.62, y, .1] }); for (const x of [0, 3.25]) k.add(box(.42, 4.1, .44, .14), WOOD[0], { p: [x, -1.87, .1] });
+  for (const y of [-.25, -3.5]) k.add(box(2.86, .1, .3, .04), WOOD[1], { p: [1.62, y, .16], edge: false }); for (const x of [.25, 3]) k.add(box(.1, 3.2, .3, .04), WOOD[1], { p: [x, -1.87, .16], edge: false });
+  frog(k, 1.62, -3.35, -.45, 1.75);
+};
+const sash = k => {   // 커튼을 묶어 둔 창
+  for (const y of [-.2, -4.05]) k.add(box(5.75, .42, .4, .14), WHITE, { p: [2.87, y, 0] }); for (const x of [.2, 5.55]) k.add(box(.42, 4.2, .4, .14), WHITE, { p: [x, -2.12, 0] });
+  k.add(box(.24, 3.7, .24, .08), WHITE, { p: [2.87, -2.12, 0] }).add(box(5.2, .24, .24, .08), WHITE, { p: [2.87, -2.12, 0] }).add(box(6.7, .34, 1.1, .12), WOOD[0], { p: [2.87, -4.42, .3] });
+  k.add(cyl(.11, .11, 8.1, 12).rotateZ(PI / 2), WOOD[2], { p: [2.87, .52, .45] }); for (const e of [-1, 1]) k.add(ball(.24, 16), SUN, { p: [2.87 + e * 4.1, .52, .45] });
+  for (const e of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const c = i % 2 ? '#ffab9d' : CORAL, x = 2.87 + e * (3.72 - i * .4), tie = 2.87 + e * (3.72 - i * .17), dx = tie - x, h = Math.hypot(dx, 2.7);
+    k.add(cyl(.24, .15, h, 14), c, { p: [(x + tie) / 2, .45 - 1.35, .5 + (i % 2) * .08], r: [0, 0, Math.atan2(dx, 2.7)] }); const x2 = 2.87 + e * (3.78 - i * .3), d2 = x2 - tie; k.add(cyl(.14, .23, 1.5, 14), c, { p: [(x2 + tie) / 2, -3, .5 + (i % 2) * .08], r: [0, 0, Math.atan2(d2, 1.5)] }).add(ball(.23, 14), c, { p: [x2, -3.74, .5 + (i % 2) * .08], s: [1, .5, 1] });
+  }
+  for (const e of [-1, 1]) k.add(box(.86, .24, .6, .11), SUN, { p: [2.87 + e * 3.46, -2.26, .52] });
+  /* 창턱의 작은 화분 */
+  k.add(cyl(.36, .27, .52, 18), MINT, { p: [2.05, -3.98, .55] }).add(cyl(.4, .4, .13, 18), WHITE, { p: [2.05, -3.72, .55] }).add(ball(.42, 20), LEAF[0], { p: [2.05, -3.24, .55], s: [.86, 1.12, .86] }); for (const [x, y] of [[-.16, .1], [.16, .22], [0, -.12]]) k.add(ball(.045, 6), WHITE, { p: [2.05 + x, -3.24 + y, .93], glow: true, edge: false }); k.add(ball(.13, 12), PINK, { p: [2.05, -2.72, .58] });
+};
+const view = k => {   // 창밖 풍경. 넘치는 곳은 land.js에서 창틀에 맞춰 자른다
+  k.add(ball(1, 40), '#a5e6c9', { p: [1.3, -4.5, -2], s: [3, 1.9, .5], glow: true }).add(ball(1, 40), '#7fdcae', { p: [4.7, -4.7, -1], s: [2.8, 1.75, .5], glow: true });
+  for (const [x, y, s] of [[3.7, -3.3, .6], [4.45, -3.2, .78]]) { k.add(cyl(.1 * s, .14 * s, .5 * s, 8), '#b9764a', { p: [x, y, 0] }); for (let i = 0; i < 3; i++) k.add(cone((.66 - i * .15) * s, .8 * s, 16), LEAF[0], { p: [x, y + (.5 + i * .45) * s, 0] }); }
+  k.add(box(.62, .5, .3, .04), CREAM, { p: [.98, -3.0, 0] }).add(cone(.56, .46, 4).rotateY(PI / 4), CORAL, { p: [.98, -2.53, 0], s: [1, 1, .6] });
+  for (const [x, y, r] of [[1.1, -1.12, .24], [1.42, -1.0, .33], [1.8, -1.12, .24]]) k.add(ball(r, 18), WHITE, { p: [x, y, 0], s: [1, 1, .6] });
+};
+const clock = k => {   // 바늘은 land.js에서 그려 진짜 시각을 가리킨다
+  for (const e of [-1, 1]) k.add(ball(.46, 20), MINT, { p: [e * .86, 1.12, -.05], s: [1, 1, .6] }).add(ball(.24, 16), '#d4f6e4', { p: [e * .86, 1.14, .2], s: [1, 1, .4], edge: false });
+  k.add(cyl(1.42, 1.42, .4, 48).rotateX(PI / 2), MINT, {}).add(cyl(1.14, 1.14, .1, 48).rotateX(PI / 2), WHITE, { p: [0, 0, .2], glow: true, edge: false });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; k.add(ball(i % 3 ? .05 : .09, 10), i % 3 ? '#b7a4ee' : CORAL, { p: [sin(a) * .93, cos(a) * .93, .27], glow: true, edge: false }); }
+};
+const rug = k => {   // 엮은 고리를 이어 붙인 러그
+  for (let i = 0; i < 44; i++) { const a = i / 44 * TAU; k.add(ball(.42, 14), i % 2 ? '#fff3dc' : '#b7a4ee', { p: [cos(a) * 8.15, .06, sin(a) * 8.15], s: [1, .4, 1] }); }
+  k.add(cyl(8.1, 8.1, .2, 72), '#b7a4ee', { p: [0, .1, 0] }); [[7.7, LILAC], [7.1, '#fff3dc'], [6.5, LILAC], [5.9, '#b7a4ee'], [5.3, LILAC], [4.7, '#ffc7da'], [4.1, '#fff3dc'], [3.5, LILAC]].forEach(([r, c]) => k.add(torus(r, .31, TAU, 80).rotateX(PI / 2), c, { p: [0, .16, 0], s: [1, .5, 1], edge: false }));
+  k.add(cyl(3.3, 3.3, .1, 60), '#e6dcff', { p: [0, .2, 0], edge: false });
+};
+const plant = k => {   // 큰 잎 화분
+  for (const [x, z] of [[-.55, .4], [.55, .4], [0, -.6]]) k.add(cyl(.09, .07, .6, 8), WOOD[2], { p: [x, .3, z] });
+  k.add(cyl(1, .78, 1.35, 30), CREAM, { p: [0, 1.12, 0] }).add(cyl(.955, .9, .3, 30), CORAL, { p: [0, 1.18, 0], s: 1.012, edge: false }).add(cyl(1.08, 1.08, .2, 30), CREAM, { p: [0, 1.78, 0] }).add(cyl(.9, .9, .06, 24), '#a8704a', { p: [0, 1.88, 0], edge: false });
+  [[-.3, 3.5, .82, 0, -.55], [.36, 3.35, .8, 1, -.5], [-1.05, 2.0, .78, 1, -.35], [1.08, 1.9, .76, 0, -.3], [-.7, 2.75, .88, 0, -.15], [.74, 2.6, .86, 1, -.1], [.02, 2.75, .95, 1, .1], [-.5, 1.55, .7, 1, .45], [.52, 1.45, .66, 0, .5]].forEach(([a, h, s, c, z]) => {
+    const x = sin(a) * h, y = 1.8 + cos(a) * h, l = Math.hypot(x, y - 1.8); k.add(cyl(.05, .07, l, 8), LEAF[0], { p: [x / 2, 1.8 + (y - 1.8) / 2, z * .6], r: [0, 0, -a] });
+    k.add(ball(1, 26), LEAF[c], { p: [x, y, z], r: [.25, 0, -a * 1.25], s: [.62 * s, .98 * s, .16] }).add(box(.05, 1.4 * s, .04, .02), c ? '#a5e6c9' : '#86e2bb', { p: [x, y, z + .17], r: [.02, 0, -a * 1.25], glow: true, edge: false });
+  });
+};
+const dresser = k => {   // 서랍장, 책, 전등
+  for (const e of [-1, 1]) k.add(cyl(.16, .11, .6, 10), WOOD[2], { p: [e * 1.4, .3, .3] });
+  k.add(box(3.7, 2.5, 1.5, .16), WOOD[0], { p: [0, 1.75, 0] }).add(box(4, .26, 1.74, .1), WOOD[1], { p: [0, 3.08, 0] });
+  for (const y of [1.18, 2.28]) { k.add(box(3.1, .86, .12, .1), WOOD[1], { p: [0, y, .76] }); for (const e of [-1, 1]) k.add(ball(.13, 14), SUN, { p: [e * .75, y, .92] }); }
+  let y = 3.21; for (const [w, h, c, r] of [[1.7, .3, BLUE, 0], [1.5, .26, SUN, .12], [1.35, .28, CORAL, -.1]]) { k.add(box(w, h, 1, .06), c, { p: [-.85, y + h / 2, .1], r: [0, r, 0] }).add(box(w * .5, .07, .04, .02), WHITE, { p: [-.85, y + h / 2, .64], r: [0, r, 0], edge: false }); y += h; }
+  k.add(cyl(.4, .46, .14, 20), WHITE, { p: [.95, 3.28, 0] }).add(cyl(.08, .08, 1.1, 10), WHITE, { p: [.95, 3.85, 0] }).add(cyl(.5, .9, .95, 26), LILAC, { p: [.95, 4.75, 0] }).add(cyl(.905, .925, .12, 26), WHITE, { p: [.95, 4.3, 0], edge: false });
+};
+const slippers = k => { for (const [x, z] of [[-.74, 0], [.74, .3]]) {   // 개구리 슬리퍼
+  k.add(ball(.6, 28), LEAF[0], { p: [x, .1, z - .55], s: [1, .24, 2.05] }).add(ball(.6, 28), '#ffc7da', { p: [x, .2, z - .62], s: [.8, .16, 1.72], glow: true, edge: false }).add(ball(.6, 24), MINT, { p: [x, .3, z + .22], s: [1.06, .68, .92] });
+  for (const e of [-1, 1]) k.add(ball(.2, 16), MINT, { p: [x + e * .33, .62, z + .02] }).add(ball(.075, 12), INK, { p: [x + e * .33, .75, z + .16], glow: true, edge: false }).add(ball(.09, 10), CORAL, { p: [x + e * .4, .47, z + .56], s: [1, .8, .8], glow: true, edge: false });
+  k.add(torus(.11, .03, PI, 14), INK, { p: [x, .6, z + .66], r: [-.72, 0, PI], glow: true, edge: false });
+} };
+
 const PROPS = {
   cloud: [cloud, { ground: false, ink: '#6f76ad' }], 'cloud-face': [face(1.05, .28, .8, .11), { ground: false }], 'moon-face': [face(1.3, .1, .8, .11), { ground: false, e: 0 }],
   pine: [pine(LEAF)], 'pine-night': [pine(NIGHT, true)], 'pine-ice': [pine(ICE, true)],
@@ -127,12 +185,8 @@ const PROPS = {
     let x = .5; for (const [c, w, h] of [[CORAL, .5, 1.75], [SUN, .4, 1.45], ['#8fd3f7', .55, 1.9], [LILAC, .45, 1.6], [LEAF[0], .55, 1.8]]) { k.add(box(w, h, .8, .06), c, { p: [x + w / 2, -2.35 + h / 2, 0] }).add(box(w + .01, .16, .82, .03), WHITE, { p: [x + w / 2, -2.35 + h * .76, 0], edge: false }); x += w + .05; }
     k.add(cyl(.42, .32, .65, 18), CORAL, { p: [4.4, -2.02, 0] }); for (const [a, h] of [[-.6, .9], [0, 1.25], [.6, .95]]) k.add(ball(.3, 14), LEAF[a ? 0 : 1], { p: [4.4 + sin(a) * .62, -1.55 + cos(a) * h * .5, 0], r: [0, 0, -a], s: [.7, h * 1.5, .6] });
   }, { ground: false, e: .16 }],
-  frame: [k => {
-    k.add(box(3.25, 3.75, .3, .16), '#d99a63', { p: [1.62, -1.87, 0] }).add(box(2.6, 3.1, .1, .06), WHITE, { p: [1.62, -1.87, .14], edge: false });
-    k.add(ball(.82, 24), MINT, { p: [1.62, -2.15, .2], s: [1, .8, .35] }); for (const e of [-1, 1]) k.add(ball(.28, 14), MINT, { p: [1.62 + e * .46, -1.55, .24], s: [1, 1, .5] }).add(ball(.09, 10), INK, { p: [1.62 + e * .46, -1.52, .42], edge: false }); k.add(torus(.17, .035, PI), INK, { p: [1.62, -2.08, .52], r: [0, 0, PI], edge: false });
-  }, { ground: false, e: .06 }],
-  sash: [k => { k.add(box(5.75, .4, .3, .12), WHITE, { p: [2.87, -.2, 0] }).add(box(5.75, .4, .3, .12), WHITE, { p: [2.87, -4.05, 0] }); for (const x of [.2, 5.55]) k.add(box(.4, 4.2, .3, .12), WHITE, { p: [x, -2.12, 0] }); k.add(box(.26, 3.7, .2, .06), WHITE, { p: [2.87, -2.12, 0] }).add(box(5.2, .26, .2, .06), WHITE, { p: [2.87, -2.12, 0] }).add(box(6.4, .36, .8, .1), '#d99a63', { p: [2.87, -4.42, .1] }); }, { ground: false, e: .06 }],
-  rug: [k => k.add(cyl(8.6, 8.6, .22, 60), '#b7a4ee', { p: [0, .1, 0] }).add(cyl(7.6, 7.6, .04, 60), '#dfd4fb', { p: [0, .22, 0], edge: false }).add(cyl(6.9, 6.9, .04, 60), LILAC, { p: [0, .24, 0], edge: false }), { e: .16, res: 1.4 }],
+  frame: [portrait, { ground: false, e: .08, rim: 3 }], sash: [sash, { ground: false, e: .1, rim: 3 }], view: [view, { ground: false, e: .04, ink: '#5f9f9a', rim: 1.8 }], clock: [clock, { ground: false, e: .06, rim: 3 }],
+  rug: [rug, { e: .2, res: 1.6, rim: 3 }], plant: [plant, { rim: 3 }], dresser: [dresser, { rim: 3, e: .16 }], slippers: [slippers, { e: .72, yaw: -.22, rim: 2.4, res: 3 }],
   'drift-night': [drift('#f3f5ff'), { e: .3, cut: true, dim: .1 }], 'drift-ice': [drift('#ffffff'), { e: .3, cut: true, dim: .08 }],
 };
 for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: '#b9a8f2', night: '#5f69a6' })) PROPS[`hill-${n}`] = [mound(c), { ground: false, res: 1.2, ink: far(c, .32) }];

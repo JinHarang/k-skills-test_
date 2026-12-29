@@ -107,7 +107,7 @@ figcaption { margin-top: 12px; font-size: 15px; }
 .land [data-zone] { pointer-events: auto; } .land .made { transform-box: fill-box; transform-origin: 50% 100%; } .land .ring .made { transform-origin: 50% 50%; } .land .fan { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); } .land .sat .fan { transform: translate(0, -64px); }
 .toy.over { filter: brightness(1.09) saturate(1.15); } .on-toy, .on-toy canvas { cursor: pointer !important; }
 .land > svg:not(.seam) { left: -22px; width: calc(100% + 44px); }
-.land :is(.face, .beam) { opacity: 0; transition: opacity .3s; } .land .awake .face { opacity: 1; } .land .on .beam { opacity: .4; } .land :is(.lights, .sky, .moon) { transition: fill .4s; } .land .lights { opacity: 0; transition: opacity .3s; } .land .lit .lights { opacity: 1; } .land .dark .sky { fill: #3d3a80; } .land .dark .moon { fill: #fff; }
+.land :is(.face, .beam) { opacity: 0; transition: opacity .3s; } .land .awake .face { opacity: 1; } .land .on .beam { opacity: .4; } .land :is(.lights, .sky, .moon) { transition: fill .4s; } .land .lights { opacity: 0; transition: opacity .3s; } .land .lit .lights { opacity: 1; } .land .dark .sky { fill: #3d3a80; } .land .dark .moon { fill: #fff; } .land .dusk { transition: opacity .4s; } .land .dark .dusk { opacity: .5; } .land [data-toy=clock] { transform-origin: 50% 60%; } .land :is(.hour, .minute) { transition: transform 1.2s cubic-bezier(.3, 1.3, .5, 1); }
 .stop > .land::after { content: ""; position: absolute; inset: 0 0 auto; height: 36px; background: linear-gradient(var(--bg, transparent), transparent); }
 .land .seam { position: absolute; left: 0; bottom: -1px; height: clamp(39px, 5.6vw, 80px); }
 .bit { position: fixed; z-index: 40; height: auto; pointer-events: none; }

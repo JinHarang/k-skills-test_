@@ -40,6 +40,9 @@
     lamp(el) { el.classList.toggle('on'); sway(el, 3, 500); },
     window(el) { el.classList.toggle('dark'); },
     frame(el) { sway(el, 9); },
+    /* 개인 비서의 방: 시계는 한 바퀴 돌아 지금 시각을 다시 가리킨다 */
+    clock(el, x, y) { sway(el, 8, 600); tell(1); burst(x, y, { n: 7, wide: 60 }); }, plant(el, x, y) { sway(el, 5); burst(x, y, { shape: 'dot', n: 9 }); },
+    dresser(el, x, y) { hop(el); burst(x, y, { n: 8, wide: 60 }); }, slippers(el) { hop(el); },
     grass(el, x, y) { sway(el, 26); sprout(el.closest('svg').querySelector('[data-zone=grass]'), x, y); },
     seat(el) { el.classList.toggle('sat'); hop(el); }, paper: el => { move(el, [{ transform: 'none' }, { transform: 'translate(20px, -90px) rotate(18deg)' }, { transform: 'translate(-14px, -50px) rotate(-14deg)' }, { transform: 'none' }], 1300, 'ease-in-out'); },
     coin(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(-110px) scaleX(.1)' }, { transform: 'translateY(-130px)' }, { transform: 'translateY(-70px) scaleX(.1)' }, { transform: 'none' }], 800); burst(x, y - 40, { n: 6, wide: 40, skin: ['gold', 'white'] }); },
@@ -52,6 +55,10 @@
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */
     car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
   };
+
+  /* 벽시계 */
+  let laps = 0; const tell = (more = 0) => { laps += more; const d = new Date(), m = d.getMinutes(), h = d.getHours() % 12; all('.land .hour').forEach(e => { e.style.transform = `rotate(${laps * 360 + h * 30 + m / 2}deg)`; }); all('.land .minute').forEach(e => { e.style.transform = `rotate(${laps * 360 + m * 6}deg)`; }); };
+  tell(); setInterval(tell, 20000);
 
   /* ── 넓은 곳: 누른 자리에서 반응한다 ── */
   const draw = (html, x, y, s = 1) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})`); g.innerHTML = `<g class="made">${html}</g>`; return g; };
