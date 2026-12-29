@@ -20,8 +20,8 @@ const LAND = (() => {
   const toy = (kind, x, y, s, inner, cls = '') => { const g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="toy ${cls}" data-toy="${kind}">${inner}</g></g>`; return EDGE.includes(kind) && (x < 130 || x > 1230) ? `<g class="at-${x < 720 ? 'l' : 'r'}">${g}</g>` : g; };
   const INK = '#25224d', tone = (color, t = .62) => mix(color, INK, t);
   /* 테마를 고르면 나무, 덤불, 언덕, 풀, 소품 몇 가지를 철에 맞는 것으로 바꿔 놓는다. 값은 theme.js가 준다 */
-  let look = null, seat = 0;   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
-  const CENTER = ['gifts', 'bin', 'mailbox', 'skis'];
+  let look = null, seat = 0, here = '';   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
+  const CENTER = { fair: 'gifts', street: 'mailbox' };   // 원래 물건 대신 테마의 것이 놓이는 자리
   const art = (given, w = 1) => { const name = look?.swap[given] || given; const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
   const edge = (color, w, d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
   /* 하늘 쪽 그림은 구역 위에, 땅은 아래에 붙인다. 넓은 화면에서도 위가 잘리지 않는다 */
@@ -38,10 +38,10 @@ const LAND = (() => {
     return list.sort((a, b) => a[1] - b[1]).map(([x, v, s]) => toy('grass', x.toFixed(), v.toFixed(), s.toFixed(2), art(c.grass || 'grass'))).join('');
   };
   /* 앞쪽 땅: 위가 밝고 아래로 갈수록 진하다 */
-  const ground = (c, y = HORIZON, bits = true) => `<path data-zone="${bits ? 'grass' : 'snow'}" d="M-40 ${y + 26}Q360 ${y - 4} 760 ${y + 14}T1480 ${y + 8}V800H-40Z" fill="${c.near}" stroke="${tone(c.near, .5)}" stroke-width="7"/><path d="M-40 ${y + 26}Q360 ${y - 4} 760 ${y + 14}T1480 ${y + 8}v12Q1120 ${y + 36} 760 ${y + 26}T-40 ${y + 40}Z" fill="${c.mid}"/><path data-zone="${bits ? 'grass' : 'snow'}" d="M-40 ${y + 176}Q420 ${y + 128} 880 ${y + 170}T1480 ${y + 150}V800H-40Z" fill="${c.front}"/>${bits ? meadow(c, y) : ''}`;
+  const ground = (c, y = HORIZON, bits = true) => `<path data-zone="${bits ? 'grass' : 'snow'}" d="M-40 ${y + 26}Q360 ${y - 4} 760 ${y + 14}T1480 ${y + 8}V800H-40Z" fill="${c.near}" stroke="${tone(c.near, .5)}" stroke-width="7"/><path d="M-40 ${y + 26}Q360 ${y - 4} 760 ${y + 14}T1480 ${y + 8}v12Q1120 ${y + 36} 760 ${y + 26}T-40 ${y + 40}Z" fill="${c.mid}"/><path data-zone="${bits ? 'grass' : 'snow'}" d="M-40 ${y + 176}Q420 ${y + 128} 880 ${y + 170}T1480 ${y + 150}V800H-40Z" fill="${c.front}"/>${bits ? meadow(c, y) : ''}` + '<!--floor-->';
   /* 원근이 있는 바닥 */
-  const floor = (c, y = HORIZON) => `<path d="M-40 ${y}H1480V800H-40Z" fill="${c.near}"/><path d="M-40 ${y + 92}H1480V800H-40Z" fill="${c.front}" opacity=".5"/>${many(25, i => `<path d="M${720 + (i - 12) * 66} ${y}L${720 + (i - 12) * 170} 800" stroke="${c.joint}" stroke-width="4"/>`)}${[34, 92, 190].map(d => `<path d="M-40 ${y + d}H1480" stroke="${c.joint}" stroke-width="4"/>`).join('')}<path d="M-40 ${y - 16}H1480V${y + 5}H-40Z" fill="${c.hi}"/>${edge(tone(c.near, .45), 3.5, `M-40 ${y - 17}H1480M-40 ${y + 6}H1480`)}`;
-  const rays = c => up(`<g class="layer l0"><g transform="translate(985 330)" fill="${c.ray}">${many(14, i => { const a = i / 14 * 6.2832, b = a + .2244, p = v => `${(1500 * Math.cos(v)).toFixed()} ${(1500 * Math.sin(v)).toFixed()}`; return `<path d="M0 0L${p(a)}L${p(b)}Z"/>`; })}</g></g>`);
+  const floor = (c, y = HORIZON) => `<path d="M-40 ${y}H1480V800H-40Z" fill="${c.near}"/><path d="M-40 ${y + 92}H1480V800H-40Z" fill="${c.front}" opacity=".5"/>${many(25, i => `<path d="M${720 + (i - 12) * 66} ${y}L${720 + (i - 12) * 170} 800" stroke="${c.joint}" stroke-width="4"/>`)}${[34, 92, 190].map(d => `<path d="M-40 ${y + d}H1480" stroke="${c.joint}" stroke-width="4"/>`).join('')}<path d="M-40 ${y - 16}H1480V${y + 5}H-40Z" fill="${c.hi}"/>${edge(tone(c.near, .45), 3.5, `M-40 ${y - 17}H1480M-40 ${y + 6}H1480`)}` + '<!--floor-->';
+  const rays = c => up(`<g class="layer l0"><g transform="translate(985 330)" fill="${c.ray}">${many(14, i => { const a = i / 14 * 6.2832, b = a + .2244, p = v => `${(1500 * Math.cos(v)).toFixed()} ${(1500 * Math.sin(v)).toFixed()}`; return `<path d="M0 0L${p(a)}L${p(b)}Z"/>`; })}</g></g>`) + '<!--sky-->';
   /* 하늘을 가로지르는 줄. 장식은 줄의 곡선 위에 매달린다 */
   const sagline = (c, own, n = 3) => { if (look && !own.themed) return ''; const hung = own.themed || own; const y = 26, sag = 34, span = 480, at = x => y + 4 * sag * (x / span % 1) * (1 - x / span % 1); return up(`${own.themed ? string(look.cord, n, at, c, y) : ''}<path d="M0 ${y}${many(n, i => `Q${i * span + span / 2} ${y + sag * 2} ${(i + 1) * span} ${y}`)}" fill="none" stroke="${c.ink}" stroke-width="4"/>${n < 3 ? `<circle cx="${n * span}" cy="${y}" r="9" fill="#ffd75e" stroke="${c.ink}" stroke-width="4"/>` : ''}${hung.map(([kind, name, x, s, light = '']) => toy(kind, x, at(x).toFixed(1), s, light + art(name))).join('')}`); };
   /* 테마의 줄: 전구, 솔가지, 꽃 덩굴, 깃발, 거미줄 */
@@ -66,26 +66,21 @@ const LAND = (() => {
   const plane = (c, x, y, r, s) => toy('plane', x, y, s, `<g transform="rotate(${r})"><path d="M-70 6L78-34 6 44-8 16Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-70 6L78-34 6 44-8 16Z" fill="#fff"/><path d="M-8 16L78-34 6 44Z" fill="#b9d9f0"/></g>`);
   /* 의자 뒤에 숨어 있다가 누르면 올라오는 관객 */
   const fan = i => `<g class="fan" transform="translate(0 28)">${art(`fan${i % 4}`)}</g>`;
-  const pad = (c, x, y, s) => toy('pad', x, y, s, art('pad'));
+  const pad = (c, x, y, s) => (look?.ice ? toy('drift', x, y, s * .8, art('drift-ice')) : toy('pad', x, y, s, art('pad')));
   const reeds = (x, y) => many(4, i => toy('reed', x + i * 24, y + (i % 2) * 10, (.85 + i * .12).toFixed(2), art('reed')));
 
   const snowfield = (set, shade) => many(5, i => `<g transform="translate(${(rnd(i + 5) * 1440).toFixed()} ${(570 + rnd(i + 15) * 170).toFixed()}) scale(${(.6 + rnd(i + 25) * .6).toFixed(2)})">${art(`drift-${set}`)}</g>`)
     + many(13, i => `<ellipse cx="${640 + i * 27 + (i % 2) * 6}" cy="${(735 - i * 5.5 + (i % 2) * 11).toFixed()}" rx="8" ry="4.5" transform="rotate(-14 ${640 + i * 27} ${735 - i * 5})" fill="${shade}"/>`)
     + [[250, 690, .8], [640, 590, .62]].map(([x, y, s]) => toy('pine', x, y, s, art(`bush-${set}`))).join('');
-  const lotus = (x, y, s) => toy('pad', x, y, s, art('lotus'));
+  const lotus = (x, y, s) => (look?.ice ? '' : toy('pad', x, y, s, art('lotus')));
   const tree = (x, y, s) => toy('pine', x, y, s, art('tree'));
 
   /* 역마다의 소품. 넓은 화면에서 비는 곳(왼쪽 끝, 오른쪽 끝, 간판과 장면 위)에 놓는다 */
-  const item = (name, x, y, s, kind = name, cls = '') => (look?.cast && CENTER.includes(name) ? visitor(0, x, y, 118) : toy(kind, x, y, s, art(name), cls));
+  const item = (name, x, y, s, kind = name, cls = '') => (look?.hide?.includes(name) ? '' : look?.spot?.[here] && CENTER[here] === name ? guest(look.spot[here], x, Math.min(y, 678), 112) : toy(kind, x, y, s, art(name), cls));
   /* 테마의 손님. 크기가 제각각인 소품을 size칸 안에 맞춘다 */
   const guest = (name, x, y, size) => { const [, , w, h] = ART[name]; return toy('gifts', x, y, (size / Math.max(w * .72, h)).toFixed(3), art(name)); };
-  const visitor = (n, x, y, size) => guest(look.cast[(seat * 2 + n) % look.cast.length], x, y, size), landmark = (n, x, y, size) => guest(look.far[(seat + n) % look.far.length], x, y, size);
-  /* 구역의 풍경마다 테마의 것을 놓는 자리 [무엇, x, y, 크기]. far는 멀리 있는 집이나 나무, cast는 앞쪽의 작은 것 */
-  const PLACES = {
-    hills: [['far', 668, 520, 170], ['cast', 716, 712, 120]], market: [['cast', 385, 742, 96], ['cast', 1180, 752, 92]], theater: [['cast', 640, 520, 104]], city: [['cast', 648, 634, 104], ['cast', 214, 636, 92]],
-    fair: [['far', 640, 520, 150], ['cast', 385, 742, 92]], desk: [['cast', 385, 742, 96], ['cast', 1180, 756, 88]], street: [['cast', 385, 742, 92]], room: [['cast', 700, 706, 116], ['cast', 385, 742, 92]],
-    night: [['far', 668, 512, 160], ['cast', 700, 704, 118]], alps: [['far', 668, 520, 140], ['cast', 385, 742, 92]], pond: [['far', 668, 496, 150], ['cast', 1250, 486, 92]], studio: [['cast', 716, 706, 120], ['cast', 385, 742, 92]], sky: [['far', 668, 600, 150]],
-  };
+  /* 테마의 소품은 역마다 많아야 하나, 어울리는 자리에만 둔다. 계절은 하늘과 땅, 나무와 장식 줄로 보여 준다 */
+  const PLACES = { market: [384, 742, 100], room: [694, 684, 104], night: [716, 680, 104], alps: [372, 742, 96], sky: [1300, 606, 150] };
   const glow = (x, y, r, color = '#fff0a8') => `<circle class="beam" cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
   const lit = (name, x, y, s, light) => toy('light', x, y, s, light + art(name));
   /* 영사실의 커튼. 위 역의 물결(seam)에 단 금색 봉에서 주름이 그대로 이어져 내려온다. 가로 자리가 물결과 같아 이음매가 없다 */
@@ -136,30 +131,26 @@ const LAND = (() => {
   };
   const palette = (bg, kind) => { const lawn = look?.lawn && ['hills', 'market', 'fair', 'sky'].includes(kind) ? look.lawn : look?.floor && ['street', 'city'].includes(kind) ? (kind === 'city' ? { near: look.floor.near } : look.floor) : look?.water && kind === 'pond' ? { water: look.water } : {}; const dark = rgb(bg).reduce((a, b) => a + b) < 330, k = INK, t = THEME[kind] || {}; const c = { bg, ink: k, roof: mix(bg, '#ffffff', .72), joint: mix(bg, k, .1), hi: mix(bg, '#ffffff', dark ? .5 : .72), mid: mix(bg, '#ffffff', dark ? .12 : .34), far: mix(bg, dark ? '#8f86dd' : k, dark ? .2 : .1), near: mix(bg, dark ? '#17143a' : k, dark ? .3 : .17), front: mix(bg, k, .23), deep: mix(bg, k, dark ? .5 : .45), ray: mix(bg, '#ffffff', .2), ...t, ...lawn }; return c; };
   /* 바깥 풍경은 지평선으로 갈수록 하늘이 밝다 */
-  /* 역의 하늘: 테마의 빛, 해와 달, 나는 것, 모서리 장식. 방 안에는 벽지 무늬 */
+  /* 하늘에는 해나 달, 나는 것 가운데 하나만. 장식 줄 아래, 간판과 작품 사이의 빈 곳이라 가려지지 않는다 */
+  const SLOTS = { market: ['orb', 722, 184], pond: ['orb', 742, 190], fair: ['fly', 735, 186], night: ['fly', 1080, 172], sky: ['fly', 1290, 230] };
   const weather = kind => {
-    const w = look?.scene; if (!w || kind === 'theater' || kind === 'air') return '';
-    const inside = [...INDOOR].includes(kind), spot = [[1180, 330], [840, 300], [1330, 330], [1010, 290]], at = n => spot[(seat + n) % spot.length], bit = (x, y, s, r) => `<g opacity=".38" transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${art(w.bit)}</g>`;
-    return up(`<defs><linearGradient id="glow-${kind}-${seat}" x2="0" y2="1"><stop offset=".04" stop-color="${w.glow}" stop-opacity="0"/><stop offset=".4" stop-color="${w.glow}" stop-opacity="${inside ? .3 : .55}"/><stop offset="1" stop-color="${w.glow}" stop-opacity="${inside ? .35 : .8}"/></linearGradient></defs>${kind === 'night' ? '' : `<path d="M-40 0H1480V600H-40Z" fill="url(#glow-${kind}-${seat})"/>`}`
-      + (inside ? many(5, row => many(12, i => bit(i * 126 + (row % 2) * 63 - 10, 150 + row * 82, (30 / Math.max(ART[w.bit][2], ART[w.bit][3])).toFixed(3), (i * 47 + row * 31) % 50 - 25)))
-        : (w.orb && kind !== 'night' ? guest(w.orb, ...at(0), 250) : '') + (w.fly || []).slice(0, 3).map((name, i) => guest(name, at(i + 1)[0], at(i + 1)[1] - 90 - i * 14, w.size || 90)).join(''))
-      + (w.corner ? `<g class="at-r"><g transform="translate(1444 ${w.corner[1]}) scale(-1 1)">${guest(w.corner[0], 0, 0, w.corner[2])}</g></g>` : ''));
+    const w = look?.scene, [what, x, y] = SLOTS[kind] || []; if (!w) return ''; const name = kind === 'night' && w.day ? '' : w[what];
+    return up((name ? guest(name, x, y, what === 'orb' ? 128 : w.size || 90) : '') + (w.corner?.[3].includes(kind) ? `<g class="at-r"><g transform="translate(1444 ${w.corner[1]}) scale(-1 1)">${guest(w.corner[0], 0, 0, w.corner[2])}</g></g>` : ''));
   };
   /* 땅에 흩어진 꽃잎, 낙엽, 눈송이 */
-  const strewn = kind => { const w = look?.scene; if (!w?.strew || kind === 'theater') return ''; return many(16, i => { const n = w.strew[i % w.strew.length], s = 22 + rnd(i + seat * 5) * 16; return `<g transform="translate(${(rnd(i + seat * 11 + 2) * 1440).toFixed()} ${(566 + rnd(i + seat * 3 + 40) * 190).toFixed()}) rotate(${(rnd(i + 9) * 120 - 60).toFixed()}) scale(${(s / Math.max(ART[n][2], ART[n][3])).toFixed(3)} ${(s * .72 / Math.max(ART[n][2], ART[n][3])).toFixed(3)})">${art(n)}</g>`; }); };
+  const strewn = kind => { const w = look?.scene; if (!w?.strew || !['hills', 'market', 'fair', 'street', 'sky'].includes(kind)) return ''; return many(9, i => { const n = w.strew[i % w.strew.length], s = 22 + rnd(i + seat * 5) * 16; return `<g transform="translate(${(rnd(i + seat * 11 + 2) * 1440).toFixed()} ${(566 + rnd(i + seat * 3 + 40) * 190).toFixed()}) rotate(${(rnd(i + 9) * 120 - 60).toFixed()}) scale(${(s / Math.max(ART[n][2], ART[n][3])).toFixed(3)} ${(s * .72 / Math.max(ART[n][2], ART[n][3])).toFixed(3)})">${art(n)}</g>`; }); };
   const air = (kind, bg) => (['theater', 'room', 'studio', 'air'].includes(kind) ? '' : up(`<defs><linearGradient id="haze-${kind}" x2="0" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="${rgb(bg).reduce((a, b) => a + b) < 330 ? .2 : .5}"/></linearGradient></defs><path d="M-40 0H1480V${kind === 'sky' ? 600 : 520}H-40Z" fill="url(#haze-${kind})"/>`));
   /* 테마의 장식 줄. 이미 다른 것이 걸린 영사실(커튼), 케이블카, 첫 화면은 비워 둔다 */
   const TAKEN = { market: [960], pond: [420], night: [600], hills: [420] }, INDOOR = ['desk', 'room', 'studio'];   // 비행선, 잠자리, 달이 있는 자리는 비우고, 벽에 액자가 걸린 실내에서는 왼쪽 한 칸만 건다
   const garland = (kind, c) => { if (!look || ['theater', 'alps', 'air'].includes(kind)) return ''; const short = INDOOR.includes(kind), at = short ? [60, 170, 280, 390] : SPOTS; return sagline(c, { themed: at.map((x, i) => ['ornament', look.hang[i % look.hang.length], x, .74]).filter(h => !TAKEN[kind]?.includes(h[2])) }, short ? 1 : 3); };
-  /* 멀리 있는 것은 땅보다 먼저, 앞쪽 것은 나중에 그린다 */
-  const extra = (kind, what) => (look?.cast && PLACES[kind] ? PLACES[kind].map(([w, x, y, size], i) => (w !== what ? '' : (w === 'far' ? landmark : visitor)(i + 1, x, y, size))).join('') : '');
+  const extra = kind => { const name = look?.spot?.[kind]; return name && PLACES[kind] ? guest(name, ...PLACES[kind]) : ''; };
   /* 첫 화면의 뒤 풍경: 능선이나 바다, 하늘에 뜬 해와 달, 모서리의 장식 */
-  const ridge = (y, h, n, kind) => { let d = `M-40 ${y}`; const w = 1520 / n; for (let i = 0; i < n; i++) { const x = -40 + i * w, u = h * (.7 + rnd(i * 3 + n) * .5); d += kind === 'pine' ? `L${(x + w * .5).toFixed()} ${(y - u).toFixed()}L${(x + w).toFixed()} ${y}` : kind === 'roof' ? `v-${(u * .5).toFixed()}q${(w * .2).toFixed()} -4 ${(w * .26).toFixed()} -${(u * .5).toFixed()}h${(w * .4).toFixed()}q${(w * .06).toFixed()} ${(u * .5 - 4).toFixed()} ${(w * .26).toFixed()} ${(u * .5).toFixed()}V${y}h${(w * .08).toFixed()}` : `Q${(x + w / 2).toFixed()} ${(y - u * 2).toFixed()} ${(x + w).toFixed()} ${y}`; } return d + 'V820H-40Z'; };
+  const ridge = (y, h, n, kind) => { let d = `M-40 ${y}`; const w = 1520 / n; for (let i = 0; i < n; i++) { const x = -40 + i * w, u = h * (.7 + rnd(i * 3 + n) * .5); v = y - h * .18; d += kind === 'pine' ? `L${(x + w * .5).toFixed()} ${(y - u).toFixed()}L${(x + w).toFixed()} ${y}` : kind === 'roof' ? `v-${(u * .5).toFixed()}q${(w * .2).toFixed()} -4 ${(w * .26).toFixed()} -${(u * .5).toFixed()}h${(w * .4).toFixed()}q${(w * .06).toFixed()} ${(u * .5 - 4).toFixed()} ${(w * .26).toFixed()} ${(u * .5).toFixed()}V${y}h${(w * .08).toFixed()}` : `${i ? '' : `V${v.toFixed()}`}C${(x + w * .2).toFixed()} ${v.toFixed()} ${(x + w * .28).toFixed()} ${(y - u).toFixed()} ${(x + w * .5).toFixed()} ${(y - u).toFixed()}S${(x + w * .8).toFixed()} ${v.toFixed()} ${(x + w).toFixed()} ${v.toFixed()}`; } return d + 'V820H-40Z'; };
   const backdrop = () => {
     const b = look?.back; if (!b) return ''; const at = ([name, x, y, size, flip]) => `<g transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}">${guest(name, 0, 0, size)}</g>`;
     return `<svg class="back orb" viewBox="0 0 1440 780" preserveAspectRatio="xMidYMin slice">${(b.orb || []).map(o => (/-sun$/.test(o[0]) ? `<g class="by-day">${at(o)}</g><g class="by-night">${at(['ch-moon', ...o.slice(1)])}</g>` : at(o))).join('')}</svg><svg class="back low" viewBox="0 0 1440 780" preserveAspectRatio="xMidYMax slice">${(b.ridge || []).map(([y, h, n, color, kind]) => `<path d="${ridge(y, h, n, kind)}" fill="${color}" stroke="${tone(color, .5)}" stroke-width="4" stroke-linejoin="round"/>`).join('')}${(b.stand || []).map(at).join('')}</svg><svg class="back" viewBox="0 0 1440 780" preserveAspectRatio="xMaxYMin slice">${(b.right || []).map(at).join('')}</svg>`;
   };
-  const draw = (kind, bg) => { const k = kinds[kind] ? kind : 'hills', c = palette(bg, k); const far = extra(k, 'far'), own = kinds[k](c), cut = far ? own.search(/<path data-zone="(grass|snow|water)"/) : -1; return air(kind, bg) + weather(k) + (cut < 0 ? own + far : own.slice(0, cut) + far + own.slice(cut)) + strewn(k) + garland(k, c) + extra(k, 'cast'); }, wrap = (s, fit) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" preserveAspectRatio="xMid${fit} slice"><style>.face,.beam,.lights,.bulb,.air{opacity:0}.b2,.on .air{opacity:1}.on .beam{opacity:.4}</style>${s}</svg>`;
+  const draw = (kind, bg) => { const k = kinds[kind] ? kind : 'hills', c = palette(bg, k); here = k; const drawn = kinds[k](c), sky = weather(k); return air(kind, bg) + (drawn.includes('<!--sky-->') ? drawn.replace('<!--sky-->', sky) : sky + drawn).replace('<!--floor-->', () => strewn(k)) + garland(k, c) + extra(k); }, wrap = (s, fit) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" preserveAspectRatio="xMid${fit} slice"><style>.face,.beam,.lights,.bulb,.air{opacity:0}.b2,.on .air{opacity:1}.on .beam{opacity:.4}</style>${s}</svg>`;
   const url = name => `assets/land/${name}.webp${V}`;
   /* 그림책 책장용 한 장. 그림 속 그림은 주소로 불러올 수 없어 안에 넣는다 */
   const svg = async (kind, bg) => {
@@ -180,17 +171,21 @@ const LAND = (() => {
   /* 물결에서 늘어지는 테마 장식. 눈, 끈적이, 거품처럼 물결의 높이를 따라간다 */
   const crest = x => { const P = [[0, 34, 120, 2, 260, 26], [260, 26, 400, 50, 560, 24], [560, 24, 720, -2, 860, 30], [860, 30, 1000, 62, 1160, 20], [1160, 20, 1320, -22, 1440, 32]], [a, p, b, q, c, s] = P.find(k => x <= k[4]) || P[4]; let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const t = (lo + hi) / 2; ((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c < x) ? lo = t : hi = t; } return (1 - lo) ** 2 * p + 2 * lo * (1 - lo) * q + lo * lo * s; };
   const trim = wave => {
-    const t = look?.trim; if (!t) return ''; const w = t.w || 36, n = Math.round(1440 / w); let d = '';
-    for (let i = n; i > 0; i--) { const x = i * w, u = x - w, deep = t.even ? t.h : t.h * (.35 + rnd(i + seat * 7) * .9), y = crest((x + u) / 2); d += `Q${x} ${(y + deep).toFixed(1)} ${(x + u) / 2} ${(y + deep).toFixed(1)}T${u} ${(crest(u) + (t.even ? 2 : 5)).toFixed(1)}`; }
-    const path = d.replace(/Q([\d.]+) ([\d.-]+) ([\d.]+) ([\d.-]+)T([\d.]+) ([\d.-]+)/g, 'C$1 $2 $1 $2 $3 $4S$5 $4 $5 $6');
-    return `<path d="${wave}${path}Z" fill="${t.color}" stroke="${t.edge}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+    const t = look?.trim; if (!t) return ''; let d = '', x = 1440, i = 0; const f = v => v.toFixed(1);
+    while (x > 0) {
+      const q = rnd(i++ + seat * 7), w = t.kind === 'snow' ? 30 + q * 52 : t.w || 36, u = x - w < 14 ? 0 : x - w, a = crest(x), b = crest(u), low = (h, m) => Math.min(m + h * 1.33, 59);
+      if (t.kind === 'drip') { const m = x - (x - u) * .5, y = crest(m), deep = Math.max(3, Math.min(4 + q * 20, 48 - y)); d += `C${f(x - 2)} ${f(low(7, a))} ${f(m + 2)} ${f(low(7, y))} ${f(m)} ${f(y + 5)}V${f(y + 5 + deep)}C${f(m)} ${f(Math.min(y + deep + 17, 60))} ${f(u)} ${f(Math.min(y + deep + 17, 60))} ${f(u)} ${f(y + 5 + deep)}V${f(b + 4)}`; }
+      else { const h = t.kind === 'snow' ? 6 + w * .13 : t.h; d += `C${f(x)} ${f(low(h, a))} ${f(u)} ${f(low(h, b))} ${f(u)} ${f(b + 1)}`; }
+      x = u;
+    }
+    return `<path d="${wave}${d}Z" fill="${t.color}" stroke="${t.edge}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   };
   /* 다음 역의 하늘이 물결처럼 올라와 역과 역을 잇는다. 위 역의 땅은 간판과 글씨처럼 두께가 있다 */
   const seam = (bg, kind, own, below) => { const c = palette(own, kind), wave = 'M0 34Q120 2 260 26T560 24 860 30 1160 20 1440 32', ink = `fill="none" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"`; return `<svg class="seam" viewBox="0 -16 1440 77" preserveAspectRatio="none" aria-hidden="true"><path d="${wave}V61H0Z" transform="translate(0 -14)" fill="${c.side || tone(c.road || c.water || c.front, .26)}"/><path d="${wave}" transform="translate(0 -14)" fill="none" stroke="${tone(c.road || c.water || c.front, .12)}" stroke-width="3" vector-effect="non-scaling-stroke"/>${below === 'theater' ? `${pleats('pleat-top')}<path d="${wave}V61H0Z" fill="url(#pleat-top)"/><path d="${wave}" transform="translate(0 15)" fill="none" stroke="#8f2444" stroke-opacity=".35" stroke-width="12"/><path d="${wave}" transform="translate(0 6)" fill="none" stroke="${INK}" stroke-width="14"/><path d="${wave}" transform="translate(0 6)" fill="none" stroke="#ffd75e" stroke-width="7"/>` : `<path d="${wave}V61H0Z" fill="${bg}"/>${trim(wave)}`}<path d="${wave}" ${ink}/></svg>`; };
   /* 누를 때 나오는 것(play.js)은 곧바로 불러온다 */
   const now = name => art(name).replace(`data-art="${name}"`, `href="${url(name)}"`);
   /* 첫 화면의 작은 섬. 화면 크기가 달라도 제목과 단추를 피해 뜨도록 자리는 style.css에서 정한다 */
-  const isles = () => `<div class="isles"><svg width="0" height="0"><filter id="dusk" color-interpolation-filters="sRGB"><feColorMatrix values=".5 0 0 0 0 0 .55 0 0 0 0 0 .92 0 .03 0 0 0 1 0"/></filter></svg>${['fall', 'wood', 'home'].map(n => `<div class="isle at-${n}"><img class="toy" data-toy="isle" src="${url(`isle-${n}`)}" width="${Math.round(ART[`isle-${n}`][2])}" height="${Math.round(ART[`isle-${n}`][3])}" alt=""></div>`).join('')}</div>`;
+  const isles = () => `<div class="isles"><svg width="0" height="0"><filter id="dusk" color-interpolation-filters="sRGB"><feColorMatrix values=".5 0 0 0 0 0 .55 0 0 0 0 0 .92 0 .03 0 0 0 1 0"/></filter></svg>${['fall', 'wood', 'home'].map(n => `<div class="isle at-${n}"><img class="toy" data-toy="isle" src="${url(`isle-${n}${look?.isle || ''}`)}" width="${Math.round(ART[`isle-${n}`][2])}" height="${Math.round(ART[`isle-${n}`][3])}" alt=""></div>`).join('')}</div>`;
   return { wear(next) { look = next; }, backdrop, svg, page, seam, load, url, now, isles, kinds: Object.keys(kinds) };
 })();
 /* 그림의 양옆이 잘린 만큼을 잰다. 휴대전화에서는 글이 화면을 채우므로 양 끝 소품을 밖에 둔다 */
@@ -198,16 +193,18 @@ const fit = new ResizeObserver(list => list.forEach(({ target: e, contentRect: {
 /* 첫 화면, 책, 작품 구역, 종점 뒤에 풍경을 깐다. 화면 가까이에 있는 풍경만 움직이고, 하늘과 땅을 따로 그려 스크롤이 가볍다 */
 const ready = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { LAND.load(e.target); ready.unobserve(e.target); } }), { rootMargin: '1500px' });
 const near = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('near', e.isIntersecting)), { rootMargin: '200px' });
-const views = [...document.querySelectorAll('.hero, .stop, footer')].map(s => ({ s, bg: getComputedStyle(s).backgroundColor, land: Object.assign(document.createElement('div'), { className: 'land' }) }));
+const views = [...document.querySelectorAll('.hero, .stop, footer')].map(s => ({ s, inline: s.style.getPropertyValue('--bg'), bg: getComputedStyle(s).backgroundColor, land: Object.assign(document.createElement('div'), { className: 'land' }) }));
 views.forEach(({ s, land }) => { land.setAttribute('aria-hidden', 'true'); s.prepend(land); near.observe(land); fit.observe(land); });
 /* 첫 화면의 능선은 풀밭 바로 위에 선다. 풀밭의 높이는 화면마다 다르다 */
 new ResizeObserver(([e]) => e.target.parentNode.style.setProperty('--yard', `${e.target.offsetHeight}px`)).observe(document.querySelector('.hero .yard'));
 /* 풍경을 그린다. 테마가 바뀌면 theme.js가 다시 부른다. sky는 첫 화면의 하늘색 */
 function scenery(look = null, sky = '') {
-  LAND.wear(look);
-  views.forEach(({ s, bg, land }, i) => {
+  LAND.wear(look); let turn = 0;
+  /* 테마에는 역의 하늘색이 따로 있다. 영사실과 눈 오는 날의 밤은 그대로 둔다 */
+  views.forEach((v, i) => { const own = look?.skies && i && !v.bg.match(/\d+/g).slice(0, 3).every(n => n < 150) ? look.skies[v.s.dataset.land === 'alps' ? 0 : turn++ % look.skies.length] : ''; v.now = own || v.bg; v.s.style.backgroundColor = own; own || v.inline ? v.s.style.setProperty('--bg', own || v.inline) : v.s.style.removeProperty('--bg'); });
+  views.forEach(({ s, now: bg, land }, i) => {
     const next = views[i + 1], kind = s.dataset.land;
-    land.innerHTML = LAND.page(kind, i ? bg : sky || bg, i) + (i ? '' : LAND.backdrop() + LAND.isles()) + (next && i ? LAND.seam(next.bg, kind, bg, next.s.dataset.land) : ''); land.soft = null;
+    land.innerHTML = LAND.page(kind, i ? bg : sky || bg, i) + (i ? '' : LAND.backdrop() + LAND.isles()) + (next && i ? LAND.seam(next.now, kind, bg, next.s.dataset.land) : ''); land.soft = null;
     ready.unobserve(land); ready.observe(land);
   });
   dispatchEvent(new Event('scenery'));

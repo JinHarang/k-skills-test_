@@ -173,7 +173,8 @@
   /* ── 옆 선로 ── */
   const sections = all('.stop[data-name]'), rider = document.querySelector('.rider');
   sections.forEach((s, i) => { const m = Object.assign(document.createElement('div'), { className: 'marker', textContent: i + 1 }); m.setAttribute('aria-hidden', 'true'); s.append(m); });
-  all('.stops a').forEach((a, i) => { a.style.setProperty('--c', getComputedStyle(sections[i]).backgroundColor); a.dataset.no = i + 1; if (sections[i].matches('.cinema, .snow')) a.style.setProperty('--n', '#fff'); });
+  const paint = () => all('.stops a').forEach((a, i) => a.style.setProperty('--c', getComputedStyle(sections[i]).backgroundColor)); paint(); addEventListener('scenery', paint);
+  all('.stops a').forEach((a, i) => { a.dataset.no = i + 1; if (sections[i].matches('.cinema, .snow')) a.style.setProperty('--n', '#fff'); });
   const line = document.querySelector('.rail');
   function lay() {   // 첫 화면의 휘어진 선로
     const w = line.clientWidth, h = line.clientHeight, r = 78, x = 30, y = 30; if (!w) return;

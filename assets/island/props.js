@@ -75,6 +75,8 @@ const crag = (k, r, h, light, dark, drop, grow = 1) => {
 };
 const petal = (k, c, x, y, z, r, s) => k.add(ball(.3, 16), c, { p: [x, y, z], r, s });
 /* 떠 있는 작은 섬. 바위는 깎인 면마다 밝기가 다르고, 풀이 가장자리로 흘러내린다. 위에 얹는 것(top)만 섬마다 다르다 */
+/* 초록을 철에 맞게 물들인다. 0이면 눈으로 덮는다 */
+const dyed = (make, hue) => k => { const add = k.add, hsl = {}; k.add = function (g, color, o) { const c = new THREE.Color(color); c.getHSL(hsl); return add.call(this, g, typeof color === 'string' && hsl.h > .3 && hsl.h < .5 && hsl.s > .15 ? '#' + (hue ? c.setHSL(hue / 360, hue > 200 ? hsl.s * .8 : .8, Math.min(.72, hsl.l + (hue > 200 ? .08 : .04))) : c.setHSL(.58, .6, hsl.l > .5 ? .95 : .86)).getHexString() : color, o); }; make(k); k.add = add; };
 const isle = (seed, top) => k => {
   const n = 11, rnd = i => { const v = sin((i + seed * 17) * 127.1) * 43758.5; return v - Math.floor(v); };
   const rings = [[1.66, -.1], [1.5, -.62], [1.06, -1.12], [.62, -1.62], [.2, -2.08]].map(([r, y], q) => Array.from({ length: n }, (_, i) => { const a = (i + q * .5) / n * TAU, f = q ? .86 + rnd(i + q * 13) * .26 : 1; return [sin(a) * r * f, y - (q ? rnd(i + q * 31) * .2 : 0), cos(a) * r * f]; }));
@@ -353,6 +355,7 @@ const PROPS = {
   grass: [k => [[-.46, .62, .75], [.5, .56, -.8], [-.2, .95, .3], [.24, .88, -.34], [.02, 1.15, 0]].forEach(([x, h, r], i) => petal(k, LEAF[i > 1 ? 1 : 0], x, h * .42, i > 1 ? .1 : 0, [0, 0, r], [.62, h * 1.7, .5])), { e: .3, rim: 1.8, ink: far(LEAF[0], .42), dim: .12 }],
   'grass-lime': [k => [[-.46, .62, .75], [.5, .56, -.8], [-.2, .95, .3], [.24, .88, -.34], [.02, 1.15, 0]].forEach(([x, h, r], i) => petal(k, i > 1 ? '#a9e07c' : '#86cf72', x, h * .42, i > 1 ? .1 : 0, [0, 0, r], [.62, h * 1.7, .5])), { e: .3, rim: 1.8, ink: '#4f8a62', dim: .12 }],
   coin: [k => k.add(cyl(.66, .66, .24, 28), SUN, { p: [0, .12, 0] }).add(cyl(.44, .44, .06, 24), '#ffb84d', { p: [0, .24, 0], edge: false }).add(star(.3, .06), SUN, { p: [0, .3, 0], r: [-PI / 2, 0, 0], edge: false }), { e: .5 }],
+  ...Object.fromEntries(Object.entries({ autumn: 38, violet: 258, snow: 0 }).flatMap(([n, h]) => [['wood', 3, wood], ['home', 8, home], ['fall', 5, fall]].map(([m, seed, top]) => [`isle-${m}-${n}`, [dyed(isle(seed, top), h), ISLE]]))),
   'isle-wood': [isle(3, wood), ISLE], 'isle-home': [isle(8, home), ISLE], 'isle-fall': [isle(5, fall), ISLE],
   peak: [k => { k.add(cone(5.3, 6, 9), '#8fc0f0', { p: [0, -3.02, 0], r: [0, .25, 0], glow: true }); crag(k, 5.3, 6, '#a9d0f6', '#79aee6', () => 1, 1.004); crag(k, 5.3, 6, '#ffffff', '#d6e6fb', i => [.3, .42, .27, .4, .32, .44, .28, .38, .34][i], 1.03); }, { ground: false, unit: 100, res: 1.2, rim: 3, ink: '#6f96cf', haze: ['#cdeafc', .14] }],
   lamp: [k => k.add(cyl(.34, .42, .4, 16), PURPLE, { p: [0, .2, 0] }).add(cyl(.13, .15, 5.2, 12), PURPLE, { p: [0, 2.8, 0] }).add(torus(.6, .13, PI), PURPLE, { p: [.6, 5.36, 0] }).add(cyl(.24, .72, .55, 20), '#6d64c0', { p: [1.2, 5.1, 0] }).add(ball(.36, 16), '#fff6c9', { p: [1.2, 4.78, 0], glow: true })],
