@@ -285,22 +285,36 @@ const SCENES = {
     } };
   },
 
-  /* 거리를 달리는 2층 버스. 창문마다 영상 속 풍경이 지나간다 */
+  /* 거리를 달리는 2층 버스. 앞모습이 보이게 비스듬히 서고, 창문마다 영상 속 풍경이 지나간다 */
   bus({ root, hit, clip, images, play, calm }) {
-    const ROAD = 11.4; kit(root, k => { plinth(k, ROAD, 4.4, '#8b86b8', '#6d679f'); k.add(box(ROAD - .3, .16, .7, .06), '#f4e3c8', { p: [0, .06, -1.7] }).add(cyl(.07, .07, 3.1, 8), INK, { p: [-5.1, 1.55, -1.5] }).add(cyl(.5, .5, .14, 24), SUN, { p: [-5.1, 3.2, -1.5], r: [PI / 2, 0, 0] }).add(box(.46, .26, .08, .06), INK, { p: [-5.1, 3.2, -1.4], edge: false }); tree(k, 5.15, -1.5, 1.35); });
-    const dash = [...Array(6)].map(() => kit(root, k => k.add(box(1, .04, .16, .02), WHITE, { edge: false }), [0, .03, 1.75]));
-    const bus = new THREE.Group(); root.add(bus);
-    kit(bus, k => {
-      k.add(box(8.9, 5, 1.9, .5), BLUE, { p: [0, 3.1, 0] }).add(box(8.96, .24, 1.96, .1), SUN, { p: [0, 3.3, 0], edge: false }).add(box(8.96, .24, 1.96, .1), WHITE, { p: [0, .92, 0], edge: false });
-      k.add(box(1.5, 1.6, .1, .16), CREAM, { p: [3.42, 4.22, .95], glow: true }).add(box(1.5, 1.72, .1, .16), '#ffe2a8', { p: [3.42, 2.05, .95], glow: true });
-      k.add(ball(.22, 14), CREAM, { p: [4.42, 1.3, .6], glow: true }).add(box(.12, .7, .3, .05), INK, { p: [4.62, 2.5, .8], edge: false });
-      for (const x of [-2.7, 2.5]) k.add(cyl(.68, .68, .1, 28), INK, { p: [x, .56, .93], r: [PI / 2, 0, 0], edge: false });
+    const ROAD = 11, GLASS = '#cfeafb', UPZ = [PI / 2, 0, 0], soft = { edge: false }, set = new THREE.Group(); set.rotation.y = -.4; root.add(set);
+    kit(set, k => {
+      plinth(k, ROAD, 5.4, '#8b86b8', '#6d679f'); k.add(box(ROAD - .3, .18, 1, .06), '#f4e3c8', { p: [0, .07, -2.05] });
+      k.add(cyl(.07, .07, 3.1, 8), INK, { p: [5, 1.6, -1.95] }).add(cyl(.52, .52, .14, 24), SUN, { p: [5, 3.3, -1.95], r: UPZ }).add(box(.46, .26, .08, .06), INK, { p: [5, 3.3, -1.86], ...soft }); tree(k, 4.1, -2.1, 1.3);
     });
-    const wheels = [-2.7, 2.5].map(x => { const g = kit(root, k => { k.add(cyl(.54, .54, .5, 26), INK, { r: [PI / 2, 0, 0] }).add(cyl(.3, .3, .54, 20), WHITE, { r: [PI / 2, 0, 0], edge: false }); for (let i = 0; i < 3; i++) k.add(box(.5, .09, .58, .03), LILAC, { r: [0, 0, i * PI / 3], edge: false }); }, [x, .54, .86]); return g; });
-    images.slice(0, 4).forEach((im, i) => { const p = panel(bus, clip(im, im.dataset.clip), 3.08, 1.74, { color: WHITE, rim: .1, deep: .12 }); p.g.position.set(-2.72 + (i % 2) * 3.44, i < 2 ? 4.42 : 2.22, .97); hit(p.g, im.open || play, [3.2, 1.9, .3]); });
-    const doll = hopper(kit(bus, k => frog(k, 0, 0, 0, 1), [3.42, 1.35, .95])); hit(doll.g, () => doll.hop(), [1.2, 1.3, 1.2], [0, .6, 0]);
-    let go = 0; return { cam: { w: 11.8, h: 7.6, y: 2.55, e: .16 }, light: ['#fff0dc', 2.3, '#fff3e4', 1.1], tick(dt, t) {
-      if (!calm) go += dt * 1.6; dash.forEach((d, i) => { const w = ROAD - 1.2; d.position.x = w / 2 - ((go + i * w / 6) % w); }); wheels.forEach(w => { w.rotation.z = -go / .54; });
+    const dash = [...Array(6)].map(() => kit(set, k => k.add(box(1, .04, .16, .02), WHITE, soft), [0, .03, 2.05]));
+    const bus = new THREE.Group(); set.add(bus);
+    kit(bus, k => {
+      k.add(box(8.3, 5.3, 2.5, .5), BLUE, { p: [0, 3.2, 0] }).add(box(7.7, .3, 2, .14), WHITE, { p: [0, 5.92, 0] });
+      k.add(box(8.36, .26, 2.56, .12), SUN, { p: [0, 3.72, 0], ...soft }).add(box(8.36, .3, 2.56, .12), WHITE, { p: [0, .98, 0], ...soft });
+      /* 옆면: 층마다 검은 창틀 띠, 앞쪽에는 문 */
+      for (const y of [2.68, 4.77]) k.add(box(6.08, 1.8, .1, .2), INK, { p: [-.87, y, 1.25], ...soft });
+      k.add(box(1.42, 1.8, .1, .2), INK, { p: [3.02, 4.77, 1.25], ...soft }).add(box(1.2, 1.56, .1, .14), GLASS, { p: [3.02, 4.77, 1.28], ...soft });
+      k.add(box(1.42, 2.5, .1, .16), INK, { p: [3.02, 2.3, 1.25], ...soft }); for (const e of [-1, 1]) k.add(box(.58, 2.26, .1, .1), GLASS, { p: [3.02 + e * .32, 2.3, 1.28], ...soft });
+      /* 앞면: 앞유리, 행선판, 전조등과 웃는 얼굴 */
+      k.add(box(.1, 1.8, 2.1, .2), INK, { p: [4.15, 4.77, 0], ...soft }).add(box(.1, 1.56, 1.86, .14), GLASS, { p: [4.18, 4.77, 0], ...soft });
+      k.add(box(.1, 1.55, 2.1, .2), INK, { p: [4.15, 2.75, 0], ...soft }).add(box(.1, 1.3, 1.86, .14), GLASS, { p: [4.18, 2.75, 0], ...soft });
+      for (const e of [-1, 1]) k.add(ball(.23, 16), CREAM, { p: [4.16, 1.5, e * .85], s: [.5, 1, 1], glow: true }).add(ball(.07, 10), INK, { p: [4.24, 2.72, e * .36], ...soft }).add(ball(.1, 10), CORAL, { p: [4.22, 2.5, e * .62], s: [.4, .6, 1], ...soft });
+      k.add(torus(.13, .035, PI, 14), INK, { p: [4.25, 2.6, 0], r: [0, PI / 2, PI], ...soft });
+      k.add(box(.16, .62, .3, .08), INK, { p: [4.3, 3.1, 1.42] });
+      for (const x of [-2.5, 1.2]) k.add(cyl(1, 1, .1, 32), INK, { p: [x, .84, 1.24], r: UPZ, ...soft });
+      k.add(box(1.5, .14, 1.4, .06), SUN, { p: [2.6, 6.1, 0] });
+    });
+    const wheels = [-2.5, 1.2].map(x => kit(set, k => { k.add(cyl(.8, .8, .5, 30), '#3b3769', { r: UPZ }).add(cyl(.46, .46, .54, 24), WHITE, { r: UPZ, ...soft }).add(cyl(.17, .17, .6, 16), SUN, { r: UPZ, ...soft }); for (let i = 0; i < 5; i++) k.add(cyl(.055, .055, .58, 10), INK, { p: [cos(i / 5 * TAU) * .31, sin(i / 5 * TAU) * .31, 0], r: UPZ, ...soft }); }, [x, .8, 1.12]));
+    images.slice(0, 4).forEach((im, i) => { const p = panel(bus, clip(im, im.dataset.clip), 2.8, 1.575, { color: INK, rim: .05, deep: .06 }); p.g.position.set(-2.34 + (i % 2) * 2.94, i < 2 ? 4.77 : 2.68, 1.3); hit(p.g, im.open || play, [2.9, 1.7, .3]); });
+    const doll = hopper(kit(bus, k => frog(k, 0, 0, 0, 1.05), [2.6, 6.15, .1])); hit(doll.g, () => doll.hop(), [1.3, 1.4, 1.2], [0, .6, 0]);
+    let go = 0; return { cam: { w: 12.4, h: 10.3, y: 2.7, e: .16 }, light: ['#fff0dc', 2.3, '#fff3e4', 1.1], tick(dt, t) {
+      if (!calm) go += dt * 1.6; dash.forEach((d, i) => { const w = ROAD - 1.2; d.position.x = w / 2 - ((go + i * w / 6) % w); }); wheels.forEach(w => { w.rotation.z = -go / .8; });
       bus.position.y = calm ? 0 : sin(t * 5.2) * .025 + sin(t * 1.7) * .03; bus.rotation.z = calm ? 0 : sin(t * 1.3) * .006; doll.tick(dt);
     } };
   },
