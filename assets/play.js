@@ -46,7 +46,9 @@
     plane(el) { move(el, [{ transform: 'none' }, { transform: 'translate(180px, -60px) rotate(-30deg)' }, { transform: 'translate(120px, -170px) rotate(-190deg)' }, { transform: 'translate(-60px, -70px) rotate(-330deg)' }, { transform: 'rotate(-360deg)' }], 1900, 'ease-in-out'); },
     balloon(el, x, y) { burst(x, y, { n: 14, wide: 90 }); if (!calm.matches) el.animate([{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'translateY(160px) scale(.2)', opacity: 0, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 2000, easing: spring }); },
     pad(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.08, .8)' }, { transform: 'translateY(-5px)' }, { transform: 'none' }], 700); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 30, n: 8 }); },
-    reed: el => sway(el, 16), isle: hop,
+    reed: el => sway(el, 16), 
+    /* 숲에서는 잎이, 오두막에서는 별이, 폭포에서는 물이 튄다 */
+    isle(el, x, y) { hop(el); const n = el.src; burst(x, y, n.includes('isle-fall') ? drops : n.includes('isle-wood') ? { shape: 'dot', n: 9 } : { n: 9, wide: 60 }); },
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */
     car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
   };

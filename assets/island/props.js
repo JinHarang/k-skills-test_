@@ -55,6 +55,43 @@ const crag = (k, r, h, light, dark, drop, grow = 1) => {
   }
 };
 const petal = (k, c, x, y, z, r, s) => k.add(ball(.3, 16), c, { p: [x, y, z], r, s });
+/* 떠 있는 작은 섬. 바위는 깎인 면마다 밝기가 다르고, 풀이 가장자리로 흘러내린다. 위에 얹는 것(top)만 섬마다 다르다 */
+const isle = (seed, top) => k => {
+  const n = 11, rnd = i => { const v = sin((i + seed * 17) * 127.1) * 43758.5; return v - Math.floor(v); };
+  const rings = [[1.66, -.1], [1.5, -.62], [1.06, -1.12], [.62, -1.62], [.2, -2.08]].map(([r, y], q) => Array.from({ length: n }, (_, i) => { const a = (i + q * .5) / n * TAU, f = q ? .86 + rnd(i + q * 13) * .26 : 1; return [sin(a) * r * f, y - (q ? rnd(i + q * 31) * .2 : 0), cos(a) * r * f]; }));
+  const core = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([...rings.flat(2), 0, -2.2, 0], 3)), index = [];
+  const tri = (a, b, c, q, i) => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([a, b, c].flatMap(([x, y, z]) => [x * 1.012, y, z * 1.012]), 3)); g.computeVertexNormals(); const v = g.attributes.normal, lit = Math.round(Math.max(0, Math.min(1, .5 - v.getX(0) * .5 + v.getY(0) * .3 + (rnd(i + q * 7) - .5) * .16)) * 5) / 5; k.add(g, mix('#a8704a', '#eab982', lit), { glow: true, edge: false }); };
+  for (let q = 0; q < rings.length; q++) for (let i = 0; i < n; i++) {
+    const m = (i + 1) % n, a = q * n + i, b = q * n + m, A = rings[q][i], B = rings[q][m];
+    if (q === rings.length - 1) { index.push(a, n * rings.length, b); tri(A, [0, -2.2, 0], B, q, i); continue; }
+    const c = a + n, d = b + n, C = rings[q + 1][i], D = rings[q + 1][m]; index.push(a, c, b, b, c, d); tri(A, C, B, q, i); tri(B, C, D, q, i + 5);
+  }
+  core.setIndex(index); core.computeVertexNormals(); k.add(core, '#c98d5b', { glow: true });
+  k.add(cyl(1.74, 1.8, .3, 40), LEAF[0], { p: [0, .02, 0] }).add(cyl(1.62, 1.74, .1, 40), LEAF[1], { p: [0, .2, 0], edge: false });
+  for (let i = 0; i < 12; i++) { const a = (i + rnd(i) * .5) / 12 * TAU; k.add(ball(.25, 16), LEAF[0], { p: [sin(a) * 1.62, -.14 - rnd(i + 40) * .1, cos(a) * 1.62], s: [1, .9 + rnd(i + 50) * .7, .8] }); }
+  for (const [x, y, r] of [[1.5, -1.5, .15], [-1.32, -1.78, .11]]) k.add(new THREE.IcosahedronGeometry(r, 0), '#d79f6b', { p: [x, y, .2], r: [.4, .7, .2] });
+  top(k);
+};
+const fir = (k, x, z, s) => { k.add(cyl(.16 * s, .2 * s, .6 * s, 10), '#b9764a', { p: [x, .24 + .2 * s, z] }); for (let i = 0; i < 3; i++) k.add(cone((.78 - i * .17) * s, .84 * s, 18), LEAF[i % 2], { p: [x, .24 + (.8 + i * .46) * s, z] }); };
+const oak = (k, x, z, s) => k.add(cyl(.12 * s, .17 * s, .8 * s, 10), '#b9764a', { p: [x, .24 + .35 * s, z] }).add(ball(.62 * s, 22), LEAF[0], { p: [x, .24 + 1.12 * s, z] }).add(ball(.36 * s, 18), LEAF[1], { p: [x - .4 * s, .24 + .86 * s, z + .22 * s] });
+const bud = (k, x, z, c) => k.add(ball(.12, 12), c, { p: [x, .34, z] });
+const stone = (k, x, z, r) => k.add(ball(r, 14), '#e4e2f4', { p: [x, .24, z], s: [1.2, .8, 1] });
+const wood = k => { fir(k, -.5, -.35, 1.12); fir(k, .52, -.5, .86); fir(k, .02, .32, .68); k.add(cyl(.1, .13, .3, 12), CREAM, { p: [.92, .34, .52] }).add(ball(.27, 20), CORAL, { p: [.92, .52, .52], s: [1, .72, 1] }).add(ball(.06, 8), WHITE, { p: [.84, .62, .73], glow: true, edge: false }).add(ball(.045, 8), WHITE, { p: [1.02, .58, .75], glow: true, edge: false }); stone(k, -1.05, .62, .2); bud(k, -.62, .98, SUN); };
+const home = k => {
+  k.add(box(1.14, .84, .9, .08), CREAM, { p: [-.28, .62, -.1] }).add(cone(1.02, .78, 4).rotateY(PI / 4), CORAL, { p: [-.28, 1.4, -.1], s: [1, 1, .86] }).add(box(.2, .5, .2, .04), WHITE, { p: [.12, 1.56, -.25] });
+  k.add(box(.28, .5, .06, .05), '#b9764a', { p: [-.5, .48, .37], edge: false }).add(box(.28, .28, .06, .05), SUN, { p: [.02, .68, .37], glow: true, edge: false });
+  for (const [x, y, r] of [[.2, 2.04, .13], [.36, 2.32, .18]]) k.add(ball(r, 14), WHITE, { p: [x, y, -.25] });
+  for (const [x, z, r] of [[-.48, .72, .15], [-.38, 1.04, .17], [-.2, 1.36, .19]]) k.add(cyl(r, r, .05, 16), CREAM, { p: [x, .27, z], edge: false });
+  oak(k, .98, -.12, .84); for (const [x, z, c] of [[.42, .98, PINK], [.72, .82, SUN], [-1.12, .7, LILAC]]) bud(k, x, z, c);
+};
+const fall = k => {
+  k.add(cyl(.86, .86, .05, 32), '#d9f3fe', { p: [.2, .26, .42], s: [1.08, 1, 1.02], edge: false, glow: true }).add(cyl(.76, .76, .06, 32), '#7cc8f4', { p: [.2, .27, .44], s: [1.08, 1, 1.06], edge: false, glow: true });
+  k.add(box(.8, .14, .78, .06), '#7cc8f4', { p: [.3, .24, 1.52], edge: false, glow: true }).add(box(.8, 1.66, .16, .07), '#7cc8f4', { p: [.3, -.52, 1.88], glow: true });
+  for (const [x, y, h] of [[.08, -.3, .8], [.34, -.62, 1], [.54, -.2, .5]]) k.add(box(.08, h, .04, .02), WHITE, { p: [x, y, 1.98], edge: false, glow: true });
+  for (const [x, y, r] of [[-.04, -1.36, .2], [.28, -1.46, .25], [.62, -1.36, .19]]) k.add(ball(r, 16), WHITE, { p: [x, y, 1.9] });
+  oak(k, -.86, -.42, 1.06); fir(k, .74, -.82, .72); stone(k, -.52, 1.12, .22); stone(k, 1.12, .92, .17); bud(k, -1.12, .74, PINK); k.add(cyl(.2, .2, .05, 18), LEAF[0], { p: [.5, .33, .3], edge: false });
+};
+const ISLE = { ground: false, e: .34, rim: 3, res: 2.4 };
 /* 누르면 튀어나오는 것 */
 const drop = c => k => k.add(ball(.42, 24), c, { p: [0, -.1, 0] }).add(cone(.355, .62, 24), c, { p: [0, .37, 0] }).add(ball(.1, 10), WHITE, { p: [-.15, 0, .36], s: [.8, 1.4, .5], glow: true, edge: false });
 const flower = c => k => {
@@ -75,7 +112,7 @@ const PROPS = {
   grass: [k => [[-.46, .62, .75], [.5, .56, -.8], [-.2, .95, .3], [.24, .88, -.34], [.02, 1.15, 0]].forEach(([x, h, r], i) => petal(k, LEAF[i > 1 ? 1 : 0], x, h * .42, i > 1 ? .1 : 0, [0, 0, r], [.62, h * 1.7, .5])), { e: .3, rim: 1.8, ink: far(LEAF[0], .42), dim: .12 }],
   'grass-lime': [k => [[-.46, .62, .75], [.5, .56, -.8], [-.2, .95, .3], [.24, .88, -.34], [.02, 1.15, 0]].forEach(([x, h, r], i) => petal(k, i > 1 ? '#a9e07c' : '#86cf72', x, h * .42, i > 1 ? .1 : 0, [0, 0, r], [.62, h * 1.7, .5])), { e: .3, rim: 1.8, ink: '#4f8a62', dim: .12 }],
   coin: [k => k.add(cyl(.66, .66, .24, 28), SUN, { p: [0, .12, 0] }).add(cyl(.44, .44, .06, 24), '#ffb84d', { p: [0, .24, 0], edge: false }).add(star(.3, .06), SUN, { p: [0, .3, 0], r: [-PI / 2, 0, 0], edge: false }), { e: .5 }],
-  isle: [k => { k.add(cone(1.62, 1.9, 24).rotateX(PI), '#e8b27a', { p: [0, -1, 0], glow: true }).add(new THREE.ConeGeometry(1.63, 1.91, 12, 1, true, PI * .6, PI * .8).rotateX(PI), '#c98d5b', { p: [0, -1, 0], glow: true, edge: false }).add(cyl(1.78, 1.66, .34, 28), LEAF[1], { p: [0, 0, 0] }); for (const [x, s] of [[-.6, .5], [.62, .38]]) for (let i = 0; i < 2; i++) k.add(cone(1.1 * s, 1.7 * s, 14), LEAF[i], { p: [x, .3 + (.85 + i * .85) * s, 0] }); }, { ground: false }],
+  'isle-wood': [isle(3, wood), ISLE], 'isle-home': [isle(8, home), ISLE], 'isle-fall': [isle(5, fall), ISLE],
   peak: [k => { k.add(cone(5.3, 6, 9), '#8fc0f0', { p: [0, -3.02, 0], r: [0, .25, 0], glow: true }); crag(k, 5.3, 6, '#a9d0f6', '#79aee6', () => 1, 1.004); crag(k, 5.3, 6, '#ffffff', '#d6e6fb', i => [.3, .42, .27, .4, .32, .44, .28, .38, .34][i], 1.03); }, { ground: false, unit: 100, res: 1.2, rim: 3, ink: '#6f96cf', haze: ['#cdeafc', .14] }],
   lamp: [k => k.add(cyl(.34, .42, .4, 16), PURPLE, { p: [0, .2, 0] }).add(cyl(.13, .15, 5.2, 12), PURPLE, { p: [0, 2.8, 0] }).add(torus(.6, .13, PI), PURPLE, { p: [.6, 5.36, 0] }).add(cyl(.24, .72, .55, 20), '#6d64c0', { p: [1.2, 5.1, 0] }).add(ball(.36, 16), '#fff6c9', { p: [1.2, 4.78, 0], glow: true })],
   spot: [k => k.add(cyl(.1, .1, 1.4, 10), PURPLE, { p: [0, -.4, 0] }).add(cyl(.5, 1.22, 1.15, 26), PURPLE, { p: [0, -1.5, 0] }).add(cyl(1.1, 1.1, .12, 26), '#fff6c9', { p: [0, -2.1, 0], glow: true }), { ground: false, e: .06 }],

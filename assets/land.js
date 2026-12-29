@@ -67,7 +67,7 @@ const LAND = (() => {
     alps: c => layer(0, cloud(c, 560, 76, .8) + cloud(c, 1350, 90, .6)) + layer(1, peak(c, 90, 190, 520) + peak(c, 1330, 170, 560) + peak(c, 700, 250, 480)) + layer(2, many(6, i => pine(c, [40, 130, 690, 750, 1330, 1410][i], 514 + i % 2 * 10, [1.1, .8, .9, .7, .8, 1.1][i], 'ice'))) + ground({ ...c, near: '#dceeff', mid: '#fff', front: '#edf6ff' }, HORIZON, false) + snowfield('ice', '#c9e2f8'),
     pond: c => layer(0, cloud(c, 560, 84, .8) + cloud(c, 1310, 80, .7)) + hill(c, 470) + [[40, 1], [250, .6], [716, .8], [1300, .7], [1410, 1.1]].map(([x, s]) => bush(c, x, 497, s)).join('') + `<path data-zone="water" d="M-40 ${HORIZON + 6}H1480V800H-40Z" fill="#8fd6f5"/><path d="M-40 ${HORIZON + 6}Q360 ${HORIZON - 8} 760 ${HORIZON + 6}T1480 ${HORIZON + 4}v10H-40Z" fill="#c9eefc"/>${edge('#5a9cc4', 3.5, `M-40 ${HORIZON + 5}Q360 ${HORIZON - 9} 760 ${HORIZON + 5}T1480 ${HORIZON + 3}`)}${many(14, i => `<path d="M${(i * 211 + 50) % 1400} ${540 + (i * 47) % 220}q18-9 36 0t36 0" fill="none" stroke="#c9eefc" stroke-width="5" stroke-linecap="round"/>`)}` + many(8, i => pad(c, [50, 700, 250, 780, 1380, 1130, 640, 1300][i], [590, 580, 742, 716, 610, 740, 690, 690][i], [1, .8, 1.1, 1, 1, 1.1, .7, .8][i])) + lotus(66, 584, .8) + lotus(262, 734, 1) + lotus(1378, 602, .95) + lotus(792, 708, .8) + reeds(10, 720) + reeds(1360, 740) + reeds(676, 560),
     studio: c => up(many(16, i => `<path d="M${i * 96} 0h48v${HORIZON}h-48z" fill="${c.hi}" opacity=".35"/>`) + layer(1, spot(c, 90) + spot(c, 720) + spot(c, 1350))) + floor(c),
-    air: c => rays(c) + layer(1, cloud(c, 520, 70, .7) + cloud(c, 1120, 60, .5) + cloud(c, 90, 560, .8)) + layer(2, [[640, 240, .8], [1380, 330, 1], [470, 640, .7]].map(([x, y, s]) => toy('isle', x, y, s, art('isle'), 'drift')).join('')),
+    air: c => rays(c) + layer(1, cloud(c, 520, 70, .7) + cloud(c, 1120, 60, .5) + cloud(c, 90, 560, .8)),
     sky: c => layer(0, cloud(c, 60, 110, .8) + cloud(c, 1010, 70, .9) + cloud(c, 1370, 190, .8)) + hill(c, 560) + layer(2, pine(c, 50, 590, 1) + pine(c, 1400, 590, 1.2)) + ground({ ...c, near: '#6ad6a8', mid: '#a5e6c9', far: '#46b98a', front: '#57c99a', blades: ['#48b788', '#55c596', '#86e2bb'] }, 570),
   };
   /* 역마다의 색. near·mid·front는 땅, joint는 바닥 줄눈, town은 집, mound는 먼 언덕 */
@@ -109,13 +109,15 @@ const LAND = (() => {
   const seam = (bg, kind, own) => { const c = palette(own, kind), wave = 'M0 34Q120 2 260 26T560 24 860 30 1160 20 1440 32', ink = `fill="none" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"`; return `<svg class="seam" viewBox="0 -16 1440 77" preserveAspectRatio="none" aria-hidden="true"><path d="${wave}V61H0Z" transform="translate(0 -14)" fill="${c.side || tone(c.road || c.water || c.front, .26)}"/><path d="${wave}" transform="translate(0 -14)" fill="none" stroke="${tone(c.road || c.water || c.front, .12)}" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="${wave}V61H0Z" fill="${bg}"/><path d="${wave}" ${ink}/></svg>`; };
   /* 누를 때 나오는 것(play.js)은 곧바로 불러온다 */
   const now = name => art(name).replace(`data-art="${name}"`, `href="${url(name)}"`);
-  return { svg, page, seam, load, url, now, kinds: Object.keys(kinds) };
+  /* 첫 화면의 작은 섬. 화면 크기가 달라도 제목과 단추를 피해 뜨도록 자리는 style.css에서 정한다 */
+  const isles = () => `<div class="isles"><svg width="0" height="0"><filter id="dusk" color-interpolation-filters="sRGB"><feColorMatrix values=".5 0 0 0 0 0 .55 0 0 0 0 0 .92 0 .03 0 0 0 1 0"/></filter></svg>${['fall', 'wood', 'home'].map(n => `<div class="isle at-${n}"><img class="toy" data-toy="isle" src="${url(`isle-${n}`)}" width="${Math.round(ART[`isle-${n}`][2])}" height="${Math.round(ART[`isle-${n}`][3])}" alt=""></div>`).join('')}</div>`;
+  return { svg, page, seam, load, url, now, isles, kinds: Object.keys(kinds) };
 })();
 /* 첫 화면, 책, 작품 구역, 종점 뒤에 풍경을 깐다. 화면 가까이에 있는 풍경만 움직이고, 하늘과 땅을 따로 그려 스크롤이 가볍다 */
 const ready = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { LAND.load(e.target); ready.unobserve(e.target); } }), { rootMargin: '1500px' });
 const near = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('near', e.isIntersecting)), { rootMargin: '200px' });
 [...document.querySelectorAll('.hero, .stop, footer')].forEach((s, i, all) => {
   const bg = e => getComputedStyle(e).backgroundColor, next = all[i + 1];
-  const land = Object.assign(document.createElement('div'), { className: 'land', innerHTML: LAND.page(s.dataset.land, bg(s)) + (next && i ? LAND.seam(bg(next), s.dataset.land, bg(s)) : '') });
+  const land = Object.assign(document.createElement('div'), { className: 'land', innerHTML: LAND.page(s.dataset.land, bg(s)) + (i ? '' : LAND.isles()) + (next && i ? LAND.seam(bg(next), s.dataset.land, bg(s)) : '') });
   land.setAttribute('aria-hidden', 'true'); s.prepend(land); near.observe(land); ready.observe(land);
 });
