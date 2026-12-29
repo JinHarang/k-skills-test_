@@ -4,7 +4,7 @@
  * 다시 굽는 방법은 README에 있다.
  */
 import * as THREE from 'three';
-import { Kit, box, cyl, ball, torus, star, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
+import { Kit, box, cyl, ball, torus, star, gable, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -162,6 +162,136 @@ const slippers = k => { for (const [x, z] of [[-.74, 0], [.74, .3]]) {   // 개�
   k.add(torus(.11, .03, PI, 14), INK, { p: [x, .6, z + .66], r: [-.72, 0, PI], glow: true, edge: false });
 } };
 
+/* ── 역마다의 소품 ── */
+const RED2 = '#ff6f61', GREEN = LEAF[0], PIG = '#ffb3c7', STEEL = '#cfd6ee', TIN = '#b7bfe0', flat = { edge: false }, lit = { edge: false, glow: true }, UPX = [PI / 2, 0, 0];
+const token = (k, x, y, z, r = .34, rot = UPX) => k.add(cyl(r, r, .14, 22), SUN, { p: [x, y, z], r: rot }).add(cyl(r * .62, r * .62, .16, 18), '#ffb84d', { p: [x, y, z], r: rot, edge: false });
+/* 주가 */
+const airship = k => {
+  k.add(ball(1, 40), '#fff3dc', { s: [3, 1.25, 1.25] }); for (const e of [-1, 0, 1]) k.add(torus(e ? 1.12 : 1.25, .07, TAU, 48).rotateY(PI / 2), CORAL, { p: [e * 1.25, 0, 0], s: [1, e ? 1.02 : 1, e ? 1.02 : 1], edge: false });
+  k.add(ball(.42, 20), CORAL, { p: [2.75, 0, 0], s: [.8, 1, 1] }); for (const [y, z] of [[1, 0], [-1, 0], [0, 1]]) k.add(box(1.1, .9, .16, .07), CORAL, { p: [-2.55, y * .85, z * .85], r: [z ? PI / 2 : 0, 0, 0] });
+  k.add(box(1.7, .55, .75, .2), PURPLE, { p: [.2, -1.5, 0] }); for (const x of [-.25, .2, .65]) k.add(ball(.13, 12), '#fff6c9', { p: [x, -1.45, .38], ...lit }); token(k, .62, .05, 1.2, .52);
+};
+const piggy = k => {
+  for (const [x, z] of [[-.65, .45], [.65, .45], [-.65, -.4], [.65, -.4]]) k.add(cyl(.24, .2, .6, 14), '#ff9db8', { p: [x, .28, z] });
+  k.add(ball(1.15, 34), PIG, { p: [0, 1.25, 0], s: [1.22, .95, 1] }).add(cyl(.4, .42, .36, 22), '#ff9db8', { p: [1.42, 1.2, .1], r: [0, 0, PI / 2] }); for (const z of [-.05, .25]) k.add(ball(.07, 10), '#c2577a', { p: [1.62, 1.22, z], ...flat });
+  for (const z of [-.42, .5]) k.add(cone(.27, .5, 14), '#ff9db8', { p: [.68, 2.2, z], r: [z * .5, 0, -.35] }); k.add(ball(.095, 12), INK, { p: [1.02, 1.62, .7], ...flat }).add(ball(.15, 12), CORAL, { p: [.72, 1.22, 1.0], s: [1, .7, .3], ...lit });
+  k.add(torus(.17, .06, TAU * .8, 18), '#ff9db8', { p: [-1.5, 1.5, 0] }).add(box(.75, .08, .16, .03), INK, { p: [-.12, 2.33, 0], ...flat }); token(k, -.12, 2.62, 0, .42);
+};
+const cointree = k => {
+  k.add(cyl(.24, .36, 2, 14), '#b9764a', { p: [0, .95, 0] }); for (const [x, y, z, r, c] of [[0, 3.5, 0, 1.25, 0], [-1.05, 2.7, .1, .85, 1], [1.05, 2.75, 0, .9, 0], [.1, 2.5, .5, .8, 1]]) k.add(ball(r, 26), LEAF[c], { p: [x, y, z] });
+  for (const [x, y, z] of [[-.45, 4, 1.05], [.62, 3.6, 1.1], [-1.15, 2.75, .98], [1.25, 2.7, .92], [.08, 2.55, 1.34]]) token(k, x, y, z, .33);
+};
+const sack = k => {
+  k.add(ball(1.1, 30), '#e2b27e', { p: [0, 1, 0], s: [1.08, .98, .95] }).add(cone(.7, .9, 20), '#e2b27e', { p: [0, 2, 0] }).add(cyl(.62, .3, .5, 18), '#edc597', { p: [0, 2.45, 0] }).add(torus(.38, .1, TAU, 22).rotateX(PI / 2), CORAL, { p: [0, 2.18, 0] }); token(k, 0, 1.05, 1.02, .5);
+  for (let i = 0; i < 4; i++) token(k, 1.5 + (i % 2) * .06, .08 + i * .15, .5, .46, [0, 0, 0]); for (let i = 0; i < 2; i++) token(k, -1.45, .08 + i * .15, .65, .46, [0, 0, 0]);
+};
+/* 영화 */
+const drape = k => { for (let i = 0; i < 18; i++) { const u = (i + .5) / 18, h = 1.5 + sin(u * PI) * 1.05; k.add(cyl(.32, .28, h, 14), i % 2 ? '#e2455a' : '#f0647a', { p: [u * 9, -h / 2, (i % 2) * .12] }).add(ball(.13, 10), SUN, { p: [u * 9, -h - .08, .2] }); } for (const x of [0, 9]) k.add(cyl(.42, .34, 3.1, 16), '#c93a52', { p: [x, -1.55, .3] }).add(torus(.4, .1, TAU, 20).rotateX(PI / 2), SUN, { p: [x, -2.3, .3] }); };
+const poster = (bg, draw) => k => { k.add(box(2.7, 3.6, .2, .1), SUN, { p: [0, -1.8, 0] }).add(box(2.3, 3.2, .1, .04), bg, { p: [0, -1.8, .1], ...lit }); draw(k); k.add(box(1.7, .2, .06, .03), WHITE, { p: [0, -3.0, .18], ...lit }); };
+const rocket = k => { k.add(cyl(.4, .46, 1.1, 20), WHITE, { p: [0, -1.6, .4], r: [0, 0, -.35] }).add(cone(.41, .6, 20), CORAL, { p: [.28, -.82, .4], r: [0, 0, -.35] }).add(ball(.17, 14), BLUE, { p: [.04, -1.45, .84], ...lit }).add(cone(.24, .6, 14), SUN, { p: [-.34, -2.4, .4], r: [0, 0, PI - .35], ...lit }); for (const [x, y] of [[-.75, -.7], [.8, -1.9], [-.8, -1.75]]) k.add(ball(.07, 8), WHITE, { p: [x, y, .2], ...lit }); };
+const hero = k => { frog(k, 0, -2.65, .1, 1.35); };
+const projector = k => {
+  for (const [x, z] of [[-.9, .5], [.9, .5], [0, -.7]]) k.add(cyl(.09, .11, 3, 10), TIN, { p: [x * .75, 1.4, z * .7], r: [-z * .22, 0, x * .24] }); k.add(cyl(.5, .5, .2, 20), TIN, { p: [0, 2.9, 0] });
+  k.add(box(2.3, 1.35, 1.1, .2), '#8f86dd', { p: [0, 3.7, 0] }).add(cyl(.36, .46, .7, 20), TIN, { p: [1.45, 3.75, 0], r: [0, 0, -PI / 2] }).add(cyl(.3, .3, .1, 20), '#fff6c9', { p: [1.83, 3.75, 0], r: [0, 0, -PI / 2], ...lit });
+  for (const [x, r] of [[-.72, .78], [.75, .62]]) { k.add(cyl(r, r, .22, 30), STEEL, { p: [x, 5.05, .1], r: UPX }); for (let i = 0; i < 5; i++) k.add(cyl(r * .2, r * .2, .26, 12), '#4b4690', { p: [x + cos(i / 5 * TAU) * r * .56, 5.05 + sin(i / 5 * TAU) * r * .56, .1], r: UPX, ...flat }); k.add(ball(r * .16, 10), CORAL, { p: [x, 5.05, .24], ...flat }); }
+  for (const [x, c] of [[-.6, CORAL], [-.2, SUN], [.2, MINT]]) k.add(ball(.12, 12), c, { p: [x, 3.55, .57], ...lit });
+};
+const filmcan = k => { k.add(cyl(1.35, 1.35, .3, 40), STEEL, { p: [0, 1.35, 0], r: [PI / 2 - .12, 0, 0] }); for (let i = 0; i < 6; i++) k.add(cyl(.27, .27, .34, 16), '#4b4690', { p: [cos(i / 6 * TAU) * .82, 1.35 + sin(i / 6 * TAU) * .82, .02 - sin(i / 6 * TAU) * .1], r: [PI / 2 - .12, 0, 0], ...flat }); k.add(ball(.17, 12), CORAL, { p: [0, 1.35, .17], ...flat }); for (let i = 0; i < 5; i++) k.add(box(.62, .09, .5, .03), i % 2 ? '#6d64c0' : '#5a5299', { p: [1.15 + i * .55, .08 + (i % 2) * .05, .5], r: [0, .1 * i, 0] }); };
+const popcorn = k => { for (let i = 0; i < 12; i++) k.add(cyl(1, .74, 2, 12), WHITE, { p: [0, 1, 0], edge: !i }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .2; k.add(box(.4, 1.95, .06, .02), RED2, { p: [sin(a) * .85, 1, cos(a) * .85], r: [.13 * cos(a), a, -.13 * sin(a) * 0], edge: false }); } for (let i = 0; i < 22; i++) { const a = i * 2.4, r = .2 * Math.sqrt(i); k.add(ball(.32, 14), i % 3 ? '#fff3cf' : SUN, { p: [cos(a) * r, 2.1 + (1 - r) * .5 + (i % 3) * .08, sin(a) * r] }); } };
+/* 지하철 */
+const tower = k => {
+  k.add(ball(1, 36), '#8fdcb4', { p: [0, 0, -.5], s: [4.6, 1.5, 1.5] }); k.add(cyl(.9, 1.15, .7, 28), WHITE, { p: [0, 1.6, 0] }).add(cyl(.26, .46, 4.2, 20), WHITE, { p: [0, 4, 0] });
+  k.add(cyl(.95, .5, .5, 28), '#7fb6ea', { p: [0, 6.2, 0] }).add(cyl(1.05, 1.05, .34, 28), WHITE, { p: [0, 6.62, 0] }).add(cyl(.86, .95, .4, 28), '#bfe6fb', { p: [0, 6.98, 0] }).add(cyl(.5, .8, .34, 24), WHITE, { p: [0, 7.34, 0] }).add(cyl(.13, .2, 1.5, 12), CORAL, { p: [0, 8.2, 0] }).add(cyl(.05, .08, 1, 8), WHITE, { p: [0, 9.4, 0] });
+};
+const entrance = k => {
+  k.add(box(3.4, .3, 2, .08), STEEL, { p: [0, .15, 0] }).add(box(2.3, .95, 1.4, .05), '#4b4690', { p: [0, .5, -.05], ...flat }); for (let i = 0; i < 4; i++) k.add(box(2.2, .16, .3, .03), i % 2 ? '#d9def3' : WHITE, { p: [0, .38 + i * .14, .55 - i * .28], ...flat });
+  for (const x of [-1.45, 1.45]) k.add(box(.22, 2.9, 1.7, .08), WHITE, { p: [x, 1.7, 0] }); k.add(box(3.7, .3, 2.3, .14), GREEN, { p: [0, 3.2, 0] }).add(box(2.3, .8, .2, .1), GREEN, { p: [0, 2.72, 1.02] }).add(box(1.7, .16, .1, .05), WHITE, { p: [.2, 2.72, 1.14], ...lit }).add(ball(.2, 16), SUN, { p: [-.86, 2.72, 1.12], s: [1, 1, .4], ...lit });
+  k.add(cyl(.09, .09, 4.8, 10), TIN, { p: [2.15, 2.4, .3] }).add(cyl(.62, .62, .2, 28), WHITE, { p: [2.15, 4.8, .3], r: UPX }).add(torus(.42, .12, TAU, 28), GREEN, { p: [2.15, 4.8, .42], ...flat });
+};
+const signal = k => { k.add(cyl(.3, .36, .26, 16), TIN, { p: [0, .13, 0] }).add(cyl(.11, .13, 5, 12), TIN, { p: [0, 2.6, 0] }).add(box(.95, 2.5, .75, .24), '#4b4690', { p: [0, 5.6, .1] }); for (const [y, c] of [[6.4, '#9c5a72'], [5.6, '#9a8464'], [4.8, '#4f8a86']]) k.add(ball(.3, 18), c, { p: [0, y, .44], s: [1, 1, .45], ...flat }).add(cyl(.34, .34, .3, 18, 1, true), '#37336e', { p: [0, y + .12, .6], r: UPX, s: [1, 1, .5], ...flat }); };
+const bus = k => {
+  k.add(box(5, 1.9, 1.5, .3), BLUE, { p: [0, 1.4, 0] }).add(box(5.06, .24, 1.56, .08), WHITE, { p: [0, .86, 0], ...flat }); for (let i = 0; i < 4; i++) k.add(box(.82, .72, .06, .1), '#dff2ff', { p: [-1.85 + i * 1.02, 1.72, .76], ...flat }); k.add(box(.62, 1.3, .06, .08), '#bfe0fb', { p: [2.02, 1.42, .76], ...flat });
+  for (const x of [-1.5, 1.4]) k.add(cyl(.46, .46, .28, 22), '#4b4690', { p: [x, .46, .68], r: UPX }).add(cyl(.2, .2, .32, 14), WHITE, { p: [x, .46, .7], r: UPX, ...flat }); k.add(ball(.14, 10), SUN, { p: [2.5, .95, .45], glow: true });
+};
+/* 판례 카드 */
+const wheel = k => {
+  k.add(torus(3, .13, TAU, 64), WHITE, {}).add(torus(2.35, .07, TAU, 56), LILAC, { ...flat }); for (let i = 0; i < 4; i++) k.add(box(6, .1, .1, .03), WHITE, { r: [0, 0, i * PI / 4], ...flat }); k.add(cyl(.42, .42, .5, 24), SUN, { r: UPX });
+  const c = [CORAL, SUN, BLUE, '#7fdcae', PINK, '#fff3cf', '#8fd3f7', '#ffb27a']; for (let i = 0; i < 8; i++) k.add(ball(.44, 20), c[i], { p: [cos(i * PI / 4) * 3, sin(i * PI / 4) * 3, .22] });
+};
+const wheelbase = k => { for (const e of [-1, 1]) k.add(cyl(.13, .17, 5.6, 12), PURPLE, { p: [e * .95, -2.65, -.3], r: [0, 0, e * .35] }); k.add(box(4.6, .4, 1.2, .14), PURPLE, { p: [0, -5.3, -.2] }); };
+const tent = k => {
+  const n = 10; for (let i = 0; i < n; i++) { const g = new THREE.CylinderGeometry(1.95, 2.05, 2, 6, 1, true, i / n * TAU, TAU / n); k.add(g, i % 2 ? WHITE : CORAL, { p: [0, 1, 0], edge: false }); k.add(new THREE.CylinderGeometry(.05, 2.4, 1.7, 6, 1, true, i / n * TAU, TAU / n), i % 2 ? WHITE : CORAL, { p: [0, 2.82, 0], edge: false }); }
+  k.add(cyl(1.93, 2.03, 1.98, 30), WHITE, { p: [0, 1, 0] }).add(cyl(.04, 2.38, 1.68, 30), WHITE, { p: [0, 2.82, 0] }); for (let i = 0; i < 20; i++) k.add(ball(.24, 12), i % 2 ? WHITE : CORAL, { p: [sin(i / 20 * TAU) * 2.3, 1.95, cos(i / 20 * TAU) * 2.3] });
+  k.add(cone(.62, 1.6, 3).rotateY(PI), '#4b4690', { p: [0, .8, 1.78], s: [1, 1, .4], ...flat }).add(cyl(.05, .05, .9, 8), PURPLE, { p: [0, 4, 0] }).add(box(.75, .42, .06, .03), SUN, { p: [.4, 4.2, 0] });
+};
+const candy = k => {
+  k.add(box(2.6, 1.3, 1.4, .16), PINK, { p: [0, 1.35, 0] }).add(box(2.8, .2, 1.6, .08), WHITE, { p: [0, 2.05, 0] }).add(box(2.1, .5, .06, .1), WHITE, { p: [0, 1.4, .72], ...flat }); for (const x of [-.6, 0, .6]) k.add(ball(.14, 12), [SUN, '#8fd3f7', CORAL][Math.round(x / .6) + 1], { p: [x, 1.4, .76], ...lit });
+  for (const x of [-.85, .85]) k.add(cyl(.62, .62, .18, 26), SUN, { p: [x, .62, .78], r: UPX }).add(cyl(.4, .4, .2, 22), WHITE, { p: [x, .62, .8], r: UPX, ...flat }).add(ball(.12, 10), CORAL, { p: [x, .62, .92], ...flat });
+  for (const x of [-1.15, 1.15]) k.add(cyl(.07, .07, 2.3, 10), WHITE, { p: [x, 3.2, -.3] }); for (let i = 0; i < 6; i++) k.add(box(.52, .2, 1.9, .09), i % 2 ? WHITE : CORAL, { p: [-1.3 + i * .52, 4.35, 0], r: [.16, 0, 0] });
+  for (const [x, c] of [[-.62, '#ffc7da'], [.05, '#bfe6fb'], [.7, '#e6dcff']]) { k.add(cyl(.05, .05, .8, 8), CREAM, { p: [x, 2.45, .3] }); for (const [a, b, r] of [[0, .1, .33], [-.2, -.1, .24], [.2, -.1, .24], [0, .36, .22]]) k.add(ball(r, 16), c, { p: [x + a, 3 + b, .3] }); }
+};
+const gifts = k => { for (const [x, y, z, w, h, c, r] of [[-.6, 0, 0, 1.5, 1.2, BLUE, SUN], [.85, 0, .3, 1.15, .9, SUN, CORAL], [-.45, 1.2, 0, 1, .8, CORAL, WHITE]]) { k.add(box(w, h, w * .9, .09), c, { p: [x, y + h / 2, z] }).add(box(.2, h + .02, w * .92, .02), r, { p: [x, y + h / 2, z], ...flat }).add(box(w + .02, h + .02, .2, .02), r, { p: [x, y + h / 2, z], ...flat }); for (const e of [-1, 1]) k.add(torus(.17, .07, TAU, 16), r, { p: [x + e * .2, y + h + .16, z], r: [0, 0, e * .5], s: [1.2, .8, 1] }); } };
+/* 기사 쓰기 */
+const pinboard = k => {
+  k.add(box(6.4, 3.4, .22, .12), WOOD[0], { p: [3.2, -1.7, 0] }).add(box(5.8, 2.8, .1, .05), '#f7d9b4', { p: [3.2, -1.7, .1], glow: true, edge: false });
+  const pin = (x, y, c, z = .28) => k.add(ball(.13, 12), c, { p: [x, y, z] }); const note = (x, y, w, h, c, r, p) => { k.add(box(w, h, .05, .03), c, { p: [x, y, .19], r: [0, 0, r] }); pin(x, y + h * .4, p); };
+  note(1.25, -1.15, 1.15, 1.05, '#fff0a8', -.08, CORAL); note(1.35, -2.45, 1.25, .85, '#bfe6fb', .06, SUN); note(2.95, -1.75, 1.5, 2, WHITE, .03, BLUE); note(4.75, -1.2, 1.5, 1.15, '#ffc7da', .07, LEAF[0]); note(4.7, -2.5, 1.3, .8, '#c9f2d9', -.06, CORAL);
+  for (let i = 0; i < 4; i++) k.add(box(i === 3 ? .6 : 1.05, .09, .03, .01), i ? '#c3cbe6' : INK, { p: [2.95 - (i === 3 ? .22 : 0), -1.75 - i * .28, .24], r: [0, 0, .03], ...flat }); for (let i = 0; i < 3; i++) k.add(box(.2, .3 + i * .16, .03, .01), [CORAL, SUN, BLUE][i], { p: [4.4 + i * .34, -1.45 + i * .08, .24], ...flat });
+};
+const floorlamp = k => { k.add(cyl(.75, .85, .2, 26), WOOD[2], { p: [0, .1, 0] }).add(cyl(.09, .09, 5.4, 10), WOOD[2], { p: [0, 2.8, 0] }).add(cyl(.62, 1.15, 1.4, 30), '#ffe9a8', { p: [0, 5.9, 0] }).add(cyl(1.16, 1.18, .14, 30), WHITE, { p: [0, 5.25, 0], ...flat }).add(cyl(.02, .02, .8, 6), INK, { p: [.6, 4.8, .6], ...flat }).add(ball(.1, 10), CORAL, { p: [.6, 4.36, .6] }); };
+const globe = k => {
+  for (const [x, z] of [[-.6, .4], [.6, .4], [0, -.6]]) k.add(cyl(.12, .09, 2, 10), WOOD[2], { p: [x, 1, z], r: [-z * .12, 0, x * .12] }); k.add(cyl(1.05, 1.05, .24, 30), WOOD[1], { p: [0, 2.1, 0] }).add(cyl(.5, .6, .18, 22), SUN, { p: [0, 2.3, 0] }).add(cyl(.09, .09, .4, 10), SUN, { p: [0, 2.55, 0] });
+  k.add(ball(1.1, 36), '#8fd3f7', { p: [0, 3.85, 0] }); for (const [x, y, sx, sy, r] of [[-.4, .35, .5, .34, .4], [.42, .1, .34, .52, -.2], [-.2, -.55, .36, .26, .2], [.25, .78, .34, .17, 0]]) { const z = Math.sqrt(Math.max(.05, 1.18 - x * x - y * y)); k.add(ball(1, 20), LEAF[0], { p: [x, 3.85 + y, z - .02], s: [sx, sy, .1], r: [-y * .8, x * .8, r], ...flat }); }
+  k.add(torus(1.28, .07, PI * 1.1, 40), SUN, { p: [0, 3.85, 0], r: [0, 0, PI * .95 + .4] });
+};
+const bin = k => { k.add(cyl(.95, .7, 1.7, 26), '#8fb8ea', { p: [0, .85, 0] }).add(torus(.95, .1, TAU, 30).rotateX(PI / 2), WHITE, { p: [0, 1.7, 0] }); for (let i = 0; i < 9; i++) k.add(box(.07, 1.35, .05, .02), '#6fa0dc', { p: [sin(i / 9 * PI - PI / 2) * .86, .85, cos(i / 9 * PI - PI / 2) * .86], r: [.14 * cos(i / 9 * PI - PI / 2), 0, -.14 * sin(i / 9 * PI - PI / 2)], ...flat }); for (const [x, y, z, r] of [[-.35, 1.85, .1, .42], [.35, 1.9, -.1, .45], [.05, 2.2, .2, .4], [1.55, .32, .6, .36], [-1.35, .28, .75, .3]]) k.add(new THREE.IcosahedronGeometry(r, 1), WHITE, { p: [x, y, z], r: [x, y, z], flat: true }); };
+/* 캐릭터샵 */
+const icecart = k => {
+  k.add(box(3, 1.5, 1.5, .18), '#a5e6c9', { p: [0, 1.5, 0] }).add(box(3.2, .22, 1.7, .08), WHITE, { p: [0, 2.32, 0] }); for (let i = 0; i < 5; i++) k.add(box(.3, 1.3, .05, .02), WHITE, { p: [-1.2 + i * .6, 1.5, .76], ...flat });
+  for (const x of [-.9, .9]) k.add(cyl(.6, .6, .18, 26), CORAL, { p: [x, .62, .85], r: UPX }).add(cyl(.38, .38, .2, 22), WHITE, { p: [x, .62, .87], r: UPX, ...flat }); k.add(cyl(.09, .09, 3, 10), WHITE, { p: [0, 3.7, -.2] });
+  for (let i = 0; i < 8; i++) k.add(new THREE.CylinderGeometry(.05, 2.1, .95, 5, 1, true, i / 8 * TAU, TAU / 8), i % 2 ? WHITE : CORAL, { p: [0, 5.2, -.2], edge: false }); k.add(cyl(.04, 2.08, .93, 32), WHITE, { p: [0, 5.2, -.2] }).add(ball(.16, 12), SUN, { p: [0, 5.75, -.2] });
+  for (const [x, c] of [[-.95, PINK], [.95, CREAM]]) k.add(cone(.36, .9, 18), '#eab676', { p: [x, 2.85, .3], r: [PI, 0, 0], glow: true }).add(ball(.42, 20), c, { p: [x, 3.45, .3], glow: true }).add(ball(.32, 18), c === PINK ? '#8fd3f7' : CORAL, { p: [x, 3.95, .3], glow: true }).add(ball(.1, 10), RED2, { p: [x, 4.3, .3] });
+};
+const gumball = k => {
+  k.add(cyl(.95, 1.05, .3, 28), RED2, { p: [0, .15, 0] }).add(cyl(.2, .2, 1.9, 14), TIN, { p: [0, 1.2, 0] }).add(cyl(.85, 1.05, 1.1, 28), RED2, { p: [0, 2.6, 0] }).add(box(.55, .5, .2, .08), WHITE, { p: [0, 2.6, .95] }).add(cyl(.16, .16, .16, 14), SUN, { p: [0, 2.68, 1.08], r: UPX });
+  k.add(ball(1.3, 34), '#e9f6ff', { p: [0, 4.2, 0], glow: true }); const c = [SUN, CORAL, BLUE, '#7fdcae', PINK, LILAC]; for (let i = 0; i < 26; i++) { const row = i < 9 ? 0 : i < 18 ? 1 : 2, m = i < 18 ? i % 9 : i - 18, a = (m / (row > 1 ? 8 : 9) - .5) * 2.3 + (row % 2) * .12, y = 3.4 + row * .42, r = Math.sqrt(Math.max(0, 1.69 - (y - 4.2) ** 2)); k.add(ball(.235, 14), c[(i * 5 + row) % 6], { p: [sin(a) * r * .84, y, cos(a) * r * .9 + .04] }); }
+  k.add(ball(.24, 14), WHITE, { p: [-.5, 4.9, 1.0], s: [.8, 1.2, .4], ...lit }).add(cyl(.45, .75, .34, 24), RED2, { p: [0, 5.45, 0] }).add(ball(.2, 14), SUN, { p: [0, 5.75, 0] });
+};
+const mailbox = k => { k.add(box(.3, 1.5, .3, .06), WOOD[2], { p: [0, .75, 0] }).add(box(1.5, .95, 1.7, .1), RED2, { p: [0, 1.95, 0] }).add(cyl(.75, .75, 1.7, 30), RED2, { p: [0, 2.4, 0], r: UPX }).add(box(1, .14, .08, .04), INK, { p: [0, 2.55, .87], ...flat }).add(box(.95, .6, .06, .04), WHITE, { p: [0, 1.9, .87] }); for (const e of [-1, 1]) k.add(box(.52, .05, .04, .01), '#b9c8dd', { p: [e * .2, 1.98, .92], r: [0, 0, e * .55], ...flat }); k.add(box(.1, .9, .1, .03), SUN, { p: [.86, 2.85, .3] }).add(box(.1, .35, .5, .04), SUN, { p: [.86, 3.15, .5] }); };
+const planter = k => { k.add(box(4, 1, 1.2, .14), WOOD[0], { p: [0, .55, 0] }); for (const y of [.35, .75]) k.add(box(4.04, .06, 1.24, .02), WOOD[2], { p: [0, y, 0], ...flat }); for (let i = 0; i < 9; i++) k.add(ball(.4, 16), LEAF[i % 2], { p: [-1.6 + i * .4, 1.25 + (i % 2) * .16, 0] }); [PINK, WHITE, SUN, CORAL, LILAC].forEach((c, i) => { const x = -1.5 + i * .75, y = 1.95 + (i % 2) * .3; k.add(cyl(.04, .04, .8, 6), LEAF[0], { p: [x, y - .4, .2], ...flat }); for (let j = 0; j < 5; j++) k.add(ball(.18, 12), c, { p: [x + cos(j / 5 * TAU) * .21, y + sin(j / 5 * TAU) * .21, .3], s: [1, 1, .6] }); k.add(ball(.14, 10), '#ffb84d', { p: [x, y, .42], ...lit }); }); };
+/* 눈 오는 날 */
+const chorong = k => { k.add(cyl(.03, .03, .8, 6), INK, { p: [0, -.4, 0], ...flat }).add(cyl(.44, .44, .16, 20), WOOD[2], { p: [0, -.85, 0] }).add(ball(.85, 28), '#ff7a86', { p: [0, -1.4, 0], s: [1, .72, 1] }).add(ball(.85, 28), '#6f9df0', { p: [0, -1.85, 0], s: [1, .72, 1] }).add(cyl(.86, .86, .16, 28), CREAM, { p: [0, -1.62, 0], ...lit }).add(cyl(.44, .44, .16, 20), WOOD[2], { p: [0, -2.42, 0] }); for (const x of [-.12, 0, .12]) k.add(cyl(.05, .03, .8, 6), SUN, { p: [x, -2.9, 0], ...flat }); };
+const cabin = k => {
+  k.add(box(3.2, 1.9, 2, .1), '#c98a5e', { p: [0, .95, 0] }); for (const y of [.4, .85, 1.3]) k.add(box(3.24, .07, 2.04, .02), '#a5683f', { p: [0, y, 0], ...flat }); k.add(gable(3.9, 2.8, 1.5), '#a5683f', { p: [0, 1.85, 0] }).add(gable(3.98, 2.9, 1.42), WHITE, { p: [0, 2.14, 0] });
+  k.add(box(.5, 1.3, .5, .06), '#b9b0f0', { p: [1, 3.2, -.2] }).add(box(.62, .2, .62, .08), WHITE, { p: [1, 3.92, -.2] }).add(box(.75, 1.2, .1, .06), '#8a4b34', { p: [-.8, .65, 1.02] }).add(ball(.07, 8), SUN, { p: [-.56, .65, 1.1], ...flat }).add(box(1, .8, .1, .06), SUN, { p: [.65, 1.05, 1.02], glow: true }).add(box(.07, .8, .12, .02), '#8a4b34', { p: [.65, 1.05, 1.04], ...flat }).add(box(1, .07, .12, .02), '#8a4b34', { p: [.65, 1.05, 1.04], ...flat }).add(box(1.2, .16, .3, .08), WHITE, { p: [.65, .6, 1.1] });
+};
+const seokdeung = k => { const c = '#c9cdea', d = '#aab0da'; k.add(cyl(.95, 1.1, .4, 8), d, { p: [0, .2, 0] }).add(cyl(.32, .4, 1.5, 8), c, { p: [0, 1.1, 0] }).add(cyl(.85, .5, .35, 8), d, { p: [0, 2, 0] }).add(cyl(.62, .62, 1, 8), c, { p: [0, 2.65, 0] }).add(box(.5, .62, .1, .06), '#ffe9a8', { p: [0, 2.65, .6], ...lit }).add(cone(1.25, .75, 8), d, { p: [0, 3.5, 0] }).add(cone(1.12, .62, 8), WHITE, { p: [0, 3.68, 0] }).add(ball(.2, 14), WHITE, { p: [0, 4.05, 0] }); };
+const sled = k => { for (const z of [-.6, .6]) k.add(box(3.6, .12, .16, .05), CORAL, { p: [0, .12, z] }).add(torus(.42, .07, PI * .6, 16), CORAL, { p: [1.8, .54, z], r: [0, 0, -PI / 2] }); for (const x of [-1, .8]) for (const z of [-.55, .55]) k.add(box(.12, .5, .12, .03), WOOD[2], { p: [x, .4, z] }); for (const z of [-.45, 0, .45]) k.add(box(3.2, .14, .38, .05), WOOD[1], { p: [-.1, .7, z] }); k.add(box(1.1, .9, .95, .08), BLUE, { p: [-.85, 1.25, 0] }).add(box(.18, .92, .97, .02), WHITE, { p: [-.85, 1.25, 0], ...flat }).add(box(.95, .7, .8, .08), SUN, { p: [.45, 1.15, 0] }).add(box(.16, .72, .82, .02), CORAL, { p: [.45, 1.15, 0], ...flat }); for (const [x, y, c] of [[-.85, 1.82, WHITE], [.45, 1.6, CORAL]]) for (const e of [-1, 1]) k.add(torus(.15, .06, TAU, 14), c, { p: [x + e * .18, y, 0], r: [0, 0, e * .5] }); };
+/* 날씨 */
+const gondola = c => k => { k.add(cyl(.05, .05, 1.2, 8), INK, { p: [0, -.6, 0], ...flat }).add(box(.7, .22, .3, .08), TIN, { p: [0, 0, 0] }).add(box(2.6, 1.9, 1.5, .42), c, { p: [0, -2.1, 0] }).add(box(2.64, .22, 1.54, .08), WHITE, { p: [0, -2.6, 0], ...flat }); for (const x of [-.72, 0, .72]) k.add(box(.58, .75, .06, .12), '#e3f5ff', { p: [x, -1.88, .75], ...flat }); k.add(box(2.3, .22, 1.3, .1), WHITE, { p: [0, -1.12, 0] }); };
+const chalet = k => { k.add(box(3.4, 1.3, 2, .08), '#f4e3cf', { p: [0, .65, 0] }).add(box(3.6, 1.4, 2.1, .08), '#c98a5e', { p: [0, 1.95, 0] }).add(gable(2.9, 4.5, 1.5).rotateY(PI / 2), '#8a4b34', { p: [0, 2.6, 0] }).add(gable(3, 4.6, 1.42).rotateY(PI / 2), WHITE, { p: [0, 2.9, 0] }).add(box(3.8, .16, .7, .05), '#8a4b34', { p: [0, 1.42, 1.3] }); for (let i = 0; i < 9; i++) k.add(box(.1, .5, .1, .03), '#8a4b34', { p: [-1.7 + i * .425, 1.7, 1.6], ...flat }); k.add(box(3.7, .12, .14, .04), '#8a4b34', { p: [0, 1.98, 1.6] }); for (const x of [-1, 0, 1]) k.add(box(.6, .7, .08, .05), SUN, { p: [x, 2.2, 1.06], glow: true }); k.add(box(.7, 1, .1, .06), BLUE, { p: [0, .52, 1.02] }); for (const x of [-1.05, 1.05]) k.add(box(.65, .55, .08, .05), '#bfe6fb', { p: [x, .7, 1.02], glow: true }); };
+const skis = k => { for (const [x, c, r] of [[-.35, CORAL, .1], [.35, CORAL, -.1]]) k.add(box(.42, 4.4, .12, .06), c, { p: [x, 2.1, 0], r: [0, 0, r] }).add(box(.44, .5, .14, .04), WHITE, { p: [x * .95, 2.3, 0], r: [0, 0, r], ...flat }).add(ball(.21, 14), c, { p: [x - r * 2.2, 4.32, .05], s: [1, 1.1, .4] }); for (const [x, r] of [[-1.15, .12], [1.15, -.12]]) k.add(cyl(.06, .06, 3.4, 8), PURPLE, { p: [x, 1.6, .2], r: [0, 0, r] }).add(cyl(.12, .1, .5, 10), INK, { p: [x - r * 1.6, 3.4, .2], r: [0, 0, r], ...flat }).add(torus(.24, .05, TAU, 16).rotateX(PI / 2), PURPLE, { p: [x + r * 1.1, .55, .2] }); k.add(ball(1, 30), WHITE, { p: [0, -.05, .1], s: [1.8, .5, .9], edge: false }); };
+const penguin = k => { k.add(ball(.95, 30), '#4f5fb0', { p: [0, 1.05, 0], s: [.95, 1.15, .9] }).add(ball(.78, 28), WHITE, { p: [0, .9, .3], s: [.86, 1.05, .8], ...flat }).add(ball(.5, 22), WHITE, { p: [-.2, 1.55, .42], s: [.7, .7, .7], ...flat }).add(ball(.5, 22), WHITE, { p: [.2, 1.55, .42], s: [.7, .7, .7], ...flat }); for (const e of [-1, 1]) k.add(ball(.08, 12), INK, { p: [e * .24, 1.62, .78], ...flat }).add(ball(.1, 10), '#ffb0a3', { p: [e * .45, 1.4, .72], s: [1, .6, .4], ...lit }).add(ball(.4, 18), '#4f5fb0', { p: [e * .98, 1.05, .05], s: [.36, 1.1, .7], r: [0, 0, e * .45] }).add(ball(.28, 16), '#ffb84d', { p: [e * .36, .1, .42], s: [1, .4, 1.3] }); k.add(cone(.15, .32, 14), '#ffb84d', { p: [0, 1.45, .95], r: UPX }).add(torus(.66, .16, TAU, 28).rotateX(PI / 2), CORAL, { p: [0, 1.18, .08], s: [1.16, 1, 1.1] }).add(box(.3, .7, .16, .07), CORAL, { p: [.42, .82, .9], r: [-.1, 0, .12] }); };
+/* 몽글이 */
+const mushroom = k => { k.add(cyl(.95, 1.15, 2.1, 28), CREAM, { p: [0, 1, 0] }).add(new THREE.SphereGeometry(2, 36, 18, 0, TAU, 0, PI / 2), CORAL, { p: [0, 1.9, 0], s: [1.05, .86, 1.05] }).add(cyl(2.1, 1.9, .24, 36), '#ffd9cf', { p: [0, 1.86, 0] }); for (const [x, y, r] of [[-.95, 2.75, .32], [.3, 3.1, .42], [1.25, 2.55, .28], [-.25, 2.35, .22]]) { const z = Math.sqrt(Math.max(.1, 4.2 - x * x - ((y - 1.9) / .86) ** 2)); k.add(ball(r, 18), WHITE, { p: [x, y, z], s: [1, .85, .35], r: [-.5, x * .4, 0], ...lit }); } k.add(cyl(.36, .36, .1, 20), '#a5623c', { p: [0, .72, 1.08], r: UPX }).add(box(.72, .74, .1, .04), '#a5623c', { p: [0, .36, 1.1] }).add(ball(.07, 8), SUN, { p: [.2, .5, 1.18], ...flat }).add(cyl(.22, .22, .1, 18), SUN, { p: [.68, 1.25, .83], r: [PI / 2, 0, -.7], glow: true }); };
+const bridge = k => { const n = 15; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, x = u * 3.4, y = (1 - u * u) * 1.15; k.add(box(.44, .16, 1.7, .04), WOOD[i % 2], { p: [x, y, 0], r: [0, 0, -u * .62] }); if (i % 2 === 0) for (const z of [-.8, .8]) k.add(box(.14, .95, .14, .04), WOOD[2], { p: [x, y + .5, z] }); if (i < n - 1) { const v = (i + 1) / (n - 1) * 2 - 1, x2 = v * 3.4, y2 = (1 - v * v) * 1.15; for (const z of [-.8, .8]) k.add(box(Math.hypot(x2 - x, y2 - y) + .06, .14, .16, .05), WOOD[2], { p: [(x + x2) / 2, (y + y2) / 2 + 1, z], r: [0, 0, Math.atan2(y2 - y, x2 - x)], edge: true }); } } };
+const duck = k => { k.add(ball(.8, 28), SUN, { p: [0, .35, 0], s: [1.25, .72, .9] }).add(cone(.3, .6, 14), SUN, { p: [-1, .72, 0], r: [0, 0, .85] }).add(ball(.5, 24), SUN, { p: [.62, 1.12, 0] }).add(ball(.2, 14), '#ff9f4a', { p: [1.12, 1.05, .05], s: [1.2, .5, 1] }).add(ball(.07, 10), INK, { p: [.82, 1.25, .42], ...flat }).add(ball(.1, 10), CORAL, { p: [.66, 1.04, .47], s: [1, .6, .3], ...lit }).add(ball(.42, 20), '#ffc94a', { p: [-.2, .48, .62], s: [1.25, .62, .35], r: [0, 0, .2] }); };
+const boat = k => { const g = new THREE.SphereGeometry(1, 36, 16, 0, TAU, PI / 2, PI / 2); k.add(g, CORAL, { p: [0, .75, 0], s: [2.6, .95, 1.05] }).add(torus(1, .07, TAU, 48).rotateX(PI / 2), WHITE, { p: [0, .78, 0], s: [2.6, 1.6, 1.05] }).add(cyl(1, 1, .06, 40), '#a5623c', { p: [0, .66, 0], s: [2.45, 1, .95], ...flat }); for (const x of [-1, .5]) k.add(box(.5, .12, 1.7, .04), WOOD[1], { p: [x, .82, 0] }); k.add(cyl(.05, .05, 3.2, 8), WOOD[2], { p: [.1, 1.1, .8], r: [.5, 0, 1.15] }).add(ball(.32, 16), WOOD[1], { p: [-1.45, .45, 1.1], s: [1.4, .6, .3], r: [0, 0, -.42] }); };
+const dragonfly = k => { for (let i = 0; i < 6; i++) k.add(ball(.17 - i * .012, 14), i % 2 ? '#8fd3f7' : BLUE, { p: [-.3 - i * .24, -i * .05, 0] }); k.add(ball(.3, 18), BLUE, { p: [.05, .04, 0] }).add(ball(.27, 18), '#8fd3f7', { p: [.45, .1, 0] }); for (const z of [-.14, .16]) k.add(ball(.13, 12), INK, { p: [.6, .2, z], ...flat }); for (const [x, r] of [[.12, -.35], [-.12, .3]]) for (const e of [1]) k.add(ball(1, 22), '#eaf8ff', { p: [x - r * .9, .85, .1], s: [.24, .85, .06], r: [0, 0, r], glow: true }); };
+/* 영상 모음 */
+const camera = k => {
+  for (const [x, z] of [[-.95, .5], [.95, .5], [0, -.8]]) k.add(cyl(.1, .12, 3.5, 10), PURPLE, { p: [x * .75, 1.65, z * .7], r: [-z * .22, 0, x * .24] }); k.add(cyl(.45, .55, .3, 20), PURPLE, { p: [0, 3.4, 0] });
+  k.add(box(2.3, 1.6, 1.3, .26), '#6d64c0', { p: [-.1, 4.4, 0] }).add(cyl(.52, .62, .8, 26), '#4b4690', { p: [1.35, 4.4, 0], r: [0, 0, -PI / 2] }).add(cyl(.4, .4, .1, 24), '#8fd3f7', { p: [1.78, 4.4, 0], r: [0, 0, -PI / 2], ...lit }).add(box(.9, .6, .7, .14), '#6d64c0', { p: [-.4, 5.45, 0] }).add(cyl(.12, .12, .5, 12), TIN, { p: [.6, 5.4, 0] }).add(ball(.26, 16), '#4b4690', { p: [.6, 5.75, 0], s: [1.6, .8, .8] });
+  k.add(ball(.13, 12), RED2, { p: [.6, 4.95, .66], glow: true }).add(box(1, .6, .06, .1), WHITE, { p: [-.4, 4.35, .67], ...flat }).add(ball(.09, 10), INK, { p: [-.6, 4.4, .72], ...flat }).add(ball(.09, 10), INK, { p: [-.2, 4.4, .72], ...flat }).add(torus(.09, .025, PI, 12), INK, { p: [-.4, 4.3, .72], r: [0, 0, PI], ...flat });
+};
+const onair = k => { for (const e of [-1, 1]) k.add(cyl(.05, .05, 1.7, 8), INK, { p: [e * 2, 1.6, 0], ...flat }); k.add(box(5.6, 1.9, .5, .3), '#5a5299', { p: [0, 0, 0] }).add(box(5, 1.35, .1, .2), '#a34a62', { p: [0, 0, .24], ...lit }); };
+const softbox = k => { for (const [x, z] of [[-.9, .5], [.9, .5], [0, -.7]]) k.add(cyl(.08, .1, 1.5, 8), PURPLE, { p: [x * .6, .6, z * .6], r: [-z * .5, 0, x * .62] }); k.add(cyl(.09, .11, 5, 10), PURPLE, { p: [0, 3.1, 0] }).add(box(2.7, 2.7, .7, .2), '#4b4690', { p: [0, 6.2, 0], r: [.12, -.3, 0] }).add(box(2.35, 2.35, .16, .1), '#fff6dc', { p: [-.1, 6.18, .36], r: [.12, -.3, 0], ...lit }); };
+const clapper = k => { k.add(box(3, 2, .22, .1), '#4b4690', { p: [0, 1.05, 0], r: [-.1, 0, 0] }).add(box(2.5, .1, .06, .02), WHITE, { p: [0, 1.35, .1], ...lit }).add(box(2.5, .1, .06, .02), WHITE, { p: [0, .85, .15], ...lit }); for (const [r, y] of [[0, 2.22], [.3, 2.85]]) { k.add(box(3, .42, .24, .06), WHITE, { p: [r ? -.02 : 0, y, -.1], r: [-.1, 0, r] }); for (let i = 0; i < 4; i++) { const x = -1.1 + i * .75; k.add(box(.32, .4, .27, .02), '#4b4690', { p: [x * cos(r), y + x * sin(r), -.09], r: [-.1, 0, r + .0], ...flat }); } } };
+/* 언덕 */
+const mill = k => { k.add(cyl(.85, 1.35, 3.8, 24), CREAM, { p: [0, 1.9, 0] }).add(cone(1.15, 1.2, 24), CORAL, { p: [0, 4.3, 0] }).add(box(.75, 1.15, .2, .08), '#a5623c', { p: [0, .6, 1.24] }); for (const y of [2, 3]) k.add(cyl(.2, .2, .16, 16), SUN, { p: [0, y, 1.16 - (y - 2) * .13], r: UPX, glow: true }); };
+const blades = k => { for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .4; k.add(box(.14, 2.7, .12, .04), WOOD[2], { p: [sin(a) * 1.35, cos(a) * 1.35, 0], r: [0, 0, -a] }).add(box(.72, 1.9, .06, .05), WHITE, { p: [sin(a) * 1.65 + cos(a) * .3, cos(a) * 1.65 - sin(a) * .3, 0], r: [0, 0, -a] }); } k.add(ball(.26, 16), SUN, { p: [0, 0, .12] }); };
+const hotair = k => { for (let i = 0; i < 10; i++) k.add(new THREE.SphereGeometry(1.9, 6, 24, i / 10 * TAU, TAU / 10), [CORAL, '#fff3dc', SUN, '#fff3dc', BLUE][i % 5], { p: [0, 0, 0], s: [1, 1.12, 1], edge: false }); k.add(ball(1.88, 36), '#fff3dc', { s: [1, 1.12, 1] }).add(cone(1.02, 1.3, 26), CORAL, { p: [0, -2.05, 0], r: [PI, 0, 0] }); for (const e of [-1, 1]) k.add(cyl(.03, .03, 1, 6), INK, { p: [e * .4, -3, .2], ...flat }); k.add(box(1.1, .8, .9, .16), WOOD[0], { p: [0, -3.75, 0] }).add(box(1.2, .16, 1, .06), WOOD[2], { p: [0, -3.36, 0] }); };
+
 const PROPS = {
   cloud: [cloud, { ground: false, ink: '#6f76ad' }], 'cloud-face': [face(1.05, .28, .8, .11), { ground: false }], 'moon-face': [face(1.3, .1, .8, .11), { ground: false, e: 0 }],
   pine: [pine(LEAF)], 'pine-night': [pine(NIGHT, true)], 'pine-ice': [pine(ICE, true)],
@@ -187,6 +317,22 @@ const PROPS = {
   }, { ground: false, e: .16 }],
   frame: [portrait, { ground: false, e: .08, rim: 3 }], sash: [sash, { ground: false, e: .1, rim: 3 }], view: [view, { ground: false, e: .04, ink: '#5f9f9a', rim: 1.8 }], clock: [clock, { ground: false, e: .06, rim: 3 }],
   rug: [rug, { e: .2, res: 1.6, rim: 3 }], plant: [plant, { rim: 3 }], dresser: [dresser, { rim: 3, e: .16 }], slippers: [slippers, { e: .72, yaw: -.22, rim: 2.4, res: 3 }],
+  /* 주가, 영화 */
+  airship: [airship, { ground: false, e: .06, yaw: -.18 }], piggy: [piggy, { yaw: -.5, rim: 3 }], cointree: [cointree, { rim: 3 }], sack: [sack, { rim: 3 }],
+  drape: [drape, { ground: false, e: .04, rim: 3 }], poster0: [poster('#6d64c0', rocket), { ground: false, e: .06, rim: 3 }], poster1: [poster('#ffc7da', hero), { ground: false, e: .06, rim: 3 }], projector: [projector, { yaw: -.3, rim: 3, dim: .3 }], filmcan: [filmcan, { rim: 3, yaw: .15, dim: .3 }], popcorn: [popcorn, { rim: 3, dim: .3 }],
+  /* 지하철, 판례 카드 */
+  tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
+  wheel: [wheel, { ground: false, e: 0, ink: '#6a5fa8' }], wheelbase: [wheelbase, { ground: false, e: 0, ink: '#6a5fa8' }], tent: [tent, { yaw: .1, rim: 3, e: .16 }], candy: [candy, { yaw: -.25, rim: 3 }], gifts: [gifts, { yaw: .3, rim: 3 }],
+  /* 기사 쓰기, 캐릭터샵 */
+  pinboard: [pinboard, { ground: false, e: .06, rim: 3 }], floorlamp: [floorlamp, { rim: 3 }], globe: [globe, { rim: 3 }], bin: [bin, { rim: 3 }],
+  icecart: [icecart, { yaw: .25, rim: 3 }], gumball: [gumball, { rim: 3 }], mailbox: [mailbox, { yaw: -.45, rim: 3 }], planter: [planter, { rim: 3 }],
+  /* 눈 오는 날, 날씨 */
+  chorong: [chorong, { ground: false, e: 0, rim: 3 }], cabin: [cabin, { yaw: .35, rim: 3, dim: .12 }], seokdeung: [seokdeung, { rim: 3, dim: .12 }], sled: [sled, { yaw: .3, rim: 3, dim: .12 }],
+  gondola0: [gondola(CORAL), { ground: false, e: .06, yaw: -.25, rim: 3 }], gondola1: [gondola(SUN), { ground: false, e: .06, yaw: -.25, rim: 3 }], chalet: [chalet, { yaw: -.3, rim: 3, dim: .12 }], skis: [skis, { rim: 3, dim: .12, cut: true }], penguin: [penguin, { yaw: -.2, rim: 3, dim: .14 }],
+  /* 몽글이, 영상 모음, 언덕 */
+  mushroom: [mushroom, { rim: 3 }], bridge: [bridge, { ground: false, e: .16, yaw: .12, rim: 3 }], duck: [duck, { ground: false, yaw: -.25, e: .16, res: 2.4, cut: true }], boat: [boat, { ground: false, e: .3, yaw: .2, rim: 3 }], dragonfly: [dragonfly, { ground: false, e: 0, res: 2.6 }],
+  camera: [camera, { yaw: -.3, rim: 3 }], onair: [onair, { ground: false, e: .04, rim: 3 }], softbox: [softbox, { rim: 3 }], clapper: [clapper, { yaw: .15, rim: 3 }],
+  mill: [mill, { ground: false, rim: 3 }], blades: [blades, { ground: false, e: 0, rim: 3 }], hotair: [hotair, { ground: false, e: .02, yaw: .3, rim: 3 }],
   'drift-night': [drift('#f3f5ff'), { e: .3, cut: true, dim: .1 }], 'drift-ice': [drift('#ffffff'), { e: .3, cut: true, dim: .08 }],
 };
 for (const [n, c] of Object.entries({ mint: '#a5e6c9', green: '#83dcb5', lilac: '#b9a8f2', night: '#5f69a6' })) PROPS[`hill-${n}`] = [mound(c), { ground: false, res: 1.2, ink: far(c, .32) }];

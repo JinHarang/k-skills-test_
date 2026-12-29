@@ -29,6 +29,9 @@
   const sway = (el, d = 10, time = 900) => move(el, [0, -d, d * .8, -d * .5, d * .25, 0].map(r => ({ transform: `rotate(${r}deg)` })), time, 'ease-in-out');
   const grin = el => { el.classList.add('awake'); clearTimeout(el.nap); el.nap = setTimeout(() => el.classList.remove('awake'), 2200); };
   const drops = { shape: 'drop', wide: 60, fall: 110, n: 10 }, snow = { skin: ['white', 'ice'], shape: 'dot' };
+  const gold = { n: 12, skin: ['gold', 'gold', 'white'], wide: 70, fall: 130 };
+  /* 나갔다가 반대쪽에서 돌아온다. 다 돌아올 때까지는 다시 누를 수 없다. slope는 줄이 기운 만큼이다 */
+  const away = (el, far, time, lift, slope = 0) => { if (el.away || calm.matches) return; el.away = true; const at = d => `translate(${d}px, ${(d * slope + (Math.abs(d) > far / 2 ? lift : 0)).toFixed(1)}px)`; el.animate([{ transform: 'none' }, { transform: at(far), offset: .5 }, { transform: at(-far), offset: .5001 }, { transform: 'none' }], { duration: time, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; };
   const toys = {
     cloud(el, x, y) { grin(el); hop(el); burst(x, el.getBoundingClientRect().bottom, drops); },
     moon(el) { grin(el); sway(el, 14); },
@@ -52,6 +55,21 @@
     reed: el => sway(el, 16), 
     /* 숲에서는 잎이, 오두막에서는 별이, 폭포에서는 물이 튄다 */
     isle(el, x, y) { hop(el); const n = el.src; burst(x, y, n.includes('isle-fall') ? drops : n.includes('isle-wood') ? { shape: 'dot', n: 9 } : { n: 9, wide: 60 }); },
+    /* 역마다의 소품. 불이 켜지는 것, 도는 것, 나갔다 오는 것, 튀는 것으로 나뉜다 */
+    light(el) { el.classList.toggle('on'); sway(el, 2, 500); }, chorong(el) { el.classList.toggle('on'); sway(el, 12); },
+    signal(el) { el.step = ((el.step ?? 2) + 1) % 3; all('.bulb', el).forEach((b, i) => { b.style.opacity = +(i === el.step); }); },
+    wheel(el, x, y) { const w = el.querySelector('.turn'); w.lap = (w.lap || 0) + 360; w.style.transform = `rotate(${w.lap}deg)`; burst(x, y, { n: 8, wide: 60 }); },
+    airship(el) { away(el, 1200, 3600, -40); }, sled(el) { away(el, 900, 2600, 0); }, gondola(el) { away(el, 1500, 5200, 0, 84 / 1520); }, boat(el, x, y) { away(el, 420, 4200, 0); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 30, n: 7 }); },
+    piggy(el, x, y) { hop(el); burst(x, y - 30, gold); }, sack(el, x, y) { hop(el); burst(x, y, gold); }, cointree(el, x, y) { sway(el, 6); burst(x, y, { ...gold, fall: 180 }); },
+    drape(el) { move(el, [1, .8, 1.05, .97, 1].map(s => ({ transform: `scaleY(${s})` })), 900, 'ease-in-out'); }, popcorn(el, x, y) { hop(el); burst(x, y - 30, { n: 16, shape: 'dot', skin: ['white'], wide: 90, fall: 140 }); },
+    tower(el, x, y) { sway(el, 3); burst(x, y, { n: 8, wide: 60 }); }, entrance(el, x, y) { hop(el); burst(x, y, { n: 8, shape: 'dot' }); }, tent(el, x, y) { hop(el); burst(x, y, { n: 14 }); }, candy(el, x, y) { sway(el, 4); burst(x, y, { n: 12, skin: ['coral', 'lilac', 'sky'] }); }, gifts(el, x, y) { hop(el); burst(x, y, { n: 18, wide: 100 }); },
+    globe(el) { move(el, [1, .1, 1, .1, 1].map(s => ({ transform: `scaleX(${s})` })), 1100, 'ease-in-out'); }, bin(el, x, y) { sway(el, 9, 600); burst(x, y - 20, { n: 8, shape: 'dot', skin: ['white'], wide: 90, fall: 120 }); },
+    icecart(el, x, y) { hop(el); burst(x, y, { n: 10, skin: ['coral', 'sky', 'white'] }); }, gumball(el, x, y) { sway(el, 4, 500); burst(x, y, { n: 16, skin: ['gold', 'coral', 'sky', 'lilac'], fall: 170 }); }, mailbox(el, x, y) { move(el, [0, -7, 7, -5, 4, 0].map(d => ({ transform: `translateX(${d}px)` })), 500); burst(x, y - 20, { n: 7, skin: ['white', 'gold'], wide: 60 }); }, planter(el, x, y) { sway(el, 2, 500); burst(x, y, { n: 10, skin: ['coral', 'gold', 'white', 'lilac'] }); },
+    hut(el, x, y) { hop(el); burst(x, y - 40, snow); }, skis(el, x, y) { sway(el, 9); burst(x, y, snow); }, penguin(el) { move(el, [['0', 0], ['-14px', -10], ['0', 8], ['-16px', -8], ['0', 6], ['0', 0]].map(([y, r]) => ({ transform: `translateY(${y}) rotate(${r}deg)` })), 1100, 'ease-in-out'); },
+    mushroom(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'scale(1.16, .72)' }, { transform: 'scale(.94, 1.12)' }, { transform: 'none' }], 620); burst(x, y, { shape: 'dot', skin: ['white', 'mint'], n: 10 }); }, bridge(el) { move(el, [0, 8, -4, 2, 0].map(d => ({ transform: `translateY(${d}px)` })), 600); },
+    duck(el, x, y) { move(el, [{ transform: 'none' }, { transform: 'translate(40px, 5px) rotate(5deg)' }, { transform: 'translate(70px, 0)' }, { transform: 'translate(70px, 0) scaleX(-1)' }, { transform: 'translate(20px, 5px) scaleX(-1) rotate(5deg)' }, { transform: 'scaleX(-1)' }, { transform: 'none' }], 3000, 'ease-in-out'); burst(x, y, { ...drops, skin: ['white', 'ice', 'sky'], fall: 20, n: 6 }); },
+    dragonfly(el) { move(el, [{ transform: 'none' }, { transform: 'translate(150px, -50px) rotate(-14deg)' }, { transform: 'translate(230px, 50px) rotate(16deg)' }, { transform: 'translate(-90px, 30px) rotate(8deg)' }, { transform: 'none' }], 2200, 'ease-in-out'); },
+    camera(el, x, y) { hop(el); burst(x, y - 20, { n: 12, skin: ['white', 'gold'] }); }, clapper(el, x, y) { move(el, [0, -14, 5, 0].map(r => ({ transform: `rotate(${r}deg)` })), 380); burst(x, y, { n: 9, wide: 60 }); }, filmcan(el) { move(el, [0, 34, -8, 0].map(d => ({ transform: `translateX(${d}px) rotate(${d / 5}deg)` })), 1000, 'ease-in-out'); }, hotair(el) { move(el, [{ transform: 'none' }, { transform: 'translate(40px, -110px) rotate(4deg)' }, { transform: 'translate(70px, -30px) rotate(-3deg)' }, { transform: 'none' }], 3600, 'ease-in-out'); },
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */
     car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
   };
