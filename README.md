@@ -42,7 +42,7 @@
 | [서울 지하철 시간대별 흐름](https://jinharang.github.io/seoul-subway-analysis/) | 1~8호선의 시간대별 승하차와 혼잡도를 지도와 그래프로 봅니다. | [공개](https://github.com/JinHarang/seoul-subway-analysis) |
 | [헤이시 HSYH 캐릭터샵](https://jinharang.github.io/HSYH-shop/) | 몽글이, 볼발가사리, BTC, HAMA 캐릭터 굿즈를 파는 가상 쇼핑몰입니다. 상품을 둘러보고 장바구니에 담을 수 있지만 실제 주문과 결제는 되지 않습니다. [시연 영상](https://jinharang.github.io/HSYH-shop/demo-video/%ED%97%A4%EC%9D%B4%EC%8B%9C_%EC%A7%81%EC%A0%91%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81_hyperframes.mp4)(4분 18초)도 있습니다. | [공개](https://github.com/JinHarang/HSYH-shop) |
 | [눈 오는 날](https://jinharang.github.io/my-site/) | 한옥 마당에 눈이 내려 쌓이는 풍경입니다. 눈을 털고, 눈사람을 세우고, 김 서린 창에 편지를 쓸 수 있습니다. | [공개](https://github.com/JinHarang/my-site) |
-| [몽글이 브랜드 제작소](https://jinharang.github.io/mongle-studio/) | 동물, 색, 머리 장식을 골라 우리 가게 캐릭터를 만들고 그림책과 간판에서 만나 보는 서비스 소개 페이지입니다. 상호와 가격은 정해지지 않았고 실제 주문은 받지 않습니다. 이 저장소의 `studio/`에는 화면 이미지만 있습니다. | [공개](https://github.com/JinHarang/mongle-studio) |
+| [몽글이 브랜드 제작소](https://jinharang.github.io/mongle-studio/) | 동물, 색, 머리 장식을 골라 우리 가게 캐릭터를 만들고 그림책과 간판에서 만나 보는 서비스 소개 페이지입니다. 몽글이 굿즈 [광고](https://jinharang.github.io/k-skills-test_/studio/ad.mp4)(19초)도 있습니다. 굿즈와 할인율은 예시입니다. 상호와 가격은 정해지지 않았고 실제 주문은 받지 않습니다. 이 저장소의 `studio/`에는 화면 이미지만 있습니다. | [공개](https://github.com/JinHarang/mongle-studio) |
 
 ## 알아 두기
 
@@ -68,7 +68,7 @@ k-skills-test_/
 ├─ weather/                신림동 눈 예보 영상, 몽글이 날씨 영상 3편, 장면 이미지 6장
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
 ├─ bus/                    창가 자리 영상과 장면 이미지 4장
-├─ studio/                 몽글이 브랜드 제작소 화면 이미지 2장
+├─ studio/                 몽글이 굿즈 광고 영상, 제작소 화면 이미지 3장
 ├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/), 텔레비전용 짧은 클립(clips/), 놀이터 예고편
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
@@ -125,5 +125,6 @@ npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --
 - 영상 여섯 편과 스미싱 예방 영상: 음악은 외부 음원 없이 직접 합성했습니다. 지도 영상과 스미싱 예방 영상의 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) 데이터로 그렸습니다.
 - 첫 페이지의 3D 섬과 입체 장면: [three.js](https://threejs.org)([MIT](assets/island/LICENSE-three.txt))로 그렸습니다. 지붕, 나무, 전철 배치 코드는 [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 데모 코드를 고쳐 썼습니다([MIT](assets/island/LICENSE-Lemo-Opuscar.txt)). 원작의 영상, 그림, 음악, 문서는 쓰지 않았습니다.
 - 창가 자리: [three.js](https://threejs.org)와 [Remotion](https://www.remotion.dev)으로 만들었습니다. 3D 모델, 그림, 음악, 효과음은 외부 소재 없이 코드로 만들었습니다. 글꼴은 Jua, Do Hyeon, Black Han Sans, Gowun Batang, Nanum Pen Script (SIL OFL 1.1)입니다.
+- 몽글이 굿즈 광고: [Remotion](https://www.remotion.dev)으로 만들었고, 상품 넘김 효과는 [Swiper](https://swiperjs.com)(MIT, Copyright (c) 2019 Vladimir Kharlampidi)의 코드를 고쳐 썼습니다.
 - 놀이터 예고편: [Remotion](https://www.remotion.dev)으로 만들었고, 배경의 햇살 무늬는 Remotion Elements의 Rotating Starburst를 고쳐 썼습니다. 음악은 외부 음원 없이 직접 합성했습니다. 글꼴은 Bagel Fat One, Noto Sans KR입니다.
 - 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.

@@ -320,7 +320,7 @@ const SCENES = {
   },
 
   /* 캐릭터 작업대. 누르면 동물과 색, 머리 장식이 바뀐다 */
-  studio({ root, hit, tex, images, play, calm }) {
+  studio({ root, hit, tex, clip, images, play, calm }) {
     kit(root, k => {
       plinth(k, 11.6, 4.6, '#efe7ff', PURPLE);
       for (const x of [-2.95, 2.95]) { for (const e of [-1, 1]) k.add(cyl(.09, .09, 4.6, 8), '#a5623c', { p: [x + e * 1.25, 2.2, -.75], r: [0, 0, e * .13] }); k.add(box(3.7, .16, .5, .05), '#c98a5c', { p: [x, 1.5, -.5] }); }
@@ -328,7 +328,7 @@ const SCENES = {
       [[-4.6, RED], [-3.9, SUN], [-3.2, BLUE], [3.2, PINK], [3.9, '#38a67a']].forEach(([x, c]) => k.add(cyl(.27, .23, .5, 16), WHITE, { p: [x, .25, 1.45] }).add(cyl(.22, .22, .06, 16), c, { p: [x, .5, 1.45], edge: false }));
       k.add(cyl(.27, .23, .7, 16), LILAC, { p: [4.7, .35, 1.3] }); for (const [a, c] of [[-.25, CORAL], [.05, SUN], [.3, BLUE]]) k.add(cyl(.045, .045, 1.2, 8), '#a5623c', { p: [4.7 + a * .8, 1.05, 1.3], r: [0, 0, -a] }).add(ball(.12, 10), c, { p: [4.7 + a * 1.45, 1.72, 1.3], s: [.8, 1.6, .8] });
     });
-    images.slice(0, 2).forEach((im, i) => { const p = panel(root, tex(im), 4.5, 2.53, { color: [SUN, CORAL][i] }); p.g.position.set(i ? 2.95 : -2.95, 2.98, -.35); p.g.rotation.x = -.05; hit(p.g, im.open || play, [4.8, 2.8, .3]); });
+    images.slice(0, 2).forEach((im, i) => { const p = panel(root, im.dataset.clip ? clip(im, im.dataset.clip) : tex(im), 4.5, 2.53, { color: [SUN, CORAL][i] }); p.g.position.set(i ? 2.95 : -2.95, 2.98, -.35); p.g.rotation.x = -.05; hit(p.g, im.open || play, [4.8, 2.8, .3]); });
     const table = hopper(kit(root, k => k.add(cyl(1.08, 1.08, .1, 36), WHITE).add(torus(.9, .03, TAU, 36), SUN, { p: [0, .06, 0], r: [PI / 2, 0, 0], edge: false }), [0, .55, 1.05])), spin = new THREE.Group(); table.g.add(spin);
     const body = (k, c) => { k.add(ball(.5), c, { p: [0, .38, 0], s: [1.12, .82, 1] }).add(ball(.36), CREAM, { p: [0, .27, .2], s: [1.02, .72, .86], edge: false }).eyes(0, .5, .49, .34, .055); for (const e of [-1, 1]) k.add(ball(.08, 8), CORAL, { p: [e * .34, .37, .4], s: [1, .6, .4], edge: false }); };
     const pets = [
