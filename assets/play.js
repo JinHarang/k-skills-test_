@@ -13,8 +13,8 @@
   function burst(x, y, { n = 12, shape = 'star', skin = SKIN[shape], fall = 90, wide = 80 } = {}) {
     if (calm.matches) return;
     for (let i = 0; i < n; i++) {
-      const b = new Image(), a = i / n * 6.283 + Math.random() * .5, d = wide * (.6 + Math.random() * .8), s = (shape === 'dot' ? 13 : 20) + Math.random() * 14, drop = shape === 'drop';
-      b.src = LAND.url(`bit-${shape}-${skin[i % skin.length]}`); b.alt = ''; b.className = 'bit'; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;margin:${-s / 2}px`; document.body.append(b);
+      const b = new Image(), a = i / n * 6.283 + Math.random() * .5, d = wide * (.6 + Math.random() * .8), s = (shape === 'dot' ? 13 : 20) + Math.random() * 14 + (Theme.bit && i % 2 ? 9 : 0), drop = shape === 'drop';
+      const own = Theme.bit && i % 2 && (shape === 'star' || shape === 'dot'); b.src = LAND.url(own ? Theme.bit : `bit-${shape}-${skin[i % skin.length]}`); b.alt = ''; b.className = 'bit'; b.style.cssText = `left:${x}px;top:${y}px;width:${s}px;margin:${-s / 2}px`; document.body.append(b);
       const end = `translate(${Math.cos(a) * d}px, ${drop ? fall + Math.random() * 60 : Math.sin(a) * d + fall * .5}px) rotate(${drop ? 0 : Math.random() * 360 - 180}deg) scale(.3)`;
       const mid = drop ? `translate(${Math.cos(a) * d * .7}px, ${-20 - Math.random() * 30}px) scale(1)` : `translate(${Math.cos(a) * d * .85}px, ${Math.sin(a) * d - 26}px) rotate(${Math.random() * 120 - 60}deg) scale(1)`;
       b.animate([{ transform: 'translate(0, 0) scale(.3)' }, { transform: mid, offset: .4, easing: 'ease-in' }, { opacity: 1, offset: .8 }, { transform: end, opacity: 0 }], { duration: 800 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => b.remove();
@@ -178,7 +178,7 @@
   function lay() {   // 첫 화면의 휘어진 선로
     const w = line.clientWidth, h = line.clientHeight, r = 78, x = 30, y = 30; if (!w) return;
     const p = d => `M${w} ${y + d}H${x + r}A${r - d} ${r - d} 0 0 0 ${x + d} ${y + r}V${h + 4}`;
-    line.innerHTML = `<svg width="${w}" height="${h}"><g fill="none"><path d="${p(0)}" stroke="#25224d" stroke-width="58" stroke-dasharray="20 14"/><path d="${p(0)}" stroke="#d99a63" stroke-width="50" stroke-dasharray="12 22" stroke-dashoffset="-4"/>${[-14, 14].map(d => `<path d="${p(d)}" stroke="#25224d" stroke-width="13"/><path d="${p(d)}" stroke="#fff" stroke-width="5"/>`).join('')}</g></svg>`;
+    line.innerHTML = `<svg width="${w}" height="${h}"><g fill="none"><path d="${p(0)}" stroke="#25224d" stroke-width="58" stroke-dasharray="20 14"/><path d="${p(0)}" style="stroke:var(--tie, #d99a63)" stroke-width="50" stroke-dasharray="12 22" stroke-dashoffset="-4"/>${[-14, 14].map(d => `<path d="${p(d)}" stroke="#25224d" stroke-width="13"/><path d="${p(d)}" stroke="#fff" stroke-width="5"/>`).join('')}</g></svg>`;
   }
   lay(); new ResizeObserver(lay).observe(line);
   window.PLAY = { burst };
@@ -187,7 +187,7 @@
   const say = Object.assign(document.createElement('p'), { className: 'toot' }), talk = ['뿌뿌!', '꽉 잡으세요', '경치 좋죠?', '개굴! 저도 탔어요', '다음 역으로 출발!']; let n = 0, hush = 0;
   const box = rider.querySelector('.train3d'); box.append(say);
   function toot(text) { say.textContent = text; say.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => say.classList.remove('on'), 1900); }
-  box.addEventListener('click', e => { toot(talk[n++ % talk.length]); burst(e.clientX, e.clientY, { n: 8, wide: 60 }); window.train?.honk(); window.trolley?.honk(); if (!window.train && !window.trolley) hop(box.querySelector('.still') || box.querySelector('svg')); });
+  box.addEventListener('click', e => { const words = [...Theme.talk, ...talk]; toot(words[n++ % words.length]); burst(e.clientX, e.clientY, { n: 8, wide: 60 }); window.train?.honk(); window.trolley?.honk(); if (!window.train && !window.trolley) hop(box.querySelector('.still') || box.querySelector('svg')); });
   let now = null;   // 지금 역의 번호판이 켜진다
   const mark = () => { const mid = innerHeight / 2, s = sections.find(s => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }); if (s === now) return; now?.querySelector('.marker').classList.remove('on'); now = s; if (s) { s.querySelector('.marker').classList.add('on'); toot(`${s.dataset.name}역!`); } };
   let soon = 0; addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; mark(); }); }, { passive: true });

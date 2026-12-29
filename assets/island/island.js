@@ -176,7 +176,7 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
   /* 땅빛과 나무, 철마다의 장식. 테마(themes.js)를 고르면 이 묶음만 새로 만든다 */
   const TREES = [[-3.4, -2.9, 1.1], [-4.4, -1.8, .9], [4.6, -2.4, 1.15], [5.3, -1.2, .9], [-5.4, .9, .85], [5.3, 1.6, .8], [-11.2, 1.9, .9], [11.3, 1.7, .9], [-9.9, -4.2, 1], [10.1, -4, .95], [.3, -3.9, .9]];
   const gaps = stations.map((_, i) => { const p = loop.getPointAt((i + .5) / LEN), a = Math.atan2(p.z / RZ, p.x / RX); return [cos(a) * (RX + 2.3), sin(a) * (RZ + 1.9)]; });
-  const scrap = g => { g.removeFromParent(); g.traverse(o => o.geometry?.dispose()); };
+  function scrap(g) { g.removeFromParent(); g.traverse(o => o.geometry?.dispose()); }
   let ground = null, hat = null, drifting = [];
   function dress(name, year) {
     const look = LOOKS[name], k = new Kit(); if (ground) scrap(ground); if (hat) scrap(hat); drifting.forEach(d => scrap(d.g)); hat = null;
@@ -184,8 +184,12 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
     k.add(side([[0, -.75], [12.5, -.75], [12.85, -.55], [12.85, -.2], [12.6, 0], [0, 0]], .76), look?.grass || GRASS);
     if (look?.rim) k.add(side([[12.9, -.5], [12.9, -.16], [12.62, .03], [11.9, .03], [11.9, 0], [12.6, -.02]], .76), look.rim, { edge: false });
     for (const [x, z, s] of TREES) if (!look || !(x === -5.4 || (x === 5.3 && z === 1.6))) tree(k, x * GROW, z * GROW, s, 0, look?.tree, look?.snow);   // 앞쪽 두 그루 자리는 테마의 큰 장식이 쓴다
-    look?.set(k, GROW, { year, gaps }); ground = k.build(); world.add(ground);
-    drifting = (look?.float || []).map(([make, x, y, z, s, w]) => { const g = put(new Kit(), make, { s }).build(); g.position.set(x * GROW, y, z * GROW); world.add(g); return { g, y, w }; });
+    look?.set(k, GROW, { year, gaps });
+    if (look?.sea) k.add(side([[12.5, -1.5], [14, -1.3], [14, -1], [12.6, -.95]], .76), '#6fcdf2').add(side([[12.55, -.94], [13.15, -.96], [13.15, -.9], [12.55, -.86]], .76), WHITE, { edge: false });
+    /* 떠다니는 것: 그 자리에서 까딱이거나, 섬 둘레를 돌거나(orbit), 불꽃처럼 피었다 진다(burst) */
+    drifting = (look?.float || []).map(f => { const d = Array.isArray(f) ? { make: f[0], p: f.slice(1, 4), s: f[4], w: f[5] } : f, g = put(new Kit(), d.make, { s: d.s }).build(), [x, y, z] = d.p || [0, 0, 0]; g.position.set(x * GROW, y, z * GROW); world.add(g); return { ...d, g, y }; });
+    if (!cabins.length || cabinLook !== (look?.cabin ? name : '')) hangCabins(look?.cabin, look?.cabin ? name : '');
+    ground = k.build(); world.add(ground);
     if (look) { hat = put(new Kit(), look.hat, { s: .46 }).build(); hat.position.set(.18, 1.14, 0); hat.rotation.set(0, PI / 2, .1); cars[0].add(hat); }
   }
 
@@ -193,10 +197,12 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
   const wheel = new THREE.Group(), rim = new Kit(), R = 1.9;
   for (const z of [-.26, .26]) { rim.add(torus(R, .07, TAU, 44), WHITE, { p: [0, 0, z] }); for (let i = 0; i < 4; i++) rim.add(cyl(.035, .035, R * 2, 6), WHITE, { p: [0, 0, z], r: [0, 0, i * PI / 4] }); }
   rim.add(cyl(.24, .24, .8, 16), SUN, { r: [PI / 2, 0, 0] }); wheel.add(rim.build());
-  const cabins = [RED, SUN, BLUE, PINK, MINT, LILAC, CORAL, WHITE].map((c, i) => {
-    const k = new Kit().add(box(.5, .46, .46, .14), c, { p: [0, -.34, 0] }).add(box(.34, .16, .06, .03), CREAM, { p: [0, -.28, .23], glow: true }), g = k.build();
-    g.position.set(cos(i * PI / 4) * R, sin(i * PI / 4) * R, 0); wheel.add(g); return g;
-  });
+  let cabins = [], cabinLook = null;
+  const plainCabin = i => k => k.add(box(.5, .46, .46, .14), [RED, SUN, BLUE, PINK, MINT, LILAC, CORAL, WHITE][i], { p: [0, -.34, 0] }).add(box(.34, .16, .06, .03), CREAM, { p: [0, -.28, .23], glow: true });
+  function hangCabins(make = plainCabin, name = '') {
+    cabins.forEach(scrap); cabinLook = name;
+    cabins = Array.from({ length: 8 }, (_, i) => { const k = new Kit(); make(i)(k); const g = k.build(); g.position.set(cos(i * PI / 4) * R, sin(i * PI / 4) * R, 0); wheel.add(g); return g; });
+  }
   wheel.position.set(1.9, 2.95, -.3); world.add(wheel);
   const legs = new Kit(); for (const e of [-1, 1]) for (const z of [-.55, .55]) legs.add(cyl(.08, .08, 3.15, 8), BLUE, { p: [1.9 + e * .62, 1.48, -.3 + z], r: [0, 0, e * .41] });
   legs.add(box(2.9, .16, 1.7, .06), WHITE, { p: [1.9, .06, -.3] }); world.add(legs.build());
@@ -261,8 +267,11 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
     placeTrain(u);
     wheel.rotation.z = time * .16; cabins.forEach(c => { c.rotation.z = -wheel.rotation.z + sin(time * 1.3 + c.position.x) * .06; });
     for (const s of stops) { s.hop += dt; const q = s.hop < 1.1 ? Math.exp(-s.hop * 4.2) * sin(s.hop * 15) : 0; s.house.scale.set(SIZE * (1 - q * .1), SIZE * (1 + q * .22), SIZE * (1 - q * .1)); }
-    for (const c of clouds) c.position.set(c.userData.x + sin(time * .11 + c.userData.i * 2) * .7, c.userData.y + sin(time * .4 + c.userData.i) * .12, c.position.z);
-    for (const { g, y, w } of drifting) { g.position.y = y + sin(time * w + y) * .22; g.rotation.set(0, sin(time * w * .6) * .3, sin(time * w * .8 + y) * .1); }
+    for (const c of clouds) c.visible = c.userData.i !== 2 || !cabinLook, c.position.set(c.userData.x + sin(time * .11 + c.userData.i * 2) * .7, c.userData.y + sin(time * .4 + c.userData.i) * .12, c.position.z);
+    for (const { g, y, w, orbit, burst } of drifting) {
+      if (orbit) { const [rx, rz, h, from] = orbit, a = from + time * w, c = Math.sign(w); g.position.set(cos(a) * rx * GROW, h + sin(time * 1.6 + from) * .16, sin(a) * rz * GROW); g.rotation.set(0, Math.atan2(-cos(a) * rz * c, -sin(a) * rx * c), sin(time * 2 + from) * .07); continue; }
+      if (burst) { const q = still ? .4 : (time / 3.2 + w) % 1; g.scale.setScalar(Math.max(.001, q < .3 ? 1 - (1 - q / .3) ** 3 : q < .7 ? 1 + (q - .3) * .2 : Math.max(0, 1.08 * (1 - (q - .7) / .16)))); g.rotation.z = q * .5; continue; }
+      g.position.y = y + sin(time * w + y) * .22; g.rotation.set(0, sin(time * w * .6) * .3, sin(time * w * .8 + y) * .1); }
     world.position.y = sin(time * .7) * .13;
     if (!drag) yawTo *= Math.exp(-dt * .5);
     yaw += (yawTo - yaw) * Math.min(1, dt * 6); tilt += (tiltTo - tilt) * Math.min(1, dt * 4); world.rotation.set(tilt, yaw, 0);
