@@ -347,10 +347,13 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
   canvas.addEventListener('pointerup', e => { const d = drag; drag = null; canvas.style.cursor = 'grab'; if (d && d.far <= 6) { const f = find(e); if (f) onPick(f.train ? 'train' : f.i); } });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('pointerleave', () => { tiltTo = 0; over = null; onHover(null); });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); shown = false; canvas.dispatchEvent(new CustomEvent('island-lost')); });
+  /* 그래픽 장치가 끊기면 알리고, 돌아오면 이어서 그린다 */
+  let lost = false, wake = () => {};
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; shown = false; canvas.dispatchEvent(new CustomEvent('island-lost')); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; resize(); wake(); canvas.dispatchEvent(new CustomEvent('island-back')); });
 
   if (!capture) {
-    let seen = false; const wake = () => { const on = seen && !document.hidden; if (on && !shown) { shown = true; last = performance.now(); still ? settle() : kick(); } else if (!on) shown = false; };
+    let seen = false; wake = () => { const on = seen && !lost && !document.hidden; if (on && !shown) { shown = true; last = performance.now(); still ? settle() : kick(); } else if (!on) shown = false; };
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(canvas);
     document.addEventListener('visibilitychange', wake);
   }

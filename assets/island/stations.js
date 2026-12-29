@@ -314,11 +314,12 @@ const SCENES = {
 };
 
 /* ── 무대 관리 ── */
-export function createStages(list, { calm = false } = {}) {
+export function createStages(list, { calm = false, onLost = () => {}, onBack = () => {} } = {}) {
   const handoff = 'OffscreenCanvas' in window && 'transferToImageBitmap' in OffscreenCanvas.prototype, view = handoff ? new OffscreenCanvas(2, 2) : document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas: view, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.setPixelRatio(1);
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), stages = []; let raf = 0, last = 0, bw = 0, bh = 0, dead = false, dpr = min(devicePixelRatio || 1, 2), slow = 0;
-  view.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; stages.forEach(s => s.fail()); });
+  view.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; onLost(); });
+  view.addEventListener('webglcontextrestored', () => { dead = false; bw = 0; stages.forEach(s => { s.dirty = true; }); onBack(); kick(); setTimeout(() => idle(prepare), 1200); });
   const loader = new THREE.TextureLoader();
   const tune = t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   function build(s) {
@@ -392,7 +393,7 @@ export function createStages(list, { calm = false } = {}) {
   document.addEventListener('visibilitychange', kick);
   /* 그림책 책장에 넣을 장면 한 장. 새 역의 책장은 이걸로 저절로 만든다 */
   async function snap(id, w, h, steps = 90) {
-    const s = stages.find(s => s.section.id === id); if (!s || dead) return null; if (!s.def) build(s);
+    const s = stages.find(s => s.section.id === id); if (!s || dead) return null; if (!s.def) build(s); h ||= Math.round(w * s.def.cam.h / s.def.cam.w);
     await Promise.all([document.fonts.ready, ...s.loads]); for (let i = 0; i < steps; i++) { s.time += .05; s.def.tick(.05, s.time); }
     const out = Object.assign(document.createElement('canvas'), { width: w, height: h }); bw = w; bh = h; renderer.setSize(w, h, false); render(s, w, h, 1.4 * h / 500); out.getContext('2d').drawImage(view, 0, 0); bw = 0; kick(); return out;
   }

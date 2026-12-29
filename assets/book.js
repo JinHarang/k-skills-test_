@@ -5,14 +5,15 @@
  * 원작의 그림, 글, 글꼴은 쓰지 않았다. 확대 단추를 빼고 키보드, 터치, 불러오는 시점을 이 페이지에 맞게 고쳤다.
  */
 (() => {
+  const VER = new URL(document.currentScript.src).search;
   /* 책장 그림: 미리 그려 둔 assets/book/역이름.webp를 쓴다. data-book이 없는 새 역은 그 자리에서 paper()가 그린다 */
-  const PAGES = [...document.querySelectorAll('.stop[data-name]')].map(s => ({ s, id: s.id, name: s.dataset.name, alt: s.dataset.book || s.querySelector('h2').textContent, url: s.dataset.book ? `assets/book/${s.id}.webp${V}` : '' }));
+  const PAGES = [...document.querySelectorAll('.stop[data-name]')].map(s => ({ s, id: s.id, name: s.dataset.name, alt: s.dataset.book || s.querySelector('h2').textContent, url: s.dataset.book ? `assets/book/${s.id}.webp${VER}` : '' }));
   async function paper(p) {
     const W = 1600, H = 860, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), ink = '#25224d', bg = getComputedStyle(p.s).backgroundColor;
     const load = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
     x.drawImage(await load('data:image/svg+xml,' + encodeURIComponent((await LAND.svg(p.s.dataset.land, bg)).replace('<svg ', `<svg width="${W}" height="${H}" `))), 0, 0, W, H);
-    if (document.documentElement.classList.contains('has-island') && !window.stages) await new Promise(r => { addEventListener('stages', r, { once: true }); setTimeout(r, 6000); });
+    if (!window.stages) await new Promise(r => { addEventListener('stages', r, { once: true }); setTimeout(r, 6000); });
     const art = await window.stages?.snap(p.id, 1000, 790).catch(() => null), pic = p.s.querySelector('.art img');
     if (art) x.drawImage(art, 590, 45);
     else if (pic) { const im = await load(pic.src), k = Math.min(620 / im.width, 640 / im.height), w = im.width * k, h = im.height * k; x.lineWidth = 14; x.strokeStyle = ink; x.strokeRect(1180 - w / 2, 430 - h / 2, w, h); x.drawImage(im, 1180 - w / 2, 430 - h / 2, w, h); }

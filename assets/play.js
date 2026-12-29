@@ -161,7 +161,7 @@
   const say = Object.assign(document.createElement('p'), { className: 'toot' }), talk = ['뿌뿌!', '꽉 잡으세요', '경치 좋죠?', '개굴! 저도 탔어요', '다음 역으로 출발!']; let n = 0, hush = 0;
   const box = rider.querySelector('.train3d'); box.append(say);
   function toot(text) { say.textContent = text; say.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => say.classList.remove('on'), 1900); }
-  box.addEventListener('click', e => { toot(talk[n++ % talk.length]); burst(e.clientX, e.clientY, { n: 8, wide: 60 }); window.train?.honk(); if (!window.train) hop(box.querySelector('svg')); });
+  box.addEventListener('click', e => { toot(talk[n++ % talk.length]); burst(e.clientX, e.clientY, { n: 8, wide: 60 }); window.train?.honk(); if (!window.train) hop(box.querySelector('.still') || box.querySelector('svg')); });
   let now = null;   // 지금 역의 번호판이 켜진다
   const mark = () => { const mid = innerHeight / 2, s = sections.find(s => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }); if (s === now) return; now?.querySelector('.marker').classList.remove('on'); now = s; if (s) { s.querySelector('.marker').classList.add('on'); toot(`${s.dataset.name}역!`); } };
   let soon = 0; addEventListener('scroll', () => { soon ||= requestAnimationFrame(() => { soon = 0; mark(); }); }, { passive: true });

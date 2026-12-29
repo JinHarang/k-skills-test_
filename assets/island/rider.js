@@ -20,7 +20,7 @@ export function createRider(canvas, { calm = false } = {}) {
   const cars = [car(true, .95), car(false, -1.5)]; const link = new Kit().add(box(.3, .2, .6, .06), INK, { p: [0, .4, -.28] }).build(); all.add(link);
   /* 화면은 가로 7, 세로 6.2칸이다. 전철 길이가 4.7칸이라 옆으로 돌아도 잘리지 않는다 */
   const WIDE = 7, TALL = 6.2;
-  let raf = 0, last = 0, shown = false, y = scrollY, speed = 0, yaw = 0, spin = 0, face = 0, way = 0, idle = 0, honk = 9, time = 0, roll = 0, tight = 0, dirty = true;
+  let lost = false, raf = 0, last = 0, shown = false, y = scrollY, speed = 0, yaw = 0, spin = 0, face = 0, way = 0, idle = 0, honk = 9, time = 0, roll = 0, tight = 0, dirty = true;
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); cam.aspect = w / h;
     const d = TALL / 2 / Math.tan(10 * Math.PI / 180); cam.position.set(0, .8 + d * .56, d * .83 - .3); cam.lookAt(0, .8, -.3); cam.updateProjectionMatrix(); dirty = true;
@@ -41,10 +41,11 @@ export function createRider(canvas, { calm = false } = {}) {
       lamp.color.setRGB(1, 1, 1); const w = line.uniforms.w.value; line.uniforms.w.value = .003; renderer.render(scene, cam); line.uniforms.w.value = w;
     }
     if (!calm) canvas.style.transform = `translate(-50%, -50%) translate3d(${(Math.sin(roll) * go * 1.2).toFixed(2)}px, ${(-(1 - Math.cos(roll * 2)) * (.5 + go * 1.1)).toFixed(2)}px, 0) rotate(${(Math.sin(roll) * (.7 + go * 1.1)).toFixed(2)}deg)`;
-    if (shown && !document.hidden && !calm) raf = requestAnimationFrame(tick);
+    if (shown && !lost && !document.hidden && !calm) raf = requestAnimationFrame(tick);
   }
-  const kick = () => { if (!raf && shown) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const kick = () => { if (!raf && shown && !lost) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   new ResizeObserver(() => { size(); kick(); }).observe(canvas); new IntersectionObserver(([e]) => { shown = e.isIntersecting; y = scrollY; kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
-  canvas.addEventListener('webglcontextlost', () => { shown = false; canvas.dispatchEvent(new Event('rider-lost')); }); size();
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.dispatchEvent(new Event('rider-lost')); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; size(); kick(); canvas.dispatchEvent(new Event('rider-back')); }); size();
   return { honk() { honk = 0; kick(); } };
 }

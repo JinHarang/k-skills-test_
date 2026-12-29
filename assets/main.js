@@ -1,4 +1,6 @@
 // 첫 화면의 전철과 섬, 역 이동, 역 도착 동작, 영상 플레이어
+/* 이 파일의 버전(?v=). 다른 파일이 예전 것이어도 멈추지 않게 스스로 읽는다 */
+const VER = new URL(document.currentScript.src).search;
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const hero = document.querySelector('.hero');
@@ -50,46 +52,65 @@ stops.forEach((stop, i) => {
 });
 addEventListener('resize', () => drive(here));
 
-/* ── 3D 섬. 불러오지 못하면 2D 노선도로 돌아간다 ── */
-function flatMap() { island = null; root.classList.remove('has-island'); hero.classList.remove('island-on', 'night'); flatArt(); }
-function flatArt() { document.querySelectorAll('.staged').forEach(s => s.classList.remove('staged')); }
-/* 역마다의 입체 장면. 원래 그림은 3D가 안 될 때 쓴다 */
-const staged = root.classList.contains('has-island') ? sections.filter(s => s.dataset.scene).map(section => {
+/* ── 3D 섬과 역의 입체 장면. 3D를 못 쓰거나 도중에 끊기면 같은 모습의 그림(assets/still)을 보여 주고, 돌아오면 이어서 움직인다 ── */
+root.classList.add('has-island');
+const picture = (file, alt = '') => Object.assign(new Image(), { className: 'still', alt, decoding: 'async', src: `assets/still/${file}.webp${VER}` });
+const staged = sections.filter(s => s.dataset.scene).map(section => {
   const art = section.querySelector('.art'), images = [...art.querySelectorAll('img')], canvas = document.createElement('canvas');
-  canvas.className = 'scene'; canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', art.getAttribute('aria-label') || art.querySelector('svg')?.getAttribute('aria-label') || images.map(i => i.alt).filter(Boolean).join('. ') || section.dataset.name);
+  const alt = art.getAttribute('aria-label') || art.querySelector('svg')?.getAttribute('aria-label') || images.map(i => i.alt).filter(Boolean).join('. ') || section.dataset.name;
+  canvas.className = 'scene'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', alt);
   section.querySelector('.text').after(canvas); section.classList.add('staged');
   const reel = [...section.querySelectorAll('.reel-list a')].map(a => { const [w, h] = (a.dataset.ratio || '16/9').split('/'); return { poster: a.querySelector('img'), clip: a.dataset.clip, ratio: w / h, open: () => a.click() }; });
-  return { canvas, section, images, reel, kind: section.dataset.scene, play: () => section.querySelector('a[href$=".mp4"]')?.click(), fail: flatArt };
-}) : [];
-if (root.classList.contains('has-island')) {
-  import(`./island/island.min.js${V}`).then(({ createIsland, createStages, createRider }) => {
-    const stage = $('stage'), say = $('islandSay'), canvas = $('island');
-    let hovered = null;
-    island = createIsland(canvas, {
-      stations: sections.map(s => s.dataset.build || s.id),
-      still: calm.matches,
-      onPick: i => { if (i === 'train') chat(); else visit(i); },
-      onHover: i => { if (i !== null) arrive(i); else if (hovered !== null) depart(); hovered = i; },
-      onTrain: (x, y) => {
-        const w = say.offsetWidth / 2 + 8;
-        say.style.transform = `translate(${Math.max(w, Math.min(stage.clientWidth - w, x))}px, ${Math.max(0, y - say.offsetHeight - 14)}px) translateX(-50%)`;
-      },
-    });
-    const fit = () => island?.resize(wide.matches ? { x: .675, y: .56, w: .63, h: .98 } : { x: .5, y: .5, w: .98, h: .98 });
-    fit(); new ResizeObserver(fit).observe(stage);
-    canvas.addEventListener('island-lost', flatMap);
-    const button = $('night');
-    let dark = false; try { dark = localStorage.getItem('night') === '1'; } catch {}
-    const paint = now => { hero.classList.toggle('night', dark); island?.setNight(dark, now); button.setAttribute('aria-pressed', dark); button.textContent = dark ? '낮 풍경 보기' : '밤 풍경 보기'; };
-    paint(true);
-    button.addEventListener('click', () => { dark = !dark; try { localStorage.setItem('night', dark ? '1' : '0'); } catch {} paint(false); });
-    hero.classList.add('island-on');
-    try { window.stages = createStages(staged, { calm: calm.matches }); dispatchEvent(new Event('stages')); } catch (e) { console.warn('입체 장면 대신 그림을 보여 줍니다.', e); flatArt(); }
-    const box = document.querySelector('.train3d'), track = document.createElement('canvas'); box.prepend(track); box.classList.add('live');
-    track.addEventListener('rider-lost', () => { box.classList.remove('live'); track.remove(); window.train = null; });
-    try { window.train = createRider(track, { calm: calm.matches }); } catch { box.classList.remove('live'); track.remove(); }
-  }).catch(e => { console.warn('3D 섬을 불러오지 못해 노선도로 보여 줍니다.', e); flatMap(); });
+  return { canvas, section, images, reel, alt, kind: section.dataset.scene, play: () => section.querySelector('a[href*=".mp4"]')?.click() };
+});
+/* 구워 둔 그림은 필요할 때 한 번만 넣는다. 그림이 없는 새 역은 원래 그림을 쓴다 */
+let filled = false;
+const flatScenes = on => {
+  root.classList.toggle('flat-scenes', on); if (!on || filled) return; filled = true;
+  for (const s of staged) { const p = picture(s.section.id, s.alt); p.classList.add('scene', 'on'); p.loading = 'lazy'; p.onerror = () => { p.remove(); s.section.classList.remove('staged'); }; s.canvas.after(p); seen.observe(p); }
+};
+const flatIsland = on => { hero.classList.toggle('island-on', !on); hero.classList.toggle('flat', on); if (on && !$('stage').querySelector('.still')) $('stage').prepend(picture('island')); };
+const box = document.querySelector('.train3d');
+const flatRider = on => { box.classList.toggle('live', !on); if (on && !box.querySelector('.still')) box.prepend(picture('train')); };
+
+const nightButton = $('night');
+let dark = false; try { dark = localStorage.getItem('night') === '1'; } catch {}
+const paint = now => { hero.classList.toggle('night', dark); island?.setNight(dark, now); nightButton.setAttribute('aria-pressed', dark); nightButton.textContent = dark ? '낮 풍경 보기' : '밤 풍경 보기'; };
+paint(true);
+nightButton.addEventListener('click', () => { dark = !dark; try { localStorage.setItem('night', dark ? '1' : '0'); } catch {} paint(false); });
+
+window.train = null;   // id가 train인 단추와 이름이 겹쳐서 먼저 비워 둔다
+let kit = null, tries = 0;
+async function start() {
+  try { kit ||= await import(`./island/island.min.js${VER || '?'}${tries ? `&r=${tries}` : ''}`); } catch (e) { console.warn('3D 파일을 불러오지 못했습니다.', e); }
+  const part = (done, make, flat) => { if (done) return true; try { make(); flat(false); return true; } catch (e) { console.warn('3D 대신 그림을 보여 줍니다.', e); flat(true); return false; } };
+  const need = () => { if (!kit) throw Error('3D 파일 없음'); };
+  const ok = [
+    part(island, () => {
+      need(); const stage = $('stage'), say = $('islandSay'), canvas = $('island'); let hovered = null;
+      island = kit.createIsland(canvas, {
+        stations: sections.map(s => s.dataset.build || s.id),
+        still: calm.matches,
+        onPick: i => { if (i === 'train') chat(); else visit(i); },
+        onHover: i => { if (i !== null) arrive(i); else if (hovered !== null) depart(); hovered = i; },
+        onTrain: (x, y) => {
+          const w = say.offsetWidth / 2 + 8;
+          say.style.transform = `translate(${Math.max(w, Math.min(stage.clientWidth - w, x))}px, ${Math.max(0, y - say.offsetHeight - 14)}px) translateX(-50%)`;
+        },
+      });
+      const fit = () => island.resize(wide.matches ? { x: .675, y: .56, w: .63, h: .98 } : { x: .5, y: .5, w: .98, h: .98 });
+      fit(); new ResizeObserver(fit).observe(stage); paint(true);
+      canvas.addEventListener('island-lost', () => flatIsland(true)); canvas.addEventListener('island-back', () => flatIsland(false));
+    }, flatIsland),
+    part(window.stages, () => { need(); window.stages = kit.createStages(staged, { calm: calm.matches, onLost: () => flatScenes(true), onBack: () => flatScenes(false) }); dispatchEvent(new Event('stages')); }, flatScenes),
+    part(window.train, () => {
+      need(); const track = document.createElement('canvas'); box.prepend(track);
+      try { window.train = kit.createRider(track, { calm: calm.matches }); } catch (e) { track.remove(); throw e; }
+      track.addEventListener('rider-lost', () => flatRider(true)); track.addEventListener('rider-back', () => flatRider(false));
+    }, flatRider),
+  ];
+  /* 그래픽 장치가 잠깐 바쁜 것일 수 있어 몇 번 더 해 본다 */
+  if (!ok.every(Boolean) && tries < 3) setTimeout(start, [4000, 15000, 60000][tries++]);
 }
 
 /* ── 역 도착: 그림을 움직이고, 느린 무료 서버는 미리 깨운다 ── */
@@ -97,6 +118,7 @@ const seen = new IntersectionObserver(list => {
   for (const e of list) if (e.isIntersecting) { e.target.closest('.stop').classList.add('here'); seen.unobserve(e.target); }
 }, { threshold: .35 });
 sections.forEach(s => seen.observe(s.querySelector('.scene') || s.querySelector('.art')));
+start();
 const wake = new IntersectionObserver(list => {
   for (const e of list) if (e.isIntersecting) { wake.unobserve(e.target); if (!navigator.connection?.saveData) fetch(e.target.dataset.wake, { mode: 'no-cors', credentials: 'omit' }).catch(() => {}); }
 });

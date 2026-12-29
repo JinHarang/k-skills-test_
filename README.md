@@ -58,6 +58,7 @@ k-skills-test_/
 │  ├─ island/              3D 섬(island.js), 역의 입체 장면(stations.js), 옆 선로의 전철(rider.js). island.min.js는 셋을 묶은 파일
 │  ├─ land.js              역마다의 배경 풍경
 │  ├─ land/                배경에 놓는 입체 소품 그림과 자리표(art.js). island/props.js로 구운 결과
+│  ├─ still/               3D를 못 쓸 때 보여 주는 섬, 역, 전철 그림
 │  ├─ play.js              배경, 글씨, 단추, 전철의 반응
 │  └─ book/                그림책 그림
 ├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
@@ -99,6 +100,8 @@ npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --
 ```
 
 배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
+
+3D를 못 쓰는 브라우저에서는 `assets/still/`의 그림을 대신 보여 줍니다. 섬은 `island.webp`, 옆 전철은 `train.webp`, 역은 `역의 id.webp`입니다. 섬이나 역의 3D를 바꿨으면 이 그림도 `stages.snap(id, 1200)`으로 다시 만듭니다. 그림이 없는 새 역에는 `art`에 넣은 그림이 나옵니다.
 
 `main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다. `assets/`의 파일이나 예고편을 바꿨으면 `index.html`과 `assets/style.css`에 있는 `?v=` 뒤의 글자도 모두 새것으로 바꿉니다. 바꾸지 않으면 전에 들른 사람에게 예전 화면이 한동안 보입니다.
 
