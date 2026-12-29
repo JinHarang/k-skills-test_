@@ -194,6 +194,12 @@ function ribbon(loop, w, y, color, h = .1) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return [g, color];
 }
 
+/* 누를 수 있는 상자가 화면에서 차지하는 자리. [왼쪽, 위, 오른쪽, 아래, 거리]를 화면의 1000분의 1로 센다 */
+export function onScreen(mesh, cam) {
+  const { width: w, height: h, depth: d } = mesh.geometry.parameters, p = new THREE.Vector3(), r = [1e4, 1e4, -1e4, -1e4]; mesh.updateWorldMatrix(true, false);
+  for (let i = 0; i < 8; i++) { p.set(i & 1 ? w / 2 : -w / 2, i & 2 ? h / 2 : -h / 2, i & 4 ? d / 2 : -d / 2).applyMatrix4(mesh.matrixWorld).project(cam); const x = Math.round((p.x + 1) * 500), y = Math.round((1 - p.y) * 500); r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y); }
+  return [...r, Math.round(mesh.getWorldPosition(p).distanceTo(cam.position) * 10)];
+}
 export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick = () => {}, onHover = () => {}, onTrain = () => {}, still = false, capture = false } = {}) {
   /* 역이 열한 개를 넘으면 섬과 선로가 그만큼 넓어진다 */
   const LEN = stations.length, GROW = Math.max(1, LEN / 11), RX = 8.6 * GROW, RZ = 5.9 * GROW, loop = new Loop(RX, RZ);
@@ -366,6 +372,7 @@ export function createIsland(canvas, { stations = Object.keys(BUILDINGS), onPick
       time = at; u = target = where; v = 0; held = 0; yaw = yawTo = turn; night = nightTo = dark; focus = look;
       stops.forEach((s, i) => { s.hop = hops[i] ?? 9; }); resize(); advance(0); draw();
     },
+    boxes: () => hits.map(h => [h.userData.train ? 'train' : h.userData.i, onScreen(h, camera)]),
     info: renderer.info,
   };
 }

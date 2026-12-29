@@ -47,5 +47,5 @@ export function createRider(canvas, { calm = false } = {}) {
   new ResizeObserver(() => { size(); kick(); }).observe(canvas); new IntersectionObserver(([e]) => { shown = e.isIntersecting; y = scrollY; kick(); }).observe(canvas); document.addEventListener('visibilitychange', kick);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.dispatchEvent(new Event('rider-lost')); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; size(); kick(); canvas.dispatchEvent(new Event('rider-back')); }); size();
-  return { honk() { honk = 0; kick(); } };
+  return { pose(r) { shown = false; all.rotation.y = r; all.position.set(0, Math.abs(Math.sin(r)) * .25, 0); renderer.render(scene, cam); }, honk() { honk = 0; kick(); } };
 }

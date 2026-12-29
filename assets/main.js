@@ -31,10 +31,10 @@ function drive(stop) {   // 2D 전철
   ride.style.transform = `translateX(${Math.min(Math.max(x, 0), max)}px)`;
 }
 function arrive(i) {
-  drive(stops[i]); island?.goTo(i); speak(`이번 역은 ${name(i)}입니다`);
+  drive(stops[i]); guide()?.goTo(i); speak(`이번 역은 ${name(i)}입니다`);
   stops.forEach((s, n) => s.classList.toggle('on', n === i));
 }
-function depart() { island?.release(); stops.forEach(s => s.classList.remove('on')); }
+function depart() { guide()?.release(); stops.forEach(s => s.classList.remove('on')); }
 function visit(i) {   // 역 표시가 화면 가운데의 전철과 만나도록 맞춘다
   const section = sections[i];
   history.pushState(null, '', stops[i].hash);
@@ -64,18 +64,35 @@ const staged = sections.filter(s => s.dataset.scene).map(section => {
   return { canvas, section, images, reel, alt, kind: section.dataset.scene, play: () => section.querySelector('a[href*=".mp4"]')?.click() };
 });
 /* 구워 둔 그림은 필요할 때 한 번만 넣는다. 그림이 없는 새 역은 원래 그림을 쓴다 */
-let filled = false;
+let filled = false, filming = null;
+const films = () => (filming ||= import(`./film.js${VER}`));   // 멈춘 그림을 움직이게 하는 재생기 (film.js)
+const frame = p => { const w = document.createElement('div'); w.className = 'still'; w.append(p); p.className = ''; return w; };
 const flatScenes = on => {
   root.classList.toggle('flat-scenes', on); if (!on || filled) return; filled = true;
-  for (const s of staged) { const p = picture(s.section.id, s.alt); p.classList.add('scene', 'on'); p.loading = 'lazy'; p.onerror = () => { p.remove(); s.section.classList.remove('staged'); }; s.canvas.after(p); seen.observe(p); }
+  for (const s of staged) {
+    const w = frame(picture(s.section.id, s.alt)), p = w.firstChild; w.classList.add('scene', 'on'); w.setAttribute('role', 'img'); w.setAttribute('aria-label', s.alt); p.loading = 'lazy'; p.onerror = () => { w.remove(); s.section.classList.remove('staged'); }; s.canvas.after(w); seen.observe(w);
+    films().then(f => f.scene(w, s.section.id, { section: s.section, play: s.play, open: i => s.reel[i].open() })).catch(() => {});
+  }
 };
-const flatIsland = on => { hero.classList.toggle('island-on', !on); hero.classList.toggle('flat', on); if (on && !$('stage').querySelector('.still')) $('stage').prepend(picture('island')); };
-const box = document.querySelector('.train3d');
-const flatRider = on => { box.classList.toggle('live', !on); if (on && !box.querySelector('.still')) box.prepend(picture('train')); };
+let moving = null, hovered = null;   // moving: 3D 대신 도는 섬 영상
+const guide = () => hero.classList.contains('flat') ? moving : island;
+const hands = {
+  onPick: i => { if (i === 'train') chat(); else visit(i); },
+  onHover: i => { if (i !== null) arrive(i); else if (hovered !== null) depart(); hovered = i; },
+  onTrain: (x, y) => {
+    const say = $('islandSay'), w = say.offsetWidth / 2 + 8;
+    say.style.transform = `translate(${Math.max(w, Math.min($('stage').clientWidth - w, x))}px, ${Math.max(0, y - say.offsetHeight - 14)}px) translateX(-50%)`;
+  },
+};
+const flatIsland = on => { hero.classList.toggle('island-on', !on); hero.classList.toggle('flat', on); if (!on || $('stage').querySelector('.still')) return;
+  const w = frame(picture('island')); w.setAttribute('role', 'img'); w.setAttribute('aria-label', $('island').getAttribute('aria-label')); $('stage').prepend(w); films().then(f => f.island(w, { ...hands, night: dark })).then(f => { moving = f; f?.setNight(dark); }).catch(() => {});
+};
+const box = document.querySelector('.train3d'); let trolley = null;
+const flatRider = on => { box.classList.toggle('live', !on); if (!on) return; if (trolley) return trolley.wake(); if (box.querySelector('.still')) return; box.prepend(picture('train')); films().then(f => f.rider(box)).then(t => { trolley = t; window.trolley = t; }).catch(() => {}); };
 
 const nightButton = $('night');
 let dark = false; try { dark = localStorage.getItem('night') === '1'; } catch {}
-const paint = now => { hero.classList.toggle('night', dark); island?.setNight(dark, now); nightButton.setAttribute('aria-pressed', dark); nightButton.textContent = dark ? '낮 풍경 보기' : '밤 풍경 보기'; };
+const paint = now => { hero.classList.toggle('night', dark); island?.setNight(dark, now); moving?.setNight(dark); nightButton.setAttribute('aria-pressed', dark); nightButton.textContent = dark ? '낮 풍경 보기' : '밤 풍경 보기'; };
 paint(true);
 nightButton.addEventListener('click', () => { dark = !dark; try { localStorage.setItem('night', dark ? '1' : '0'); } catch {} paint(false); });
 
@@ -87,16 +104,11 @@ async function start() {
   const need = () => { if (!kit) throw Error('3D 파일 없음'); };
   const ok = [
     part(island, () => {
-      need(); const stage = $('stage'), say = $('islandSay'), canvas = $('island'); let hovered = null;
+      need(); const stage = $('stage'), canvas = $('island');
       island = kit.createIsland(canvas, {
         stations: sections.map(s => s.dataset.build || s.id),
         still: calm.matches,
-        onPick: i => { if (i === 'train') chat(); else visit(i); },
-        onHover: i => { if (i !== null) arrive(i); else if (hovered !== null) depart(); hovered = i; },
-        onTrain: (x, y) => {
-          const w = say.offsetWidth / 2 + 8;
-          say.style.transform = `translate(${Math.max(w, Math.min(stage.clientWidth - w, x))}px, ${Math.max(0, y - say.offsetHeight - 14)}px) translateX(-50%)`;
-        },
+        ...hands,
       });
       const fit = () => island.resize(wide.matches ? { x: .675, y: .56, w: .63, h: .98 } : { x: .5, y: .5, w: .98, h: .98 });
       fit(); new ResizeObserver(fit).observe(stage); paint(true);

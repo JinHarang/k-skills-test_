@@ -5,7 +5,7 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
-import { Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
+import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
 
 const { sin, cos, PI, abs, exp, min, max } = Math;
@@ -397,5 +397,11 @@ export function createStages(list, { calm = false, onLost = () => {}, onBack = (
     await Promise.all([document.fonts.ready, ...s.loads]); for (let i = 0; i < steps; i++) { s.time += .05; s.def.tick(.05, s.time); }
     const out = Object.assign(document.createElement('canvas'), { width: w, height: h }); bw = w; bh = h; renderer.setSize(w, h, false); render(s, w, h, 1.4 * h / 500); out.getContext('2d').drawImage(view, 0, 0); bw = 0; kick(); return out;
   }
-  return { kick, snap };
+  /* 3D를 못 쓰는 브라우저에 보여 줄 영상을 찍을 때 쓴다 (README의 film) */
+  async function film(id, w, wide = 1) {
+    const s = stages.find(s => s.section.id === id); dead = true; const fresh = async () => { build(s); await Promise.all([document.fonts.ready, ...s.loads]); s.time = 3; s.yaw = s.tilt = 0; }; await fresh();
+    const h = Math.round(w * s.def.cam.h / s.def.cam.w / 2) * 2; w = Math.round(w * wide / 2) * 2; renderer.setSize(w, h, false);
+    return { w, h, view, root: () => s.root, videos: () => s.videos, fresh, hits: () => s.hits.length, act: i => s.hits[i].userData.act(), step(dt) { s.time += dt; s.def.tick(dt, s.time); }, draw() { render(s, w, h, 1.4 * h / 500); }, boxes: () => s.hits.map(m => onScreen(m, s.camera)) };
+  }
+  return { kick, snap, film };
 }
