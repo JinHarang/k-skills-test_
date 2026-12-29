@@ -57,6 +57,7 @@ k-skills-test_/
 ├─ assets/                 첫 페이지의 디자인, 동작, 아이콘, 미리보기 이미지
 │  ├─ island/              3D 섬(island.js), 역의 입체 장면(stations.js), 옆 선로의 전철(rider.js). island.min.js는 셋을 묶은 파일
 │  ├─ land.js              역마다의 배경 풍경
+│  ├─ land/                배경에 놓는 입체 소품 그림과 자리표(art.js). island/props.js로 구운 결과
 │  ├─ play.js              배경, 글씨, 단추, 전철의 반응
 │  └─ book/                그림책 그림
 ├─ assistant/              개인 비서 소개 영상과 화면 이미지 3장
@@ -96,6 +97,8 @@ k-skills-test_/
 ```text
 npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --alias:three=three --outfile=<저장소>/assets/island/island.min.js
 ```
+
+배경의 나무, 집, 구름은 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다.
 
 `main`에 올리면 GitHub Pages가 사이트에 자동으로 반영합니다.
 

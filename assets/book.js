@@ -11,7 +11,7 @@
     const W = 1600, H = 860, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), ink = '#25224d', bg = getComputedStyle(p.s).backgroundColor;
     const load = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    x.drawImage(await load('data:image/svg+xml,' + encodeURIComponent(LAND.svg(p.s.dataset.land, bg).replace('<svg ', `<svg width="${W}" height="${H}" `))), 0, 0, W, H);
+    x.drawImage(await load('data:image/svg+xml,' + encodeURIComponent((await LAND.svg(p.s.dataset.land, bg)).replace('<svg ', `<svg width="${W}" height="${H}" `))), 0, 0, W, H);
     if (document.documentElement.classList.contains('has-island') && !window.stages) await new Promise(r => { addEventListener('stages', r, { once: true }); setTimeout(r, 6000); });
     const art = await window.stages?.snap(p.id, 1000, 790).catch(() => null), pic = p.s.querySelector('.art img');
     if (art) x.drawImage(art, 590, 45);
