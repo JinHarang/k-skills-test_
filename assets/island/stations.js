@@ -5,7 +5,7 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
-import { giwa, snowed, settled, jar, sonamu, chorong, bolbal, busseat, strap, bell } from './places.js';
+import { giwa, snowed, settled, chorong, bolbal, busseat, strap, bell, DOLLS } from './places.js';
 import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
@@ -210,14 +210,10 @@ const SCENES = {
       [[-2.6, LILAC], [-1.75, SUN], [1.8, MINT], [2.65, BLUE]].forEach(([x, c], i) => k.add(box(.62, .6, .55, .06), c, { p: [x, 2.93, -1.1] }).add(box(.13, .62, .57, .02), WHITE, { p: [x, 2.93, -1.1], edge: false })); k.add(star(.36, .14), PINK, { p: [-.75, 3.05, -1.1] }); k.add(torus(.26, .1), CORAL, { p: [.2, 2.96, -1.1] }); k.add(ball(.32), GRASS, { p: [1, 2.94, -1.1] });
       k.add(box(6.8, 1.05, 1, .12), WHITE, { p: [0, .52, .2] }).add(box(6.8, .16, 1.15, .06), CORAL, { p: [0, 1.1, .2] });
       for (let i = 0; i < 10; i++) { k.add(box(.76, .14, 1.5, .06), i % 2 ? WHITE : RED, { p: [-3.42 + i * .76, 4.08, -.05], r: [.42, 0, 0] }); k.add(ball(.36, 12), i % 2 ? WHITE : RED, { p: [-3.42 + i * .76, 3.74, .64], s: [1, .62, .35] }); }
-      k.add(box(3.5, 1, .22, .16), INK, { p: [0, 5, -.5] }); tree(k, -4.1, 1.2, .9); tree(k, 4.1, 1.1, 1);
+      k.add(box(3.5, 1, .22, .16), INK, { p: [0, 5, -.5] }); /* 바닥에는 나무 대신 쇼핑백과 선물 상자 */ for (const [x, c, d] of [[-4.05, PINK, WHITE], [4.05, MINT, SUN]]) k.add(box(.9, 1.05, .5, .06), c, { p: [x, .53, 1.35] }).add(torus(.22, .04, PI, 14), WHITE, { p: [x, 1.05, 1.35] }).add(star(.22, .05), WHITE, { p: [x, .56, 1.62], edge: false }).add(box(.55, .45, .5, .05), d, { p: [x + (x < 0 ? .1 : -.1), .23, 1.95] }).add(box(.12, .47, .52, .02), CORAL, { p: [x + (x < 0 ? .1 : -.1), .23, 1.95], edge: false });
     });
     const name = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshBasicMaterial({ map: sign('HSYH', 512, 128, '#ffd75e'), transparent: true })); name.position.set(0, 5, -.38); root.add(name);
-    const burst = confetti(root), friends = [
-      k => frog(k, 0, 0, 0, 1.15), k => k.add(star(.62, .26), '#ffc2d4', { p: [0, .56, 0] }).eyes(0, .6, .2, .28, .055),
-      k => { k.add(cyl(.5, .5, .24, 28), SUN, { p: [0, .52, 0], r: [PI / 2, 0, 0] }).add(torus(.37, .035), '#f0a93c', { p: [0, .52, .13], edge: false }); k.eyes(0, .6, .15, .28, .055); },
-      k => { k.add(ball(.5), '#ffcf9c', { p: [0, .42, 0], s: [1.1, .85, 1] }).add(ball(.3), WHITE, { p: [0, .3, .28], edge: false }); for (const e of [-1, 1]) k.add(ball(.15), '#ffcf9c', { p: [e * .33, .82, 0] }); k.eyes(0, .55, .49, .32, .055); },
-    ].map((make, i) => { const h = hopper(kit(root, make, [-2.35 + i * 1.57, 1.18, .25])); hit(h.g, () => { h.hop(); burst.fire(V(h.g.position.x, 2.2, .5)); }, [1.3, 1.4, 1.2], [0, .6, 0]); return h; });
+    const burst = confetti(root), friends = DOLLS.map((make, i) => { const h = hopper(kit(root, make, [-2.35 + i * 1.57, 1.18, .3])); h.g.children.forEach(m => m.scale.setScalar(i ? .6 : .78)); hit(h.g, () => { h.hop(); burst.fire(V(h.g.position.x, 2.2, .5)); }, [1.3, 1.4, 1.2], [0, .6, 0]); return h; });
     let next = 1.5, n = 0;
     return { cam: { w: 9.9, h: 8, y: 2.45, e: .2 }, tick(dt, t) { if (!calm && (next -= dt) < 0) { friends[n++ % 4].hop(); next = 1.7; } friends.forEach((h, i) => { h.tick(dt); h.g.rotation.y = sin(t * .9 + i) * .22; }); burst.tick(dt); } };
   },
@@ -328,22 +324,20 @@ const SCENES = {
   seoul({ root, hit, clip, images, play, calm, dress }) {
     const WOOD = '#a5523c', soft = { edge: false };
     kit(root, k => {
-      plinth(k, 11.6, 5.6, '#f6ddb0', '#d9a878'); for (let i = 0; i < 4; i++) k.add(cyl(.5 - i * .04, .5 - i * .04, .08, 18), '#fff3dc', { p: [(i % 2) * .5 - .25, .03, 2.5 - i * .32], s: [1.3, 1, .5] });
+      plinth(k, 11.6, 5.6, '#f6ddb0', '#d9a878');
       k.add(box(8.9, .5, 3.5, .08), '#d9d4ea', { p: [0, .25, -.5] }).add(box(3, .26, .6, .06), '#c5bfdd', { p: [0, .13, 1.5] }).add(box(8.3, .16, 3, .04), '#c98a5e', { p: [0, .56, -.5] });
       k.add(box(7.7, 4.5, 1.9, .06), '#fff6e2', { p: [0, 2.8, -.85] }); for (const x of [-3.75, 0, 3.75]) k.add(cyl(.2, .22, 4.55, 14), WOOD, { p: [x, 2.85, .35] });
       k.add(box(7.7, .16, .22, .04), WOOD, { p: [0, 2.8, .2] }).add(box(8.5, .32, 2.7, .06), WOOD, { p: [0, 5.1, -.5] }).add(box(8.54, .12, 2.74, .03), GRASS, { p: [0, 5.26, -.5], ...soft });
-      jar(k, 4.75, 1.5, .8); jar(k, 5.2, .75, .62); jar(k, 4.15, 2.05, .5);
     });
     /* 지붕은 테마를 따라 눈이 쌓이거나 꽃이 내려앉는다. 처음 쓸 때 한 번만 만든다 */
     const roof = k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6 }), tops = {}, top = { '': roof, snow: snowed(k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6, tile: '#e6edff' })), bloom: settled(roof, 'bloom', .62, 1.9) };
     let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
-    const pine = kit(root, sonamu, [-5.15, 0, .2]); pine.scale.setScalar(.62);
     images.slice(0, 4).forEach((im, i) => { const p = panel(root, clip(im, im.dataset.clip), 3.2, 1.8, { color: '#8a4b34', rim: .09, deep: .12 }); p.g.position.set(i % 2 ? 1.87 : -1.87, i < 2 ? 3.86 : 1.76, .3); hit(p.g, im.open || play, [3.35, 1.95, .4]); });
     const lamps = [-4.55, 4.55].map((x, i) => { const g = kit(root, k => chorong(k, 1), [x, 5.45, 1.75]); let kick = 0; hit(g, () => { kick = 1; }, [1, 2.2, 1], [0, -1.1, 0]); return (dt, t) => { kick = max(0, kick - dt * .6); g.rotation.z = calm ? 0 : sin(t * 1.5 + i) * .07 + sin(t * 9) * .4 * kick; }; });
     const bird = hopper(kit(root, magpie, [2.4, 7.72, -.5])); bird.g.rotation.y = -.5; hit(bird.g, () => bird.hop(), [1.5, 1.4, 1.2], [0, .6, 0]);
     const doll = hopper(kit(root, k => { frog(k, 0, 0, 0, 1.05); k.add(cyl(.72, .72, .06, 26), INK, { p: [0, .98, 0] }).add(cyl(.3, .36, .5, 20), INK, { p: [0, 1.24, 0] }); }, [-3.1, 0, 2]));
     const burst = confetti(root, [RED, BLUE, SUN, WHITE]); hit(doll.g, () => { doll.hop(); burst.fire(V(-3.1, 1.6, 2.1)); }, [1.4, 1.6, 1.2], [0, .7, 0]);
-    let wait = 3; return { cam: { w: 12.8, h: 11.2, y: 3.95, e: .15 }, light: ['#fff3e0', 2.35, '#fff6ea', 1.1], tick(dt, t) { wear(); if (!calm && (wait -= dt) < 0) { bird.hop(); wait = 5; } bird.tick(dt); doll.tick(dt); burst.tick(dt); lamps.forEach(f => f(dt, t)); } };
+    let wait = 3; return { cam: { w: 12.8, h: 11.9, y: 4.2, e: .15 }, light: ['#fff3e0', 2.35, '#fff6ea', 1.1], tick(dt, t) { wear(); if (!calm && (wait -= dt) < 0) { bird.hop(); wait = 5; } bird.tick(dt); doll.tick(dt); burst.tick(dt); lamps.forEach(f => f(dt, t)); } };
   },
 
   /* 캐릭터 작업대. 누르면 동물과 색, 머리 장식이 바뀐다 */

@@ -79,7 +79,7 @@
     dragonfly(el) { move(el, [{ transform: 'none' }, { transform: 'translate(150px, -50px) rotate(-14deg)' }, { transform: 'translate(230px, 50px) rotate(16deg)' }, { transform: 'translate(-90px, 30px) rotate(8deg)' }, { transform: 'none' }], 2200, 'ease-in-out'); },
     camera(el, x, y) { hop(el); burst(x, y - 20, { n: 12, skin: ['white', 'gold'] }); }, clapper(el, x, y) { move(el, [0, -14, 5, 0].map(r => ({ transform: `rotate(${r}deg)` })), 380); burst(x, y, { n: 9, wide: 60 }); }, filmcan(el) { move(el, [0, 34, -8, 0].map(d => ({ transform: `translateX(${d}px) rotate(${d / 5}deg)` })), 1000, 'ease-in-out'); }, hotair(el) { move(el, [{ transform: 'none' }, { transform: 'translate(40px, -110px) rotate(4deg)' }, { transform: 'translate(70px, -30px) rotate(-3deg)' }, { transform: 'none' }], 3600, 'ease-in-out'); },
     /* 서울 이야기의 마당, 캐릭터샵, 버스 안 */
-    house(el, x, y) { hop(el); burst(x, y, { n: 8, wide: 60 }); }, sonamu(el, x, y) { sway(el, 5); burst(x, y, { shape: 'dot', n: 9 }); }, jars(el, x, y) { hop(el); burst(x, y - 20, { n: 8, shape: 'dot', skin: ['white', 'gold'] }); },
+    house(el, x, y) { hop(el); burst(x, y, { n: 8, wide: 60 }); }, sonamu(el, x, y) { sway(el, 5); burst(x, y, { shape: 'dot', n: 9 }); }, jars(el, x, y) { hop(el); burst(x, y - 20, { n: 8, skin: ['white', 'gold'] }); },
     rack(el, x, y) { sway(el, 3, 500); burst(x, y, { n: 10, skin: ['coral', 'lilac', 'gold'] }); }, cabinet(el, x, y) { hop(el); burst(x, y, { n: 14, wide: 90 }); }, bags(el, x, y) { hop(el); burst(x, y - 20, { n: 16, wide: 90 }); }, display(el, x, y) { hop(el); burst(x, y - 20, { n: 14, wide: 100 }); }, mascot(el, x, y) { hop(el); burst(x, y, { n: 12, skin: ['gold', 'coral', 'white'] }); },
     busseat(el) { hop(el); },
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */

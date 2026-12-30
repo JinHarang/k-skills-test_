@@ -119,3 +119,35 @@ export const strap = c => k => { k.add(box(.24, 1.25, .08, .03), c, { p: [0, -.6
 /* 기둥에 달린 하차벨 */
 export const bell = k => k.add(box(.74, 1, .34, .14), SUN, { p: [0, 0, 0] }).add(cyl(.25, .25, .16, 22), RED, { p: [0, .06, .2], r: UPX }).add(cyl(.15, .15, .18, 18), '#ff9d90', { p: [0, .06, .22], r: UPX, ...F });
 export const ginkgo = k => { k.add(cyl(.2, .3, 2.6, 10), '#a5623c', { p: [0, 1.2, 0] }); for (const [x, y, r, c] of [[0, 4.4, 1.15, 0], [-.95, 3.3, 1, 1], [.95, 3.4, 1.05, 0], [.05, 2.9, .9, 1]]) k.add(ball(r, 22), c ? '#ffc94a' : SUN, { p: [x, y, c * .2] }); };
+
+/* ── 몽글이 브랜드 제작소의 작업실 ── */
+const TIMBER = '#d99a62', TINTS = [CORAL, SUN, MINT, BLUE, LILAC, PINK];
+const pot = (c, r = .3) => k => k.add(cyl(r, r * .9, r * 1.7, 18), WHITE, { p: [0, r * .85, 0] }).add(cyl(r * 1.02, r * 1.02, r * .7, 18), c, { p: [0, r * .8, 0], ...F }).add(cyl(r * .84, r * .84, .05, 18), c, { p: [0, r * 1.7, 0], ...F });
+const brush = (k, x, y, z, a, c, h = 1.5) => k.add(cyl(.05, .05, h, 8), TIMBER, { p: [x + sin(a) * h * .5, y + cos(a) * h * .5, z], r: [0, 0, -a] }).add(ball(.13, 10), c, { p: [x + sin(a) * h * 1.04, y + cos(a) * h * 1.04, z], r: [0, 0, -a], s: [.8, 1.6, .8] });
+/* 캐릭터를 그리는 큰 이젤 */
+export const easel = k => {
+  for (const e of [-1, 1]) k.add(box(.2, 6.2, .2, .05), TIMBER, { p: [e * 1.05, 3, .1], r: [0, 0, e * .14] }); k.add(box(.2, 5.6, .2, .05), TIMBER, { p: [0, 2.7, -.9], r: [.22, 0, 0] }).add(box(3.6, .2, .5, .05), TIMBER, { p: [0, 1.75, .3] });
+  k.add(box(3.5, 3.4, .16, .06), WHITE, { p: [0, 3.55, .3] }); k.add(ball(1, 26), MINT, { p: [0, 3.3, .4], s: [1.12, .86, .1], ...F }).add(ball(.62, 22), '#dff8ea', { p: [0, 3.02, .46], s: [1.1, .72, .1], ...F }); for (const e of [-1, 1]) k.add(ball(.3, 16), MINT, { p: [e * .6, 4.05, .4], s: [1, 1, .1], ...F }); k.eyes(0, 3.55, .52, .5, .1); blush(k, 0, 3.28, .52, .78, .14);
+  put(k, pot(CORAL, .24), -1.1, 1.85, .35); put(k, pot(SUN, .24), -.5, 1.85, .35); put(k, pot(BLUE, .24), 1.05, 1.85, .35);
+};
+/* 물감과 붓을 실은 손수레 */
+export const paintcart = k => {
+  for (const x of [-1.35, 1.35]) for (const z of [-.6, .6]) k.add(cyl(.09, .09, 3.9, 10), WHITE, { p: [x, 2.2, z] }).add(ball(.24, 14), INK, { p: [x, .22, z] }); for (const [y, c] of [[.75, LILAC], [2.2, PINK], [3.7, LILAC]]) k.add(box(3.1, .42, 1.6, .12), c, { p: [0, y, 0] });
+  TINTS.slice(0, 3).forEach((c, i) => put(k, pot(c, .36), -.95 + i * .95, .95, .15)); TINTS.slice(3).forEach((c, i) => put(k, pot(c, .36), -.95 + i * .95, 2.4, .15));
+  put(k, pot(MINT, .46), -.8, 3.9, .1); for (const [a, c] of [[-.3, CORAL], [0, SUN], [.28, BLUE]]) brush(k, -.8 + a * .5, 4.5, .1, a, c, 1.3); put(k, mongle, .65, 3.9, .1, .78);
+};
+/* 물감 통이 줄지은 벽 선반 */
+export const paintrack = k => { k.add(box(5.6, .2, 1, .06), TIMBER, { p: [0, -.1, 0] }); for (const x of [-2.1, 2.1]) k.add(box(.2, .5, .7, .05), TIMBER, { p: [x, -.42, -.1] }); TINTS.forEach((c, i) => put(k, pot(c, .33), -2.25 + i * .72, 0, .1)); put(k, pot(WHITE, .36), 2.2, 0, .1); for (const [a, c] of [[-.28, PINK], [.02, MINT], [.3, SUN]]) brush(k, 2.2 + a * .4, .45, .1, a, c, 1.05); };
+/* 벽에 건 팔레트 */
+export const palette = k => { k.add(ball(1, 34), '#f3c793', { p: [0, 0, 0], s: [1.9, 1.35, .14] }).add(ball(.27, 16), '#c98a5c', { p: [.95, -.5, .1], s: [1, 1, .3], ...F }); [[-1.2, .15], [-.75, .7], [0, .88], [.75, .68], [1.25, .15], [-.8, -.5]].forEach(([x, y], i) => k.add(ball(.27, 16), TINTS[i], { p: [x, y, .12], s: [1, .9, .3], ...F })); k.eyes(0, .12, .16, .32, .07); };
+/* 줄에 집게로 걸어 둔 캐릭터 밑그림 세 장 */
+export const sketches = k => {
+  k.add(cyl(.035, .035, 7.4, 6).rotateZ(Math.PI / 2), INK, { p: [0, 0, 0], ...F });
+  [['#ffd3dd', -2.4, 'bunny'], ['#e9b98a', 0, 'bear'], ['#fff0b8', 2.4, 'chick']].forEach(([c, x, kind], i) => {
+    const t = (i - 1) * -.05; k.add(box(1.9, 2.2, .08, .04), WHITE, { p: [x, -1.2, 0], r: [0, 0, t] }).add(box(.2, .44, .2, .04), TINTS[i], { p: [x, -.08, .08] }); k.add(ball(.62, 22), c, { p: [x, -1.35, .1], s: [1.05, .86, .12], ...F });
+    if (kind === 'chick') k.add(ball(.13, 10), CORAL, { p: [x, -1.42, .2], s: [1.2, .8, .4], ...F }); else for (const e of [-1, 1]) k.add(ball(.2, 12), c, { p: [x + e * (kind === 'bunny' ? .26 : .42), kind === 'bunny' ? -.72 : -.88, .1], s: kind === 'bunny' ? [.75, 1.7, .3] : [1, 1, .3], ...F });
+    k.eyes(x, -1.28, .2, .26, .055); blush(k, x, -1.46, .2, .4, .08);
+  });
+};
+/* 붓통과 물감 */
+export const brushes = k => { put(k, pot(LILAC, .62), 0, 0, 0); for (const [a, c] of [[-.4, CORAL], [-.12, MINT], [.16, SUN], [.42, BLUE]]) brush(k, a * .7, .8, 0, a, c, 1.6); put(k, pot(PINK, .36), 1.15, 0, .45); put(k, pot(SUN, .34), -1.1, 0, .5); };
