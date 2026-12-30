@@ -221,8 +221,8 @@ const projector = k => {
 const filmcan = k => { k.add(cyl(1.35, 1.35, .3, 40), STEEL, { p: [0, 1.35, 0], r: [PI / 2 - .12, 0, 0] }); for (let i = 0; i < 6; i++) k.add(cyl(.27, .27, .34, 16), '#4b4690', { p: [cos(i / 6 * TAU) * .82, 1.35 + sin(i / 6 * TAU) * .82, .02 - sin(i / 6 * TAU) * .1], r: [PI / 2 - .12, 0, 0], ...flat }); k.add(ball(.17, 12), CORAL, { p: [0, 1.35, .17], ...flat }); for (let i = 0; i < 5; i++) k.add(box(.62, .09, .5, .03), i % 2 ? '#6d64c0' : '#5a5299', { p: [1.15 + i * .55, .08 + (i % 2) * .05, .5], r: [0, .1 * i, 0] }); };
 const popcorn = k => { for (let i = 0; i < 12; i++) k.add(cyl(1, .74, 2, 12), WHITE, { p: [0, 1, 0], edge: !i }); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .2; k.add(box(.4, 1.95, .06, .02), RED2, { p: [sin(a) * .85, 1, cos(a) * .85], r: [.13 * cos(a), a, -.13 * sin(a) * 0], edge: false }); } for (let i = 0; i < 22; i++) { const a = i * 2.4, r = .2 * Math.sqrt(i); k.add(ball(.32, 14), i % 3 ? '#fff3cf' : SUN, { p: [cos(a) * r, 2.1 + (1 - r) * .5 + (i % 3) * .08, sin(a) * r] }); } };
 /* 지하철 */
-const tower = k => {
-  k.add(ball(1, 36), '#8fdcb4', { p: [0, 0, -.5], s: [4.6, 1.5, 1.5] }); k.add(cyl(.9, 1.15, .7, 28), WHITE, { p: [0, 1.6, 0] }).add(cyl(.26, .46, 4.2, 20), WHITE, { p: [0, 4, 0] });
+const tower = (k, hill = true) => {
+  if (hill) k.add(ball(1, 36), '#8fdcb4', { p: [0, 0, -.5], s: [4.6, 1.5, 1.5] }); k.add(cyl(.9, 1.15, .7, 28), WHITE, { p: [0, 1.6, 0] }).add(cyl(.26, .46, 4.2, 20), WHITE, { p: [0, 4, 0] });
   k.add(cyl(.95, .5, .5, 28), '#7fb6ea', { p: [0, 6.2, 0] }).add(cyl(1.05, 1.05, .34, 28), WHITE, { p: [0, 6.62, 0] }).add(cyl(.86, .95, .4, 28), '#bfe6fb', { p: [0, 6.98, 0] }).add(cyl(.5, .8, .34, 24), WHITE, { p: [0, 7.34, 0] }).add(cyl(.13, .2, 1.5, 12), CORAL, { p: [0, 8.2, 0] }).add(cyl(.05, .08, 1, 8), WHITE, { p: [0, 9.4, 0] });
 };
 const entrance = k => {
@@ -378,7 +378,7 @@ const PROPS = {
   airship: [airship, { ground: false, e: .06, yaw: -.18 }], piggy: [piggy, { yaw: -.5, rim: 3 }], cointree: [cointree, { rim: 3 }], sack: [sack, { rim: 3 }],
   drape: [drape, { ground: false, e: .04, rim: 3 }], poster0: [poster('#6d64c0', rocket), { ground: false, e: .06, rim: 3 }], poster1: [poster('#ffc7da', hero), { ground: false, e: .06, rim: 3 }], projector: [projector, { yaw: -.3, rim: 3, dim: .3 }], filmcan: [filmcan, { rim: 3, yaw: .15, dim: .3 }], popcorn: [popcorn, { rim: 3, dim: .3 }],
   /* 지하철, 판례 카드 */
-  tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
+  tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], namtower: [k => tower(k, false), { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
   wheel: [wheel, { ground: false, e: 0, ink: '#6a5fa8' }], wheelbase: [wheelbase, { ground: false, e: 0, ink: '#6a5fa8' }], tent: [tent, { yaw: .1, rim: 3, e: .16 }], candy: [candy, { yaw: -.25, rim: 3 }], gifts: [gifts, { yaw: .3, rim: 3 }],
   /* 기사 쓰기, 캐릭터샵 */
   pinboard: [pinboard, { ground: false, e: .06, rim: 3 }], floorlamp: [floorlamp, { rim: 3 }], globe: [globe(), { rim: 3 }], bin: [bin, { rim: 3 }],
@@ -420,7 +420,7 @@ Object.assign(PROPS, {
   busseat: [PLACE.busseat(), { yaw: .5, rim: 3 }], busseat1: [PLACE.busseat(), { yaw: -.5, rim: 3 }], strap0: [PLACE.strap(CORAL), { ground: false, e: 0, yaw: .3, rim: 3 }], strap1: [PLACE.strap(BLUE), { ground: false, e: 0, yaw: .3, rim: 3 }], stopbell: [PLACE.bell, { ground: false, e: .06, yaw: -.2, rim: 3 }], ginkgo: [PLACE.ginkgo, { ground: false, e: .08, ink: '#8a6a4c' }],
 });
 /* 테마에 따라 옷을 갈아입는 배경 건물. 이름 뒤에 -snow(설날, 크리스마스)나 -bloom(벚꽃)이 붙은 그림으로 바뀐다 */
-const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'entrance', 'tent', 'mill', 'bridge'];
+const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'namtower', 'entrance', 'tent', 'mill', 'bridge'];
 for (const n of DRESSED) for (const kind of ['snow', 'bloom']) PROPS[`${n}-${kind}`] = [PLACE.settled(PROPS[n][0], kind), PROPS[n][1]];
 for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['palace', 1.8], ['doldam', 1.2], ['jangdok', 1], ['stonelamp', 1]]) PROPS[`${n}-bloom`] = [PLACE.settled(PROPS[n][0], 'bloom', .34 * s, s), PROPS[n][1]];
 /* 눈 쌓인 한옥. 얼음이 어는 테마(설날, 크리스마스)에서 이름 뒤에 -snow가 붙은 것으로 바뀐다 */
