@@ -324,11 +324,13 @@ const SCENES = {
   seoul({ root, hit, clip, images, play, calm, dress }) {
     const WOOD = '#a5523c', soft = { edge: false };
     kit(root, k => {
-      plinth(k, 11.6, 5.6, '#f6ddb0', '#d9a878');
+      /* 마당에 바로 놓인 돌 기단 */
+      k.add(box(10.6, .7, 5, .1), '#cdc5e2', { p: [0, -.35, 0] }).add(box(10.7, .16, 5.1, .06), '#e4def2', { p: [0, -.06, 0], ...soft }).add(box(3.4, .36, .8, .06), '#dcd5ee', { p: [0, -.52, 2.8] }); for (let i = 0; i < 7; i++) k.add(box(.05, .5, .04, .01), '#9d94c0', { p: [-4.2 + i * 1.4, -.42, 2.51], ...soft });
       k.add(box(8.9, .5, 3.5, .08), '#d9d4ea', { p: [0, .25, -.5] }).add(box(3, .26, .6, .06), '#c5bfdd', { p: [0, .13, 1.5] }).add(box(8.3, .16, 3, .04), '#c98a5e', { p: [0, .56, -.5] });
       k.add(box(7.7, 4.5, 1.9, .06), '#fff6e2', { p: [0, 2.8, -.85] }); for (const x of [-3.75, 0, 3.75]) k.add(cyl(.2, .22, 4.55, 14), WOOD, { p: [x, 2.85, .35] });
       k.add(box(7.7, .16, .22, .04), WOOD, { p: [0, 2.8, .2] }).add(box(8.5, .32, 2.7, .06), WOOD, { p: [0, 5.1, -.5] }).add(box(8.54, .12, 2.74, .03), GRASS, { p: [0, 5.26, -.5], ...soft });
     });
+    const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 56), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: .2, depthWrite: false })); shade.rotation.x = -PI / 2; shade.scale.set(5.95, 4, 1); shade.position.set(.2, -.7, .2); root.add(shade);
     /* 지붕은 테마를 따라 눈이 쌓이거나 꽃이 내려앉는다. 처음 쓸 때 한 번만 만든다 */
     const roof = k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6 }), tops = {}, top = { '': roof, snow: snowed(k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6, tile: '#e6edff' })), bloom: settled(roof, 'bloom', .62, 1.9) };
     let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
