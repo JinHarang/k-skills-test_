@@ -140,23 +140,36 @@ const SCENES = {
     } };
   },
 
-  /* 카드가 회전목마처럼 돈다. 누르면 그 카드가 앞으로 온다 */
+  /* 카드를 태운 회전목마. 카드는 봉을 타고 오르내리고, 어디에 있어도 앞을 본다. 누르면 그 카드가 앞으로 온다 */
   cards({ root, hit, tex, images, calm }) {
+    const R = 2.5, N = max(1, images.length), turn = TAU / N, n = 16, round = (m, f) => { for (let i = 0; i < m; i++) f(i, i / m * TAU); };
     kit(root, k => {
-      k.add(cyl(3.7, 3.7, .4, 44), PURPLE, { p: [0, -.2, 0] }).add(cyl(3.3, 3.3, .2, 44), WHITE, { p: [0, .06, 0] }); k.add(cyl(.2, .2, 4.2, 16), SUN, { p: [0, 2.2, 0] });
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; k.add(ball(.13, 10), i % 2 ? SUN : CORAL, { p: [cos(a) * 3.55, .06, sin(a) * 3.55] }); }
+      k.add(cyl(3.75, 3.85, .5, 56), PURPLE, { p: [0, -.25, 0] }).add(cyl(3.6, 3.6, .12, 56), LILAC, { p: [0, .05, 0] });
+      round(20, (i, a) => k.add(ball(.11, 10), i % 2 ? SUN : WHITE, { p: [sin(a) * 3.8, -.22, cos(a) * 3.8] }));
     });
+    kit(root, k => k.add(cyl(.09, .09, .5, 12), SUN, { p: [0, 5.6, 0] }).add(ball(.2, 14), CORAL, { p: [0, 5.55, 0] }).add(star(.42, .16), SUN, { p: [0, 6.1, 0] }));   // 꼭대기 별은 돌지 않고 앞을 본다
     const spin = new THREE.Group(); root.add(spin);
     kit(spin, k => {
-      const n = 14; for (let i = 0; i < n; i++) k.add(new THREE.ConeGeometry(3.5, 1.15, 3, 1, false, i / n * TAU, TAU / n), i % 2 ? WHITE : RED, { p: [0, 4.75, 0], edge: false });
-      k.add(new THREE.ConeGeometry(3.5, 1.15, 28), RED, { p: [0, 4.745, 0], s: .995 }); for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU; k.add(ball(.4, 10), i % 2 ? WHITE : RED, { p: [sin(a) * 3.3, 4.15, cos(a) * 3.3], s: [1, .75, 1] }); }
-      k.add(star(.42, .16), SUN, { p: [0, 5.7, 0] });
+      round(n, i => k.add(new THREE.CylinderGeometry(3.4, 3.4, .1, 3, 1, false, i / n * TAU, TAU / n), i % 2 ? CREAM : WHITE, { p: [0, .13, 0], edge: false }));
+      k.add(cyl(.95, 1.05, .4, 32), PURPLE, { p: [0, .36, 0] }).add(cyl(.72, .72, 3.3, 32), CREAM, { p: [0, 2.1, 0] }).add(cyl(1.1, .8, .5, 32), PURPLE, { p: [0, 3.75, 0] });
+      round(8, (i, a) => k.add(box(.2, 2.7, .06, .03), PINK, { p: [sin(a) * .71, 2.05, cos(a) * .71], r: [0, a, 0], edge: false }));
+      round(N, (i, a) => { const x = sin(a) * R, z = cos(a) * R; k.add(cyl(.065, .065, 4, 12), SUN, { p: [x, 2.15, z] }).add(cyl(.2, .24, .12, 16), SUN, { p: [x, .23, z] }); });
     });
-    const N = max(1, images.length), turn = TAU / N; let a = 0, to = 0, free = 0;
-    images.forEach((im, i) => { const p = panel(spin, tex(im), 1.98, 2.475, { rim: .08, color: SUN }); p.g.position.set(sin(i * turn) * 2.35, 2, cos(i * turn) * 2.35); p.g.rotation.y = i * turn; hit(p.g, () => { to = -i * turn + Math.round((a + i * turn) / TAU) * TAU; free = 6; }, [2.2, 2.7, .3]); });
-    return { cam: { w: 8.6, h: 8.1, y: 2.45, e: .17 }, tick(dt, t) {
+    const roof = kit(spin, k => {
+      k.add(new THREE.ConeGeometry(3.6, 1.3, 48), RED, { p: [0, 4.94, 0], s: .994 });
+      round(n, (i, a) => { const c = i % 2 ? WHITE : RED; k.add(new THREE.ConeGeometry(3.6, 1.3, 4, 1, true, a, TAU / n), c, { p: [0, 4.95, 0], edge: false }); for (const d of [.25, .75]) { const b = a + d * TAU / n; k.add(ball(.37, 14), c, { p: [sin(b) * 3.55, 4, cos(b) * 3.55], r: [0, b, 0], s: [1, .82, .16] }); } });
+      k.add(cyl(3.68, 3.68, .26, 56), SUN, { p: [0, 4.22, 0] });
+    });
+    roof.traverse(o => { o.castShadow = false; });   // 지붕 그늘이 카드와 바닥을 덮지 않게
+    let a = 0, to = 0, free = 0;
+    const cards = images.map((im, i) => {
+      const g = new THREE.Group(), p = panel(g, tex(im), 1.8, 2.25, { rim: .08, color: SUN }); p.g.position.z = .16; p.g.traverse(o => { o.castShadow = false; }); g.position.set(sin(i * turn) * R, 2.05, cos(i * turn) * R); spin.add(g);
+      hit(g, () => { to = -i * turn + Math.round((a + i * turn) / TAU) * TAU; free = 6; }, [2, 2.45, .3], [0, 0, .16]); return g;
+    });
+    return { cam: { w: 8.6, h: 8.7, y: 2.38, e: .17 }, tick(dt, t) {
       free -= dt; if (free < 0 && !calm) { to = Math.round(to / turn) * turn - turn; free = 3.4; }
-      a += (to - a) * min(1, dt * 3.2); spin.rotation.y = a; spin.children.forEach((c, i) => { if (i) c.position.y = 2 + sin(t * 1.2 + i * 2.4) * .1; });
+      a += (to - a) * min(1, dt * 3.2); spin.rotation.y = a;
+      cards.forEach((g, i) => { g.position.y = 2.05 + sin(t * 1.2 + i * 2.4) * .12; g.rotation.y = sin(a + i * turn) * .42 - a; });
     } };
   },
 
