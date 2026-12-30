@@ -419,6 +419,18 @@ Object.assign(PROPS, {
   pendant0: [PLACE.pendant(PINK), { ground: false, e: 0, rim: 3 }], pendant1: [PLACE.pendant(MINT), { ground: false, e: 0, rim: 3 }],
   busseat: [PLACE.busseat(), { yaw: .5, rim: 3 }], busseat1: [PLACE.busseat(), { yaw: -.5, rim: 3 }], strap0: [PLACE.strap(CORAL), { ground: false, e: 0, yaw: .3, rim: 3 }], strap1: [PLACE.strap(BLUE), { ground: false, e: 0, yaw: .3, rim: 3 }], stopbell: [PLACE.bell, { ground: false, e: .06, yaw: -.2, rim: 3 }], ginkgo: [PLACE.ginkgo, { ground: false, e: .08, ink: '#8a6a4c' }],
 });
+/* 한옥 마을 뒤의 남산과 먼 산. 매끈한 산등성이에 수풀(bush)과 같은 둥근 나무가 드문드문 선다. 이름 뒤는 언덕(hill)의 색 이름과 같다 */
+const slope = (r, R, H) => H * (Math.cos(Math.PI * Math.min(1, r / R)) + 1) / 2;
+const mount = (k, c, R, H, x = 0, z = 0) => { const g = new THREE.LatheGeometry(Array.from({ length: 41 }, (_, i) => new THREE.Vector2(Math.max(.001, R * (1 - i / 40)), slope(R * (1 - i / 40), R, H))), 72); k.add(g, c, { p: [x, 0, z], s: [1, 1, .3] }); };
+const namsan = (body, a, b, snow) => k => {
+  const R = 12.5, H = 6.6; mount(k, body, R, H);
+  const wood = (x, d, s) => { const r = Math.hypot(x, d), y = slope(r, R, H), z = d * .3; [[-.62, .3, .62, a], [.62, .26, .58, a], [0, .62, .82, b]].forEach(([dx, dy, q, c], i) => { k.add(ball(q * s, 22), c, { p: [x + dx * s, y + dy * s, z + (i > 1 ? .12 : 0)] }); if (snow) k.add(ball(q * s * .8, 18), WHITE, { p: [x + dx * s, y + (dy + q * .42) * s, z + (i > 1 ? .2 : .06)], s: [1, .62, 1], edge: false }); }); };
+  for (const [x, d, s] of [[-2.7, 1, .62], [2.8, 1, .66], [-4.5, 1.4, .8], [4.7, 1.6, .78], [-1.5, 4.2, .72], [1.9, 4.5, .78], [-6.6, 1.6, .86], [6.7, 1.2, .9], [-3.7, 4.6, .86], [4.1, 5, .84], [0, 6.4, .84], [-8.6, 1.6, .9], [8.7, 1.8, .92], [-5.8, 5, .92], [6.3, 5, .9], [-2.4, 7.4, .9], [2.7, 7.6, .92]]) wood(x, d, s);
+};
+const peaks = c => k => { mount(k, c, 8.2, 7.4, -9.6, -1); mount(k, c, 9, 6.2, 9.2, -1.4); mount(k, c, 7, 5, 0, 0); };
+for (const [n, body, a, b, peak] of [['mint', '#8fdcb4', LEAF[0], LEAF[1], '#9fd0dc'], ['bloom', '#a9e3b4', '#ff9fc6', '#ffc0da', '#c9b4ea'], ['snow', '#f1f7ff', '#4fae92', '#66c4a6', '#bccbee'], ['autumn', '#f0c674', '#f08f4a', '#ffb65c', '#e2ae86'], ['violet', '#9a83d8', '#7a5fc0', '#8f76d4', '#a48fe0']]) {
+  PROPS[`namsan-${n}`] = [namsan(body, a, b, n === 'snow'), { ground: false, e: .1, res: 1.3, rim: 2.2, ink: far(a, .42) }]; PROPS[`peaks-${n}`] = [peaks(peak), { ground: false, e: .06, res: 1, rim: 2, ink: far(peak, .38) }];
+}
 /* 테마에 따라 옷을 갈아입는 배경 건물. 이름 뒤에 -snow(설날, 크리스마스)나 -bloom(벚꽃)이 붙은 그림으로 바뀐다 */
 const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'namtower', 'entrance', 'tent', 'mill', 'bridge'];
 for (const n of DRESSED) for (const kind of ['snow', 'bloom']) PROPS[`${n}-${kind}`] = [PLACE.settled(PROPS[n][0], kind), PROPS[n][1]];
