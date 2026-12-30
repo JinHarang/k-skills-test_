@@ -378,7 +378,7 @@ const PROPS = {
   airship: [airship, { ground: false, e: .06, yaw: -.18 }], piggy: [piggy, { yaw: -.5, rim: 3 }], cointree: [cointree, { rim: 3 }], sack: [sack, { rim: 3 }],
   drape: [drape, { ground: false, e: .04, rim: 3 }], poster0: [poster('#6d64c0', rocket), { ground: false, e: .06, rim: 3 }], poster1: [poster('#ffc7da', hero), { ground: false, e: .06, rim: 3 }], projector: [projector, { yaw: -.3, rim: 3, dim: .3 }], filmcan: [filmcan, { rim: 3, yaw: .15, dim: .3 }], popcorn: [popcorn, { rim: 3, dim: .3 }],
   /* 지하철, 판례 카드 */
-  tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], namtower: [k => tower(k, false), { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
+  tower: [tower, { ground: false, e: .05, ink: far(LEAF[0], .4), haze: ['#c4f0dd', .3] }], namtower: [k => tower(k, false), { ground: false, e: .05, ink: '#6f679c', haze: ['#e6def5', .22] }], entrance: [entrance, { yaw: .3, rim: 3 }], signal: [signal, { rim: 3 }], bus: [bus, { yaw: -.16, e: .16 }],
   wheel: [wheel, { ground: false, e: 0, ink: '#6a5fa8' }], wheelbase: [wheelbase, { ground: false, e: 0, ink: '#6a5fa8' }], tent: [tent, { yaw: .1, rim: 3, e: .16 }], candy: [candy, { yaw: -.25, rim: 3 }], gifts: [gifts, { yaw: .3, rim: 3 }],
   /* 기사 쓰기, 캐릭터샵 */
   pinboard: [pinboard, { ground: false, e: .06, rim: 3 }], floorlamp: [floorlamp, { rim: 3 }], globe: [globe(), { rim: 3 }], bin: [bin, { rim: 3 }],
@@ -432,7 +432,7 @@ for (const [n, body, a, b, peak] of [['mint', '#8fdcb4', LEAF[0], LEAF[1], '#9fd
   PROPS[`namsan-${n}`] = [namsan(body, a, b, n === 'snow'), { ground: false, e: .1, res: 1.3, rim: 2.2, ink: far(a, .42) }]; PROPS[`peaks-${n}`] = [peaks(peak), { ground: false, e: .06, res: 1, rim: 2, ink: far(peak, .38) }];
 }
 /* 테마에 따라 옷을 갈아입는 배경 건물. 이름 뒤에 -snow(설날, 크리스마스)나 -bloom(벚꽃)이 붙은 그림으로 바뀐다 */
-const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'namtower', 'entrance', 'tent', 'mill', 'bridge'];
+const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'entrance', 'tent', 'mill', 'bridge'];
 for (const n of DRESSED) for (const kind of ['snow', 'bloom']) PROPS[`${n}-${kind}`] = [PLACE.settled(PROPS[n][0], kind), PROPS[n][1]];
 for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['palace', 1.8], ['doldam', 1.2], ['jangdok', 1], ['stonelamp', 1]]) PROPS[`${n}-bloom`] = [PLACE.settled(PROPS[n][0], 'bloom', .34 * s, s), PROPS[n][1]];
 /* 눈 쌓인 한옥. 얼음이 어는 테마(설날, 크리스마스)에서 이름 뒤에 -snow가 붙은 것으로 바뀐다 */
