@@ -1,6 +1,7 @@
 :root {
   --ink: #25224d; --sky: #8fd3f7; --grass: #57c99a; --sun: #ffd75e; --lilac: #cdbdf7; --night: #25224d;
-  --edge: max(24px, (100% - 1180px) / 2);  /* 화면 양옆 여백 */
+  --wide: max(1180px, min(82vw, 145svh));  /* 큰 화면에서는 내용도 배경과 같은 비율로 커진다 */
+  --edge: max(24px, (100% - var(--wide)) / 2);  /* 화면 양옆 여백 */
   --line: calc(var(--edge) + 48px);         /* 선로 가운데 위치 */
   --display: "Bagel Fat One", "Malgun Gothic", sans-serif;
 }
@@ -14,7 +15,7 @@ a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 2px
 a:focus-visible, button:focus-visible, video:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
 
 /* 첫 화면. 풀밭의 색은 테마(theme.js)가 바꾼다 */
-.hero { --lawn-top: #6ad6a8; --lawn-low: var(--grass); --tuft: url("land/grass.webp?v=1230h"); --bank: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%23a5e6c9'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%236ad6a8'/%3E%3C/svg%3E"); --bank-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%237fb9b8'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%2351a89d'/%3E%3C/svg%3E"); }
+.hero { --lawn-top: #6ad6a8; --lawn-low: var(--grass); --tuft: url("land/grass.webp?v=1230i"); --bank: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%23a5e6c9'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%236ad6a8'/%3E%3C/svg%3E"); --bank-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 34' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10V34H0Z' fill='%237fb9b8'/%3E%3Cpath d='M0 10Q90 6 180 16T360 18 540 12 720 10' fill='none' stroke='%2325224d' stroke-width='4'/%3E%3Cpath d='M0 15Q90 11 180 21T360 23 540 17 720 15V34H0Z' fill='%2351a89d'/%3E%3C/svg%3E"); }
 .hero { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 900px); background: var(--hero-sky, var(--sky)); overflow: hidden; }
 .hero-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px var(--edge) 24px; position: relative; z-index: 1; }
 h1 { font-size: clamp(104px, 21vw, 264px); line-height: .98; letter-spacing: -.02em; color: #fff; -webkit-text-stroke: clamp(10px, 1.5vw, 18px) var(--ink); paint-order: stroke fill; }
@@ -65,7 +66,7 @@ h1 > span:not(.word) { display: block; font-size: .3em; line-height: 1.2; letter
 
 /* 역 */
 main { position: relative; }
-.stop { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 9fr); gap: 52px; align-items: center; min-height: min(100svh, 780px); padding: 72px var(--edge) 72px calc(var(--line) + 92px); }
+.stop { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 9fr); gap: 52px; align-items: center; min-height: min(100svh, max(780px, 54vw)); padding: 72px var(--edge) 72px calc(var(--line) + 92px); }
 :root { --track: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Crect x='3' y='9' width='58' height='22' rx='6' fill='%2325224d'/%3E%3Crect x='7' y='12' width='50' height='11' rx='3' fill='%23d99a63'/%3E%3Crect x='7' y='22' width='50' height='5' rx='2' fill='%23a5683f'/%3E%3Cpath d='M12 0h13v40H12zM39 0h13v40H39z' fill='%2325224d'/%3E%3Cpath d='M15 0h7v40h-7zM42 0h7v40h-7z' fill='%23fff'/%3E%3Cpath d='M19 0h3v40h-3zM46 0h3v40h-3z' fill='%23b9b4dc'/%3E%3C/svg%3E"); }
 .stop { background: var(--bg, var(--sky)); } .stock { --bg: var(--sun); } .cinema { --bg: var(--night); } .subway { --bg: #a5e6c9; } .cards { --bg: var(--lilac); } .article { --bg: #dff2ff; } .shop { --bg: #ffb9cd; } .doll { --bg: #ffe9b8; } .snow { --bg: #4b5285; } .tale { --bg: #c9d2f7; } .forecast { --bg: #a9defa; } .reels { --bg: #ffd3dd; }
 .stop h2 { font-size: clamp(38px, 4.6vw, 60px); line-height: 1.14; letter-spacing: -.01em; }
@@ -90,7 +91,7 @@ figcaption { margin-top: 12px; font-size: 15px; }
 .fan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
 .fan img { display: block; width: 100%; height: auto; border: 5px solid var(--ink); border-radius: 14px; background: #fff; }
 /* 입체 장면 */
-.scene { display: none; width: calc(100% + var(--edge) * .6); height: clamp(400px, 76vh, 660px); opacity: 0; transition: opacity .5s; } .scene.on { opacity: 1; }
+.scene { display: none; width: calc(100% + var(--edge) * .6); height: clamp(400px, 76vh, max(660px, 42vw)); opacity: 0; transition: opacity .5s; } .scene.on { opacity: 1; }
 .staged .scene { display: block; } .still { user-select: none; } .scene.still { display: none; position: relative; } .still > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .still .veil { opacity: 0; pointer-events: none; } .still:not(.moving) video { visibility: hidden; } .still.moving > img { visibility: hidden; } .flat-scenes .staged .scene.still { display: block; } .flat-scenes .staged canvas.scene { display: none; } .flat-scenes .staged:not(.timed) .hours { display: none; }
 /* 3D를 못 쓸 때의 섬. 자리는 main.js의 fit()과 같다 */
 .stage .still { display: none; position: absolute; left: 33.3%; top: 2.7%; width: 68.5%; height: 106.5%; } .flat .stage .still { display: block; } .flat #island { visibility: hidden; } .flat .stage:has(.moving) #islandSay { opacity: 1; } .night .stage .still:not(.moving) { filter: url(#dusk); }
@@ -182,7 +183,7 @@ figcaption { margin-top: 12px; font-size: 15px; }
 @keyframes snowfall { to { transform: translate(var(--x), var(--y)); } }
 
 /* 텔레비전 벽 아래의 편성표 */
-.staged:has(.hours, .reel-list) { row-gap: 14px; padding-bottom: 112px; } .staged:has(.hours, .reel-list) .text { grid-row: 1 / span 2; } .staged:has(.hours, .reel-list) .scene { height: clamp(330px, 56vh, 560px); }
+.staged:has(.hours, .reel-list) { row-gap: 14px; padding-bottom: 112px; } .staged:has(.hours, .reel-list) .text { grid-row: 1 / span 2; } .staged:has(.hours, .reel-list) .scene { height: clamp(330px, 56vh, max(560px, 34vw)); }
 .staged .reel-list { grid-column: 2; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; } .staged .reel-list img { display: none; }
 .staged .reel-list a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 7px 14px; border: 4px solid var(--ink); border-radius: 16px; background: #fff; font-size: 15px; } .staged .reel-list a:hover { background: var(--sun); }
 
@@ -213,6 +214,10 @@ dl div { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 12
 dt { font-weight: 700; }
 .end-board > p { max-width: 42em; } .end-board > p + p:not(.go) { margin-top: 12px; }
 
+/* 큰 화면에서는 설명판도 배경만큼 키운다 */
+@media (min-width: 1800px) and (min-height: 880px) { :is(.stop .text, .hours, .staged .reel-list) { zoom: 1.15; } }
+@media (min-width: 2300px) and (min-height: 1150px) { :is(.stop .text, .hours, .staged .reel-list) { zoom: 1.45; } }
+@media (min-width: 3200px) and (min-height: 1700px) { :is(.stop .text, .hours, .staged .reel-list) { zoom: 2.1; } }
 @media (max-width: 1240px) {
   .stop { gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); padding-left: calc(var(--line) + 68px); } .stop .text { padding: 26px 22px 24px; }
   .has-island .hero-copy > p:not(.go) { max-width: 14em; padding: 10px 16px; font-size: 17px; margin-top: 20px; } .has-island .hero-copy .go { grid-template-columns: 1fr 1fr; } .has-island .hero-copy .go .btn { grid-column: 1 / -1; }

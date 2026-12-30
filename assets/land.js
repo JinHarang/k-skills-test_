@@ -111,8 +111,9 @@ const LAND = (() => {
     studio: c => up(many(16, i => `<path d="M${i * 96} 0h48v${HORIZON}h-48z" fill="${c.hi}" opacity=".35"/>`) + layer(1, spot(c, 420) + spot(c, 1330)) + onair(985, 92, .9)) + floor(c) + item('camera', 62, 596, .9) + lit('softbox', 1382, 590, .86, `<path class="beam" d="M-60-300L-420-180V40L50-196Z" fill="#fff6dc"/>`) + item('filmcan', 44, 716, .74) + item('clapper', 1380, 712, .8),
     /* 북촌의 한옥 마을. 산과 남산타워, 성문이 멀리 보이고 돌담 앞이 마당이다 */
     hanok: c => layer(0, cloud(c, 470, 84, .7) + cloud(c, 1180, 74, .6)) + layer(1, `<g transform="translate(716 486)">${art(`peaks-${wood()}`)}</g><g transform="translate(1374 548) scale(.82)">${art(`namsan-${wood()}`)}</g>` + item('namtower', 1374, 362, .44, 'tower'))
-      + layer(1, village() + [[40, 0], [250, 1], [470, 2], [640, 0], [1330, 1], [1450, 2]].map(([x, i]) => item(`hanok${i}`, x, 452, .56, 'house')).join('') + [[-20, 2], [330, 0], [560, 1], [764, 2], [1290, 0], [1420, 1]].map(([x, i]) => item(`hanok${i}`, x, 512, .8, 'house')).join(''))
-      + ground(c, HORIZON + 14) + many(11, i => `<g transform="translate(${i * 146 - 10} 534) scale(.6)">${art('doldam')}</g>`) + many(7, i => `<ellipse cx="${1002 + (i % 2) * 30}" cy="${786 - i * 26}" rx="${46 - i * 4}" ry="${13 - i}" fill="${mix(c.near, '#ffffff', .55)}" stroke="${tone(c.near, .35)}" stroke-width="3.5"/>`)
+      + layer(1, village()) + ground(c, HORIZON + 14) + many(11, i => `<g transform="translate(${i * 146 - 10} 534) scale(.6)">${art('doldam')}</g>`)
+      /* 기와집은 담 앞마당에 선다. 담 뒤에 두면 주춧돌이 가려 떠 보인다 */
+      + [[-6, 2], [262, 0], [560, 1], [838, 0], [1140, 2], [1424, 1]].map(([x, i]) => `<path d="M${x - 112} 566H${x + 118}L${x + 158} 546H${x + 60}Z" fill="${INK}" opacity=".16"/>` + item(`hanok${i}`, x, 562, .84, 'house')).join('')
       + lanterns(c) + item('sonamu', 62, 612, 1.06, 'sonamu') + item('jangdok', 1372, 668, .92, 'jars') + lit(look?.ice ? 'stonelamp-snow' : 'stonelamp', 712, 640, .74, glow(0, -106, 62)),
     /* 몽글이 브랜드 제작소의 작업실. 벽에는 밑그림과 팔레트, 물감 선반이 걸리고 바닥에는 물감이 튀어 있다 */
     atelier: c => up(many(15, i => `<path d="M${i * 100} 0h50v${HORIZON}h-50z" fill="${c.hi}" opacity=".3"/>`) + item('sketches', 800, 62, .8, 'frame') + item('palette', 1050, 112, .82, 'frame') + item('paintrack', 1282, 150, .86, 'rack')) + floor(c)

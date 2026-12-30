@@ -330,7 +330,10 @@ const SCENES = {
       k.add(box(7.7, 4.5, 1.9, .06), '#fff6e2', { p: [0, 2.8, -.85] }); for (const x of [-3.75, 0, 3.75]) k.add(cyl(.2, .22, 4.55, 14), WOOD, { p: [x, 2.85, .35] });
       k.add(box(7.7, .16, .22, .04), WOOD, { p: [0, 2.8, .2] }).add(box(8.5, .32, 2.7, .06), WOOD, { p: [0, 5.1, -.5] }).add(box(8.54, .12, 2.74, .03), GRASS, { p: [0, 5.26, -.5], ...soft });
     });
-    const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 56), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: .2, depthWrite: false })); shade.rotation.x = -PI / 2; shade.scale.set(5.95, 4, 1); shade.position.set(.2, -.7, .2); root.add(shade);
+    /* 땅에 닿은 그림자. 기단에 딱 붙어 오른쪽으로만 드리운다. 기단 아래로 둥글게 나오면 떠 보인다 */
+    const foot = new THREE.Shape([[-5.3, -2.5], [5.3, -2.5], [6.25, -1.7], [6.25, 2.6], [-4.4, 2.6]].map(q => new THREE.Vector2(...q))), shade = new THREE.Mesh(new THREE.ShapeGeometry(foot), new THREE.MeshBasicMaterial({ color: '#6b4a3a', transparent: true, opacity: .3, depthWrite: false })); shade.rotation.x = -PI / 2; shade.position.y = -.69; root.add(shade);
+    /* 기단 밑에 돋은 풀과 잔돌, 디딤돌 앞 징검돌. 한옥과 한 몸이라 화면 크기가 달라도 어긋나지 않는다 */
+    kit(root, k => { for (const [x, z, s] of [[.1, 4.1, .62]]) k.add(cyl(s, s, .06, 28), '#efe6d6', { p: [x, -.7, z], s: [1.15, 1, .9] }); for (const [x, z, s] of [[-5.25, 2.5, 1], [-3.6, 2.62, .7], [-2.2, 2.6, .55], [2.5, 2.62, .6], [3.9, 2.62, .8], [5.3, 2.4, 1.05]]) for (const [e, h] of [[-.55, .7], [0, 1], [.55, .75]]) k.add(ball(.2 * s, 12), e ? '#57c99a' : '#6ad6a8', { p: [x + e * .42 * s, -.68 + .24 * s * h, z], r: [0, 0, -e * .9], s: [.75, 1.9 * h, .6] }); for (const [x, z, s] of [[-4.5, 2.75, .2], [-2.75, 2.8, .14], [3.2, 2.8, .17], [4.7, 2.7, .13]]) k.add(ball(s, 12), '#e4def2', { p: [x, -.66, z], s: [1.4, .7, 1] }); });
     /* 지붕은 테마를 따라 눈이 쌓이거나 꽃이 내려앉는다. 처음 쓸 때 한 번만 만든다 */
     const roof = k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6 }), tops = {}, top = { '': roof, snow: snowed(k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6, tile: '#e6edff' })), bloom: settled(roof, 'bloom', .62, 1.9) };
     let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
@@ -339,7 +342,7 @@ const SCENES = {
     const bird = hopper(kit(root, magpie, [2.4, 7.72, -.5])); bird.g.rotation.y = -.5; hit(bird.g, () => bird.hop(), [1.5, 1.4, 1.2], [0, .6, 0]);
     const doll = hopper(kit(root, k => { frog(k, 0, 0, 0, 1.05); k.add(cyl(.72, .72, .06, 26), INK, { p: [0, .98, 0] }).add(cyl(.3, .36, .5, 20), INK, { p: [0, 1.24, 0] }); }, [-3.1, 0, 2]));
     const burst = confetti(root, [RED, BLUE, SUN, WHITE]); hit(doll.g, () => { doll.hop(); burst.fire(V(-3.1, 1.6, 2.1)); }, [1.4, 1.6, 1.2], [0, .7, 0]);
-    let wait = 3; return { cam: { w: 12.8, h: 11.9, y: 4.2, e: .15 }, light: ['#fff3e0', 2.35, '#fff6ea', 1.1], tick(dt, t) { wear(); if (!calm && (wait -= dt) < 0) { bird.hop(); wait = 5; } bird.tick(dt); doll.tick(dt); burst.tick(dt); lamps.forEach(f => f(dt, t)); } };
+    let wait = 3; return { flush: true, cam: { w: 12.8, h: 12.5, y: 3.9, e: .15 }, light: ['#fff3e0', 2.35, '#fff6ea', 1.1], tick(dt, t) { wear(); if (!calm && (wait -= dt) < 0) { bird.hop(); wait = 5; } bird.tick(dt); doll.tick(dt); burst.tick(dt); lamps.forEach(f => f(dt, t)); } };
   },
 
   /* 캐릭터 작업대. 누르면 동물과 색, 머리 장식이 바뀐다 */
@@ -424,7 +427,7 @@ export function createStages(list, { dress = () => '', calm = false, onLost = ()
       sign(text, w, h, color, size = h * .8) { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), t = tune(new THREE.CanvasTexture(c)), paint = () => { const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.font = `${size}px "Bagel Fat One"`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h * .54); t.needsUpdate = true; redraw(); }; paint(); document.fonts.load('80px "Bagel Fat One"', text).then(paint); return t; },
     };
     s.def = def(api); const base = new THREE.Box3().setFromObject(root.children[0]), wide = base.getSize(new THREE.Vector3());   // 받침이 땅에 놓인 그림자
-    const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: .2, depthWrite: false })); shade.rotation.x = -PI / 2; shade.scale.set(wide.x * .5, wide.z * .6, 1); shade.position.set(0, base.min.y - .02, .25); root.add(shade);
+    if (!s.def.flush) { const shade = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: .2, depthWrite: false })); shade.rotation.x = -PI / 2; shade.scale.set(wide.x * .5, wide.z * .6, 1); shade.position.set(0, base.min.y - .02, .25); root.add(shade); }
     const [sc, si, hc, hi] = s.def.light || ['#ffffff', 2.4, '#ffffff', 1.05];
     const sun = new THREE.DirectionalLight(sc, si), sky = new THREE.HemisphereLight(hc, '#e4e2ff', hi), w = s.def.cam.w * .62; sun.position.set(-6, 12, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0008; sun.shadow.normalBias = .03;
     Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: 34 }); scene.add(sun, sky); s.camera = new THREE.PerspectiveCamera(22, 1, 1, 120); s.def.tick(0, s.time); s.dirty = true;
