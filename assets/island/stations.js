@@ -474,6 +474,7 @@ export function createStages(list, { dress = () => '', calm = false, onLost = ()
     new IntersectionObserver(([e]) => { s.shown = e.isIntersecting; s.videos?.forEach(v => { s.shown ? v.play().catch(() => {}) : v.pause(); }); if (s.shown) { kick(); if (!s.woke) { s.woke = true; requestAnimationFrame(() => setTimeout(() => s.shown && s.videos?.forEach(v => v.play().catch(() => {})), 60)); } } }, { rootMargin: '80px' }).observe(el);
     new ResizeObserver(kick).observe(el);
   }
+  addEventListener('lean', ({ detail: { x, y } }) => { if (!calm) for (const s of stages) if (s.shown) { s.yawTo = x * .25; s.tiltTo = y * .06; } });   // 휴대폰의 손가락과 기울기(play.js)
   /* 도착해서 멈칫하지 않게, 브라우저가 한가할 때 장면을 하나씩 만들고 셰이더도 미리 준비한다 */
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 400);
   const prepare = () => { const s = stages.find(s => !s.def); if (!s || dead) return; build(s); renderer.compileAsync(s.scene, s.camera).catch(() => {}).then(() => setTimeout(() => idle(prepare), 120)); };

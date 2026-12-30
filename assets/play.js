@@ -151,6 +151,23 @@
   }
   if (mouse.matches) document.addEventListener('pointermove', e => { at = e; const s = !e.target.closest?.('.book3d') && e.target.closest?.('.hero, .stop, footer'); if (s) { target = s.querySelector('.land'); pan.tx = e.clientX / innerWidth * 2 - 1; pan.ty = e.clientY / innerHeight * 2 - 1; } if (!raf) raf = requestAnimationFrame(glide); }, { passive: true });
 
+  /* 휴대폰에서는 손가락이 스치거나 화면을 넘길 때, 또 기기를 기울일 때 같은 반응을 한다. 3D 무대에는 lean으로 알린다 */
+  if (!mouse.matches) {
+    const place = n => { const s = !n?.closest?.('.book3d') && n?.closest?.('.hero, .stop, footer'); if (s) target = s.querySelector('.land'); };
+    const lean = (x, y) => { pan.tx = x; pan.ty = y; dispatchEvent(new CustomEvent('lean', { detail: { x, y } })); if (!raf) raf = requestAnimationFrame(glide); };
+    const touch = e => { const t = e.touches[0], n = document.elementFromPoint(t.clientX, t.clientY); if (!n) return; at = { clientX: t.clientX, clientY: t.clientY, target: n }; place(n); lean(t.clientX / innerWidth * 2 - 1, t.clientY / innerHeight * 2 - 1); };
+    const lift = () => { at = null; over?.classList.remove('over'); over = null; lean(0, 0); };
+    let held = false, looked = 0, base = null; const unit = v => Math.max(-1, Math.min(1, v / 16));
+    addEventListener('touchstart', e => { held = true; touch(e); }, { passive: true }); addEventListener('touchmove', touch, { passive: true });
+    for (const end of ['touchend', 'touchcancel']) addEventListener(end, e => { if (!e.touches.length) { held = false; lift(); } }, { passive: true });
+    /* shortcut: 아이폰은 기울기를 쓰려면 허락 창을 띄워야 해서 손가락 반응만 한다. 원하면 단추를 만들어 DeviceOrientationEvent.requestPermission()을 부른다 */
+    addEventListener('deviceorientation', e => {
+      if (held || calm.matches || e.gamma === null) return; const side = (screen.orientation?.angle || 0) % 180, now = [side ? e.beta : e.gamma, side ? e.gamma : e.beta];
+      base = base ? base.map((b, i) => (Math.abs(now[i] - b) > 60 ? now[i] : b + (now[i] - b) * .015)) : now;   // 쥐고 있는 자세를 가운데로 삼는다
+      if (performance.now() - looked > 300) { looked = performance.now(); place(document.elementFromPoint(innerWidth / 2, innerHeight / 2)); } lean(unit(now[0] - base[0]), unit(now[1] - base[1]));
+    });
+  }
+
   /* ── 글자. 제목은 한 글자씩, 설명은 낱말마다 반응한다. 읽어 주는 이름은 그대로 둔다 ── */
   function letters(node) {
     for (const n of [...node.childNodes]) {
