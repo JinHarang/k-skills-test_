@@ -1,0 +1,121 @@
+/*
+ * 서울 이야기의 한옥, 캐릭터샵의 굿즈, 창가 자리의 버스 안에 쓰는 조각.
+ * 역의 입체 장면(stations.js)과 구운 배경 소품(props.js)이 함께 쓴다.
+ */
+import * as THREE from 'three';
+import { line, Kit, box, cyl, ball, torus, star, frog, TAU, INK, WHITE, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, CREAM } from './island.js';
+const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n), F = { edge: false }, G = { edge: false, glow: true }, UPX = [PI / 2, 0, 0];
+const TILE = '#4a4580', RIDGE = '#3b3769', WOOD = '#a5523c', DARK = '#8a4b34', PLASTER = '#fff6e2', PAPER = '#ffe9a8', LEAF = '#57c99a', STONE = '#d9d4ea', CLAY = '#9a5542';
+
+/* ── 한옥 ── */
+/* 기와지붕. 용마루로 갈수록 가팔라지고 처마 끝은 양쪽이 들린다. u는 가로(-1~1), v는 처마(0)에서 용마루(1)까지 */
+let snowy = false;   // 눈 쌓인 모습을 만드는 중인지. 설날과 크리스마스 테마에 쓴다
+export const snowed = make => k => { snowy = true; make(k); snowy = false; };
+const slope = (w, d, h, lift) => (u, v, side) => [u * w / 2 * (1 - .13 * v), h * (.5 * v + .5 * v * v) + lift * Math.abs(u) ** 3 * (1 - v * .55), side * d / 2 * (1 - v)];
+export function giwa(k, w, d, h, { p: [px, py, pz] = [0, 0, 0], lift = h * .24, tile = snowy ? WHITE : TILE, ridge = RIDGE, gap = .52, rim = LEAF } = {}) {
+  const at = slope(w, d, h, lift), U = 24, N = 8, T = .16, ring = [], pos = [], idx = [], move = ([x, y, z]) => [x + px, y + py, z + pz];
+  for (let j = 0; j <= N; j++) ring.push([j / N, 1]); for (let j = N - 1; j >= 0; j--) ring.push([j / N, -1]); const M = ring.length + 2;
+  for (let i = 0; i <= U; i++) { const u = i / U * 2 - 1; for (const [v, s] of ring) pos.push(...move(at(u, v, s))); for (const s of [-1, 1]) { const q = at(u, 0, s); pos.push(...move([q[0], q[1] - T, q[2]])); } }
+  for (let i = 0; i < U; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, e = b + M; idx.push(a, c, b, b, c, e); }
+  for (const i of [0, U]) { const o = pos.length / 3, mid = at(i ? 1 : -1, 0, 0); for (let j = 0; j < M; j++) pos.push(...pos.slice((i * M + j) * 3, (i * M + j) * 3 + 3)); pos.push(...move([mid[0], mid[1], 0])); for (let j = 0; j < M; j++) { const a = o + j, b = o + (j + 1) % M; i ? idx.push(o + M, b, a) : idx.push(o + M, a, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); k.add(g, tile);
+  const tube = (list, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map(q => new THREE.Vector3(...move(q)))), n, r, 7), up = (q, y) => [q[0], q[1] + y, q[2]], n = Math.round(w / gap);
+  for (let i = 0; i <= n; i++) { const u = (i / n * 2 - 1) * .985; k.add(tube([0, .25, .5, .75, 1].map(v => up(at(u, v, 1), .03)), .075), snowy ? '#d5def5' : '#6a64a6', F); const e = at(u, 0, 1); k.add(cyl(.115, .115, .1, 12), '#8d87c4', { p: move([e[0], e[1] - .02, e[2] + .04]), r: UPX, ...F }); }
+  /* 처마 아래 초록 서까래 띠, 흰 회칠을 물린 용마루 */
+  k.add(tube([-1, -.7, -.35, 0, .35, .7, 1].map(u => { const q = at(u, 0, 1); return [q[0] * .97, q[1] - T - .05, q[2] - .12]; }), .085, 24), rim, F);
+  const top = [-1, -.6, -.2, .2, .6, 1].map(u => up(at(u, 1, 1), .1 + .16 * u * u)); k.add(tube(top, .2, 20), ridge).add(tube(top.map(q => up(q, snowy ? .2 : .16)), snowy ? .17 : .11, 20), snowy ? WHITE : '#6a64a6', F);
+  for (const e of [0, 5]) k.add(ball(.25, 14), ridge, { p: move(up(top[e], .12)), s: [.8, 1.15, .9] });
+  return k;
+}
+/* 창호문 한 짝. 불이 켜진 한지에 살을 댄다 */
+export const changho = (k, x, y, z, w = 1, h = 1.3) => { k.add(box(w + .12, h + .12, .08, .03), DARK, { p: [x, y, z] }).add(box(w, h, .06, .02), PAPER, { p: [x, y, z + .03], ...G }); for (const d of [-.25, 0, .25]) k.add(box(.05, h, .04, .01), DARK, { p: [x + d * w, y, z + .08], ...F }); for (const d of [-.3, .06, .3]) k.add(box(w, .045, .04, .01), DARK, { p: [x, y + d * h, z + .08], ...F }); };
+export const hanok = (w = 5, { wall = PLASTER, brick = false, h = 1.2 } = {}) => k => {
+  const n = Math.max(2, Math.round(w / 1.5)), s = w / n; k.add(box(w + .7, .4, 2.7, .08), STONE, { p: [0, .2, 0] }).add(box(w, 1.8, 1.9, .05), wall, { p: [0, 1.3, 0] });
+  if (brick) { k.add(box(w + .04, .62, 1.94, .04), '#d9826a', { p: [0, .72, 0], ...F }); for (const y of [.6, .82]) k.add(box(w + .06, .04, 1.96, .01), CREAM, { p: [0, y, 0], ...F }); }
+  for (let i = 0; i <= n; i++) k.add(cyl(.12, .12, 1.8, 10), WOOD, { p: [-w / 2 + i * s, 1.3, .97] });
+  for (let i = 0; i < n; i++) changho(k, -w / 2 + (i + .5) * s, brick ? 1.55 : 1.25, .97, s * .62, brick ? .9 : 1.25);
+  k.add(box(w + .4, .2, 2.2, .05), WOOD, { p: [0, 2.24, 0] }); giwa(k, w + 1.7, 3.7, h, { p: [0, 2.42, 0] });
+};
+/* 두 겹 지붕의 성문. 멀리 서 있다 */
+export const gate = k => {
+  k.add(box(9, 2.7, 2.6, .1), STONE, { p: [0, 1.35, 0] }); for (const y of [.7, 1.4, 2.1]) k.add(box(9.04, .05, 2.64, .01), '#b9b2d6', { p: [0, y, 0], ...F });
+  for (const [x, r] of [[-2.7, .55], [0, .78], [2.7, .55]]) k.add(box(r * 2, 1.2, .1, .02), RIDGE, { p: [x, .6, 1.3], ...F }).add(cyl(r, r, .1, 24), RIDGE, { p: [x, 1.2, 1.3], r: UPX, ...F });
+  for (const [w, y, h, d] of [[7.6, 2.7, 1.15, 4], [6, 5, 1.35, 3.4]]) { k.add(box(w, 1.3, 1.8, .05), '#d9826a', { p: [0, y + .65, 0] }); for (let i = 0; i <= 6; i++) k.add(cyl(.12, .12, 1.3, 8), WOOD, { p: [-w / 2 + i * w / 6, y + .65, .95] }); for (let i = 0; i < 6; i++) k.add(box(w / 6 * .6, .7, .06, .02), PAPER, { p: [-w / 2 + (i + .5) * w / 6, y + .6, .93], ...G }); k.add(box(w + .4, .24, 2.2, .05), LEAF, { p: [0, y + 1.38, 0] }); giwa(k, w + 2.2, d, h, { p: [0, y + 1.55, 0], gap: .7 }); }
+};
+/* 기와를 얹은 돌담 한 칸. 옆으로 이어 붙인다 */
+export const wall = k => {
+  k.add(box(6, 1.7, .7, .03), '#f3e2c4', { p: [0, .85, 0] }); const c = ['#c9bfe0', '#b9aed6', '#dcd3ec', '#e6c9b4'];
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) k.add(box(.82 - (i + r) % 3 * .1, .4, .12, .16), c[(i * 3 + r * 2) % 4], { p: [-2.5 + i + (r % 2 ? .12 : -.12), .32 + r * .5, .34], ...F });
+  k.add(cyl(.5, .8, .42, 4).rotateY(PI / 4), TILE, { p: [0, 1.92, 0], s: [5.35, 1, .8] }); for (let i = 0; i < 12; i++) k.add(cyl(.1, .1, .62, 8), '#6a64a6', { p: [-2.75 + i * .5, 1.94, .36], r: [PI / 2 - .75, 0, 0], ...F }); k.add(box(6, .2, .3, .08), snowy ? WHITE : RIDGE, { p: [0, 2.18, 0] }); if (snowy) k.add(box(6, .3, .5, .12), WHITE, { p: [0, 2.12, .2], r: [.5, 0, 0], ...F });
+};
+export const jar = (k, x, z, s = 1) => k.add(new THREE.LatheGeometry([[0, 0], [.4, 0], [.56, .2], [.68, .6], [.62, .98], [.46, 1.16], [.5, 1.24], [0, 1.24]].map(q => new THREE.Vector2(...q)), 26), CLAY, { p: [x, 0, z], s }).add(torus(.64, .025, TAU, 26), '#c27a5f', { p: [x, .72 * s, z], r: UPX, s, ...F }).add(cyl(.42, .58, .16, 22), '#7d4335', { p: [x, 1.31 * s, z], s }).add(ball(.11, 10), '#7d4335', { p: [x, 1.45 * s, z], s });
+export const jars = k => { k.add(box(4, .3, 2.1, .12), STONE, { p: [0, .15, 0] }); for (const [x, z, s] of [[-1.15, -.3, 1.25], [.4, -.4, 1.4], [-.4, .55, .8], [1.4, .35, .95]]) { const q = new Kit(); jar(q, 0, 0, s); if (snowy) q.add(ball(.5, 18), WHITE, { p: [0, 1.42 * s, 0], s: [s, s * .42, s] }); for (const n of ['body', 'glow', 'edge']) q[n].forEach(g => k[n].push(g.translate(x, .3, z))); } };
+/* 굽은 소나무. 잎은 납작한 구름 모양이다 */
+export const sonamu = k => { const P = [[0, 0], [.25, 1.1], [-.3, 2.2], [.2, 3.3], [.05, 4.1]].map(([x, y]) => new THREE.Vector3(x, y, 0)); k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 18, .2, 9), '#a5623c').add(cyl(.09, .13, 1.6, 8), '#a5623c', { p: [-.95, 2.6, 0], r: [0, 0, 1.1] }).add(cyl(.09, .13, 1.5, 8), '#a5623c', { p: [.85, 3.1, 0], r: [0, 0, -1.1] }); for (const [x, y, r, c] of [[-1.6, 3, .85, 0], [1.55, 3.5, .8, 1], [0, 4.6, 1.15, 0], [-.7, 4.1, .8, 1], [.8, 4.2, .7, 0]]) { k.add(ball(r, 22), c ? '#46b98a' : '#38a67a', { p: [x, y, c * .2], s: [1.3, .5, 1] }); if (snowy) k.add(ball(r, 22), WHITE, { p: [x, y + r * .2, c * .2 + .06], s: [1.16, .4, .95], ...F }); } };
+export const stonelamp = k => { const c = STONE, d = '#b9b2d6'; k.add(cyl(.95, 1.1, .4, 8), d, { p: [0, .2, 0] }).add(cyl(.32, .4, 1.5, 8), c, { p: [0, 1.1, 0] }).add(cyl(.85, .5, .35, 8), d, { p: [0, 2, 0] }).add(cyl(.62, .62, 1, 8), c, { p: [0, 2.65, 0] }).add(box(.5, .62, .1, .06), PAPER, { p: [0, 2.65, .6], ...G }).add(cone(1.25, .75, 8), d, { p: [0, 3.5, 0] }).add(ball(.24, 14), c, { p: [0, 3.95, 0] }); if (snowy) k.add(cone(1.15, .6, 8), WHITE, { p: [0, 3.7, 0] }); };
+/* 청사초롱. (0, 0)이 매달리는 자리다 */
+export const chorong = (k, s = 1) => k.add(cyl(.03, .03, .5, 6), INK, { p: [0, -.25 * s, 0], s, ...F }).add(cyl(.3, .3, .1, 18), DARK, { p: [0, -.52 * s, 0], s }).add(cyl(.42, .42, .46, 22), RED, { p: [0, -.8 * s, 0], s, glow: true }).add(cyl(.42, .42, .46, 22), BLUE, { p: [0, -1.26 * s, 0], s, glow: true }).add(cyl(.3, .3, .1, 18), DARK, { p: [0, -1.54 * s, 0], s }).add(cyl(.05, .02, .5, 6), SUN, { p: [0, -1.82 * s, 0], s, ...F });
+
+/* 눈이나 꽃이 내려앉은 모습. 위에서 아래로 광선을 쏘아 맨 위에 드러난 면을 찾고, 거기에 눈덩이나 꽃을 얹는다. 어떤 모양에도 쓸 수 있다. only면 얹은 것만 만든다 */
+export const settled = (make, kind, gap = kind === 'snow' ? .27 : .34, size = 1, only = false) => k => {
+  if (!only) make(k); const base = only ? new Kit() : k; if (only) make(base); const g = base.build(); g.updateMatrixWorld(true); const solid = g.children.filter(m => m.material !== line), b = new THREE.Box3().setFromObject(g), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), chance = i => { const v = sin(i * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); }; let i = 0;
+  for (let x = b.min.x + gap * .4; x < b.max.x; x += gap) for (let z = b.min.z + gap * .4; z < b.max.z; z += gap) {
+    i++; const n = chance(i), px = x + (n - .5) * gap * .5; ray.set(new THREE.Vector3(px, b.max.y + 1, z), down); const h = ray.intersectObjects(solid, false)[0]; if (!h || h.face.normal.y < .3 || h.point.y < b.min.y + (b.max.y - b.min.y) * .16) continue; const { x: hx, y, z: hz } = h.point;
+    if (kind === 'snow') k.add(ball(gap * .86, 12), WHITE, { p: [hx, y + .02, hz], s: [1, .5 + n * .22, 1], glow: n > .5 });
+    else if (n < .42) { const c = n < .2 ? '#ffb3cc' : n < .34 ? '#ffd9e5' : WHITE, r = (.13 + chance(i + 400) * .06) * size; for (let j = 0; j < 5; j++) k.add(ball(r * .62, 10), c, { p: [hx + cos(j / 5 * TAU + n * 9) * r * .72, y + r * .7 + sin(j / 5 * TAU + n * 9) * r * .72, hz + .1], s: [1, 1, .55] }); k.add(ball(r * .42, 8), SUN, { p: [hx, y + r * .7, hz + .1 + r * .4], ...G }); }
+  }
+};
+
+/* ── 헤이시 캐릭터샵 ── */
+const blush = (k, x, y, z, g, r = .1) => { for (const e of [-1, 1]) k.add(ball(r, 12), '#ff9db0', { p: [x + e * g, y, z], s: [1, .65, .4], ...F }); };
+const put = (k, make, x, y, z, s = 1, turn = 0) => { const q = new Kit(); make(q); const m = new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z); for (const n of ['body', 'glow', 'edge']) q[n].forEach(g => k[n].push(g.applyMatrix4(m))); return k; };
+export const mongle = k => frog(k, 0, 0, 0, 1.5);
+/* 볼발가사리: 하늘색 리본, 진주 목걸이, 분홍 치마 */
+export const bolbal = k => {
+  for (const e of [-1, 1]) k.add(ball(.24, 14), '#ffb3cf', { p: [e * .26, .2, .05], s: [1, 1.1, 1] }).add(ball(.2, 14), '#ffb3cf', { p: [e * .62, .72, .1], r: [0, 0, e * .5], s: [.8, 1.4, .8] });
+  k.add(cyl(.34, .68, .42, 24), '#ff74ab', { p: [0, .5, 0] }).add(ball(.46, 22), '#ffb3cf', { p: [0, .84, 0] }); k.add(star(.98, .3), '#ffc2d8', { p: [0, 1.42, -.02] }).add(ball(.6, 24), '#ffc2d8', { p: [0, 1.42, .06], s: [1, .9, .62], ...F });
+  for (let i = 0; i < 9; i++) { const a = (i / 8 - .5) * 2.4; k.add(ball(.075, 10), WHITE, { p: [sin(a) * .46, .92 - cos(a) * .06, cos(a) * .46], ...F }); }
+  k.eyes(0, 1.5, .42, .38, .065); blush(k, 0, 1.36, .4, .36, .11); for (const e of [-1, 1]) k.add(ball(.17, 12), '#9fdcf8', { p: [.42 + e * .17, 1.95, .2], s: [1.1, .8, .6] }); k.add(ball(.08, 10), '#6cc6f2', { p: [.42, 1.95, .32], ...F });
+};
+/* BTC: 안경을 쓰고 엄지를 든 남색 카디건 아저씨 */
+export const btc = k => {
+  const skin = '#ffd9b8', navy = '#3f4f8c', hair = '#6b6780'; for (const e of [-1, 1]) k.add(cyl(.16, .15, .6, 14), '#5a78b8', { p: [e * .2, .38, 0] }).add(box(.32, .18, .46, .08), '#8a4b34', { p: [e * .2, .09, .07] });
+  k.add(cyl(.38, .42, .74, 20), navy, { p: [0, 1, 0] }).add(box(.3, .7, .12, .05), CREAM, { p: [0, 1.02, .36], ...F }); k.add(cyl(.12, .12, .6, 12), navy, { p: [.52, .98, .05], r: [0, 0, .3] }).add(ball(.13, 12), skin, { p: [.62, .68, .08] });
+  k.add(cyl(.12, .12, .5, 12), navy, { p: [-.54, 1.1, .16], r: [.5, 0, -.6] }).add(ball(.15, 12), skin, { p: [-.66, 1.38, .32] }).add(cyl(.05, .06, .24, 8), skin, { p: [-.64, 1.56, .34] });
+  k.add(ball(.56, 26), skin, { p: [0, 1.84, 0], s: [1, .98, .94] }).add(ball(.57, 24), hair, { p: [0, 2.04, -.1], s: [1.04, .82, .96] }).add(ball(.26, 16), hair, { p: [.16, 2.36, .3], s: [1.6, .7, .8] }); for (const e of [-1, 1]) k.add(torus(.15, .032, TAU, 20), '#8a4b34', { p: [e * .2, 1.86, .52], ...F }).add(ball(.055, 10), INK, { p: [e * .2, 1.86, .52], ...F });
+  k.add(box(.1, .035, .04, .01), '#8a4b34', { p: [0, 1.88, .55], ...F }).add(torus(.12, .025, PI, 12), INK, { p: [0, 1.67, .52], r: [0, 0, PI], ...F }); blush(k, 0, 1.68, .46, .32, .08);
+};
+/* HAMA: 긴 갈색 머리에 크림색 스웨터 */
+export const hama = k => {
+  const skin = '#ffe6d6', hair = '#5d4256', knit = '#fff3dc'; for (const e of [-1, 1]) k.add(cyl(.12, .12, .4, 12), skin, { p: [e * .18, .3, 0] }).add(box(.27, .17, .38, .08), hair, { p: [e * .18, .08, .05] }).add(cyl(.11, .13, .5, 12), knit, { p: [e * .42, .86, .1], r: [0, 0, e * .5] }).add(ball(.1, 10), skin, { p: [e * .56, .64, .12] });
+  k.add(cyl(.32, .55, .34, 22), '#4b4690', { p: [0, .54, 0] }).add(cyl(.28, .38, .52, 20), knit, { p: [0, .9, 0] }); k.add(ball(.72, 28), hair, { p: [0, 1.72, -.12], s: [1.06, 1, .9] }); for (const e of [-1, 1]) for (const [x, y, r] of [[.64, 1.36, .26], [.7, 1.02, .24], [.62, .72, .2]]) k.add(ball(r, 14), hair, { p: [e * x, y, -.05], s: [.85, 1.25, .8] });
+  k.add(ball(.6, 26), skin, { p: [0, 1.62, .1], s: [1, .94, .9] }); for (let i = -2; i <= 2; i++) k.add(ball(.2, 12), hair, { p: [i * .2, 2.02 - Math.abs(i) * .05, .5 - Math.abs(i) * .07], s: [.75, 1.15, .5], ...F });
+  for (const e of [-1, 1]) k.add(ball(.1, 12), '#3a2838', { p: [e * .23, 1.62, .62], s: [1, 1.25, .5], ...F }).add(ball(.035, 8), WHITE, { p: [e * .23 + .03, 1.67, .67], ...G }); k.add(ball(.075, 10), RED, { p: [0, 1.42, .62], s: [1.1, .9, .4], ...F }); blush(k, 0, 1.47, .58, .38, .1);
+};
+export const DOLLS = [mongle, bolbal, btc, hama];
+const mug = c => k => k.add(cyl(.3, .27, .56, 18), c, { p: [0, .28, 0] }).add(torus(.16, .05, TAU, 16), c, { p: [.36, .3, 0] }).eyes(0, .34, .29, .2, .04);
+const gift = (c, d) => k => k.add(box(.8, .62, .7, .06), c, { p: [0, .31, 0] }).add(box(.16, .64, .72, .02), d, { p: [0, .31, 0], ...F }).add(ball(.13, 10), d, { p: [-.12, .7, 0] }).add(ball(.13, 10), d, { p: [.12, .7, 0] });
+/* 인형과 컵이 놓인 벽 선반 */
+export const rack = (a, b) => k => { k.add(box(5.2, .2, 1.2, .06), WHITE, { p: [0, -.1, 0] }).add(box(5.2, .1, .1, .03), PINK, { p: [0, -.1, .6], ...F }); for (const x of [-2, 2]) k.add(box(.2, .5, .8, .05), PINK, { p: [x, -.42, -.1] }); put(k, DOLLS[a], -1.55, 0, 0, .8); put(k, DOLLS[b], .15, 0, 0, .8); put(k, mug([MINT, '#ffc2d8', SUN, LILAC][a]), 1.3, 0, .1, .95); put(k, gift(LILAC, WHITE), 2.1, 0, 0, .8); };
+/* 키 큰 진열장 */
+export const cabinet = k => {
+  k.add(box(4.2, 8.2, .3, .1), '#ffe3ec', { p: [0, 4.3, -.6] }); for (const e of [-1, 1]) k.add(box(.26, 8.4, 1.5, .08), WHITE, { p: [e * 2.1, 4.2, 0] }); for (const y of [.5, 3.05, 5.6, 8.3]) k.add(box(4.4, .24, 1.6, .08), y > 8 ? PINK : WHITE, { p: [0, y, 0] }); k.add(box(4.2, .5, 1.4, .06), PINK, { p: [0, .25, 0] });
+  DOLLS.forEach((d, i) => put(k, d, i % 2 ? .95 : -.95, i < 2 ? 3.17 : 5.72, .1, .86)); put(k, gift(BLUE, SUN), -1.2, .62, .1, 1.1); put(k, mug(SUN), 0, .62, .2, 1.2); put(k, gift(CORAL, WHITE), 1.15, .62, .1, 1.1); put(k, gift(MINT, CORAL), -.95, 1.4, 0, .8);
+  k.add(star(.5, .2), SUN, { p: [0, 8.9, 0] }); k.eyes(0, 8.92, .16, .24, .05);
+};
+const bag = (c, make) => k => { k.add(torus(.36, .06, PI, 20), WHITE, { p: [0, 1.75, .3], s: [1, 1.3, 1] }).add(box(1.5, 1.75, .8, .07), c, { p: [0, .88, 0] }).add(box(1.52, .22, .82, .03), WHITE, { p: [0, 1.62, 0], ...F }); make(k); };
+/* 얼굴이 그려진 쇼핑백 */
+export const bags = k => { put(k, bag('#ff8fb3', q => { q.add(star(.42, .08), WHITE, { p: [0, .82, .42], ...F }); q.eyes(0, .86, .5, .2, .04); }), -.65, 0, 0, 1.25, .2); put(k, bag(MINT, q => { q.eyes(0, .95, .42, .5, .07); blush(q, 0, .76, .42, .42, .1); }), 1, 0, .5, 1, -.15); put(k, gift(SUN, CORAL), -.1, 0, 1.25, 1); };
+/* 둥근 진열대 위의 네 친구 */
+export const display = k => { k.add(cyl(2.5, 2.6, .3, 40), WHITE, { p: [0, .5, 0] }).add(cyl(2.3, 2.4, .5, 40), PINK, { p: [0, .2, 0] }).add(cyl(1.5, 1.6, .5, 34), LILAC, { p: [0, .9, -.3] }); put(k, mongle, -1.75, .65, .5, .8); put(k, btc, -.62, 1.15, -.3, .82); put(k, bolbal, .55, 1.15, -.3, .82); put(k, hama, 1.7, .65, .5, .8); put(k, mug(SUN), 0, .65, 1.3, .9); };
+export const pendant = c => k => k.add(cyl(.035, .035, 1.6, 6), INK, { p: [0, -.8, 0], ...F }).add(cyl(.2, .95, .75, 28), c, { p: [0, -1.9, 0] }).add(cyl(.9, .9, .08, 28), '#fff6c9', { p: [0, -2.28, 0], ...G }).add(ball(.24, 14), '#fff6c9', { p: [0, -2.36, 0], glow: true });
+
+/* ── 창가 자리: 버스 안 ── */
+export const busseat = (c = BLUE) => k => {
+  k.add(box(2.7, 3.4, .7, .3), c, { p: [0, 3.1, -.5] }).add(box(2.2, 1.7, .1, .2), '#8fbdf8', { p: [0, 3, -.12], ...F }).add(box(2.72, .9, .74, .26), WHITE, { p: [0, 4.35, -.5] }); k.eyes(0, 4.42, -.1, .6, .085); blush(k, 0, 4.2, -.1, .55, .12);
+  k.add(box(2.8, .75, 2.3, .28), c, { p: [0, 1.35, .45] }).add(box(2.5, 1, 1.5, .1), '#6d679f', { p: [0, .5, .3] }); for (const e of [-1, 1]) k.add(torus(.26, .08, PI, 16), SUN, { p: [e * .85, 4.78, -.5], s: [1, 1.2, 1] });
+};
+export const strap = c => k => { k.add(box(.24, 1.25, .08, .03), c, { p: [0, -.6, 0] }).add(box(.34, .24, .16, .06), PURPLE, { p: [0, -1.25, 0] }).add(torus(.46, .1, TAU, 28), WHITE, { p: [0, -1.78, 0] }); };
+/* 기둥에 달린 하차벨 */
+export const bell = k => k.add(box(.74, 1, .34, .14), SUN, { p: [0, 0, 0] }).add(cyl(.25, .25, .16, 22), RED, { p: [0, .06, .2], r: UPX }).add(cyl(.15, .15, .18, 18), '#ff9d90', { p: [0, .06, .22], r: UPX, ...F });
+export const ginkgo = k => { k.add(cyl(.2, .3, 2.6, 10), '#a5623c', { p: [0, 1.2, 0] }); for (const [x, y, r, c] of [[0, 4.4, 1.15, 0], [-.95, 3.3, 1, 1], [.95, 3.4, 1.05, 0], [.05, 2.9, .9, 1]]) k.add(ball(r, 22), c ? '#ffc94a' : SUN, { p: [x, y, c * .2] }); };

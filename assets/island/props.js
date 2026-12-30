@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Kit, box, cyl, ball, torus, star, gable, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
 import { THEME_PROPS } from './themes.js';
+import * as PLACE from './places.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -410,6 +411,20 @@ for (const [n, c] of Object.entries({ blue: BLUE, sky: '#8fd3f7', white: WHITE, 
 [[CORAL, '#ff6f61'], [SUN, '#ffb84d'], [WHITE, CORAL]].forEach((c, i) => { PROPS[`fish${i}`] = [fish(...c), { ground: false, e: .1 }]; });
 PROPS.ring = [k => k.add(torus(1.7, .07, TAU, 60).rotateX(PI / 2), WHITE, { glow: true }), { ground: false, e: .28, ink: '#5fa9d6', rim: 1.6 }];
 
+/* 서울 이야기, 캐릭터샵, 창가 자리 (places.js) */
+Object.assign(PROPS, {
+  hanok0: [PLACE.hanok(4.6), { ground: false, e: .14, yaw: -.3, ink: '#6d5f92', haze: ['#ffe2c4', .14] }], hanok1: [PLACE.hanok(6, { brick: true }), { ground: false, e: .14, yaw: -.3, ink: '#6d5f92', haze: ['#ffe2c4', .14] }], hanok2: [PLACE.hanok(4.6, { wall: '#ffd9b8' }), { ground: false, e: .14, yaw: .3, ink: '#6d5f92', haze: ['#ffe2c4', .14] }],
+  palace: [PLACE.gate, { ground: false, e: .06, ink: '#7a6c9c', haze: ['#ffe2c4', .3] }], doldam: [PLACE.wall, { ground: false, e: .1 }], jangdok: [PLACE.jars, { yaw: .2, rim: 3 }], sonamu: [PLACE.sonamu, { rim: 3 }], stonelamp: [PLACE.stonelamp, { rim: 3 }],
+  rack0: [PLACE.rack(0, 2), { ground: false, e: .1, rim: 2.6 }], rack1: [PLACE.rack(1, 3), { ground: false, e: .1, rim: 2.6 }], cabinet: [PLACE.cabinet, { yaw: .2, e: .1, rim: 3 }], bags: [PLACE.bags, { rim: 3 }], display: [PLACE.display, { rim: 3, e: .24 }], bigmongle: [k => frog(k, 0, 0, 0, 2.9), { yaw: -.25, rim: 3 }],
+  pendant0: [PLACE.pendant(PINK), { ground: false, e: 0, rim: 3 }], pendant1: [PLACE.pendant(MINT), { ground: false, e: 0, rim: 3 }],
+  busseat: [PLACE.busseat(), { yaw: .5, rim: 3 }], busseat1: [PLACE.busseat(), { yaw: -.5, rim: 3 }], strap0: [PLACE.strap(CORAL), { ground: false, e: 0, yaw: .3, rim: 3 }], strap1: [PLACE.strap(BLUE), { ground: false, e: 0, yaw: .3, rim: 3 }], stopbell: [PLACE.bell, { ground: false, e: .06, yaw: -.2, rim: 3 }], ginkgo: [PLACE.ginkgo, { ground: false, e: .08, ink: '#8a6a4c' }],
+});
+/* 테마에 따라 옷을 갈아입는 배경 건물. 이름 뒤에 -snow(설날, 크리스마스)나 -bloom(벚꽃)이 붙은 그림으로 바뀐다 */
+const DRESSED = [...['market', 'city', 'street'].flatMap(s => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${s}${i}${j}`))), 'tower', 'entrance', 'tent', 'mill', 'bridge'];
+for (const n of DRESSED) for (const kind of ['snow', 'bloom']) PROPS[`${n}-${kind}`] = [PLACE.settled(PROPS[n][0], kind), PROPS[n][1]];
+for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['palace', 1.8], ['doldam', 1.2], ['jangdok', 1], ['stonelamp', 1]]) PROPS[`${n}-bloom`] = [PLACE.settled(PROPS[n][0], 'bloom', .34 * s, s), PROPS[n][1]];
+/* 눈 쌓인 한옥. 얼음이 어는 테마(설날, 크리스마스)에서 이름 뒤에 -snow가 붙은 것으로 바뀐다 */
+for (const n of ['hanok0', 'hanok1', 'hanok2', 'palace', 'doldam', 'jangdok', 'sonamu', 'stonelamp']) PROPS[`${n}-snow`] = [PLACE.snowed(PROPS[n][0]), { ...PROPS[n][1], ...(PROPS[n][1].haze && { haze: ['#dfe8fb', PROPS[n][1].haze[1]] }) }];
 Object.assign(PROPS, THEME_PROPS);
 
 /* 소품마다 한 장씩 굽는다. { 이름: [webp, [x, y, w, h]] } */

@@ -33,8 +33,7 @@
 | [몽글이 이야기](https://jinharang.github.io/k-skills-test_/#mongle) | 연잎 개구리 캐릭터 몽글이를 소개하는 세로 [영상](https://jinharang.github.io/k-skills-test_/mongle/intro.mp4)(50초)입니다. 캐릭터 시트의 이야기를 [Remotion](https://www.remotion.dev)으로 만들었습니다. 여기에는 영상과 장면 이미지만 있고, [코드](https://github.com/JinHarang/mongle-lab)는 따로 있습니다. | `mongle/` |
 | [영상 여섯 편과 스미싱 예방 영상](https://jinharang.github.io/k-skills-test_/#videos) | 영상마다 놀이가 하나씩 있는 [영상 놀이방](https://jinharang.github.io/k-skills-test_/videos/play/)이 있습니다. 만든 순서대로 [뉴스 브리핑 · 속보](https://jinharang.github.io/k-skills-test_/videos/news.mp4)(24초), [데이터 · 통계 차트](https://jinharang.github.io/k-skills-test_/videos/chart.mp4)(16초), [릴스 · 쇼츠 자막](https://jinharang.github.io/k-skills-test_/videos/reel.mp4)(15초), [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4)(15초), [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4)(15초), [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4)(18초)입니다. 뉴스와 차트의 숫자는 예시이고 실제 통계가 아닙니다. [코드](https://github.com/JinHarang/news-brief)는 따로 있습니다. 앞의 여섯 편을 재료로 만든 [스미싱 예방](https://jinharang.github.io/k-skills-test_/videos/smishing.mp4)(60초)은 공식 자료로 확인한 통계와 대처법을 담았습니다. | `videos/` |
 | [창가 자리](https://jinharang.github.io/k-skills-test_/#bus) | 버스 창가에 앉아 거리, 터널, 해 지는 강, 밤거리를 지나는 1인칭 3D [영상](https://jinharang.github.io/k-skills-test_/bus/ride.mp4)(42초)입니다. 거리와 가게는 모두 지어낸 곳입니다. [코드](https://github.com/JinHarang/bus-ride)는 따로 있습니다. | `bus/` |
-| [서울 세 편](https://jinharang.github.io/k-skills-test_/#seoul) | 서울을 그린 3D 영상 세 편입니다. [종이로 펼쳐지는 서울](https://jinharang.github.io/k-skills-test_/seoul/popup.mp4)(46초), [까치의 비행](https://jinharang.github.io/k-skills-test_/seoul/magpie.mp4)(52초), [600년의 한 자리](https://jinharang.github.io/k-skills-test_/seoul/600years.mp4)(46초). 가게 이름은 지어냈고, 600년의 한 자리는 실제 지형과 역사를 바탕으로 한 연출입니다. [코드](https://github.com/JinHarang/seoul-films)는 따로 있습니다. | `seoul/` |
-| [서울의 하루](https://jinharang.github.io/k-skills-test_/#seoul-day) | "서울, 하루면 충분히 반한다." 궁궐의 아침에서 불꽃의 밤까지 이어지는 [영상](https://jinharang.github.io/k-skills-test_/seoul-day/day.mp4)(49초)입니다. 실제 사진에 움직임을 더했고, 등불과 불꽃은 연출입니다. [코드](https://github.com/JinHarang/seoul-movie)는 따로 있습니다. | `seoul-day/` |
+| [서울 이야기](https://jinharang.github.io/k-skills-test_/#seoul) | 서울을 그린 영상 네 편입니다. 실제 사진 속을 걷는 [서울의 하루](https://jinharang.github.io/k-skills-test_/seoul-day/day.mp4)(49초), [까치의 비행](https://jinharang.github.io/k-skills-test_/seoul/magpie.mp4)(52초), [종이로 펼쳐지는 서울](https://jinharang.github.io/k-skills-test_/seoul/popup.mp4)(46초), [600년의 한 자리](https://jinharang.github.io/k-skills-test_/seoul/600years.mp4)(46초). 가게 이름은 지어냈고, 등불과 불꽃, 600년 이야기는 연출입니다. [코드](https://github.com/JinHarang/seoul-films)는 따로 있습니다. | `seoul/`, `seoul-day/` |
 
 ### 다른 곳에 있는 것
 
@@ -73,8 +72,8 @@ k-skills-test_/
 ├─ mongle/                 몽글이 소개 영상과 장면 이미지 3장
 ├─ bus/                    창가 자리 영상과 장면 이미지 4장
 ├─ studio/                 몽글이 굿즈 광고 영상, 제작소 화면 이미지 3장
-├─ seoul/                  서울 영상 세 편과 장면 이미지 4장
-├─ seoul-day/              서울의 하루 영상과 장면 이미지 4장
+├─ seoul/                  서울 이야기의 3D 영상 세 편과 장면 이미지 4장
+├─ seoul-day/              서울 이야기의 서울의 하루 영상과 장면 이미지 4장
 ├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/), 텔레비전용 짧은 클립(clips/), 놀이터 예고편
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
@@ -92,7 +91,7 @@ k-skills-test_/
 | --- | --- |
 | `id`, `data-name` | 주소와 역 이름 (꼭 필요) |
 | `style="--bg: #dff2ff"` | 바탕색. 배경 풍경의 색도 여기서 만들어집니다. |
-| `data-land` | 배경 풍경: `hills` `market` `theater` `city` `fair` `desk` `street` `room` `night` `alps` `pond` `studio` `sky` |
+| `data-land` | 배경 풍경: `hills` `market` `theater` `city` `fair` `desk` `street` `room` `night` `alps` `pond` `studio` `sky` `hanok`(한옥 마을) `goods`(캐릭터샵 안) `window`(버스 창가) |
 | `data-scene` | 입체 장면. `frames`는 구역 안의 그림을 최대 4장까지 겹치지 않게 세웁니다. 전용 장면은 `stations.js`의 `SCENES`에 추가합니다. |
 | `data-line` | 그림책에 들어갈 짧은 설명. `\|`로 줄을 나눕니다. |
 | `data-build` | 섬에 놓을 건물 모양. 적지 않으면 집이 생깁니다. |
@@ -106,13 +105,13 @@ k-skills-test_/
 
 설치할 것은 없습니다. 이 폴더에서 `python -m http.server 8080`을 실행하고 http://localhost:8080 을 엽니다.
 
-`assets/island/`의 `island.js`, `stations.js`, `rider.js`, `kit.js`, `themes.js`를 고쳤을 때만 다시 묶습니다. 저장소에 남기지 않는 임시 폴더에 `three@0.188.0`과 `esbuild`를 설치하고, 그 폴더에서 실행합니다.
+`assets/island/`의 `island.js`, `stations.js`, `rider.js`, `kit.js`, `themes.js`, `places.js`를 고쳤을 때만 다시 묶습니다. 저장소에 남기지 않는 임시 폴더에 `three@0.188.0`과 `esbuild`를 설치하고, 그 폴더에서 실행합니다.
 
 ```text
 npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --alias:three=three --outfile=<저장소>/assets/island/island.min.js
 ```
 
-배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다. 누르면 도는 지구본의 그림(`globe-spin.webp`)은 `P.spinSheet()`로 굽습니다.
+배경의 나무, 집, 구름과 누르면 나오는 별, 물방울, 꽃, 물고기는 `assets/island/props.js`에 있는 조각을 구운 그림입니다. 고친 뒤에는 같은 임시 폴더에서 `--format=iife --global-name=P`로 묶어 빈 페이지에서 `await P.bake()`를 부르고, 돌려받은 그림을 `assets/land/이름.webp`로, 자리를 `assets/land/art.js`로 저장합니다. 누르면 도는 지구본의 그림(`globe-spin.webp`)은 `P.spinSheet()`로 굽습니다. 한옥, 굿즈, 버스 좌석의 모양은 `places.js`에 있습니다. 이름 뒤에 `-snow`가 붙은 그림은 눈 오는 테마(설날, 크리스마스)에서, `-bloom`은 벚꽃 테마에서 원래 그림 대신 저절로 나옵니다. `props.js`의 `DRESSED`에 이름을 더하면 두 모습이 함께 만들어집니다.
 
 새 테마는 `assets/theme.js`의 `LIST`(이름, 날짜, 색, 배경 소품)와 `assets/island/themes.js`의 `LOOKS`(섬의 장식, 전철의 모자)에 같은 이름으로 한 칸씩 더합니다. 모자 그림 `assets/land/hat-이름.webp`와 3D를 못 쓰는 브라우저용 `assets/still/island-이름.webp`도 필요합니다. 테마의 소품은 모두 이 저장소의 코드로 직접 만든 모양이라 외부 그림을 쓰지 않습니다. 역의 하늘색은 `skies`, 하늘에 뜨는 것은 `scene`, 역마다 하나씩 놓는 소품은 `spot`, 첫 화면의 뒤 풍경은 `back`에 적고, 새 그림은 `themes.js`의 `THEME_PROPS`에 더해 굽습니다.
 
@@ -133,8 +132,8 @@ npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --
 - 영상 여섯 편과 스미싱 예방 영상: 음악은 외부 음원 없이 직접 합성했습니다. 지도 영상과 스미싱 예방 영상의 지도는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) 데이터로 그렸습니다.
 - 첫 페이지의 3D 섬과 입체 장면: [three.js](https://threejs.org)([MIT](assets/island/LICENSE-three.txt))로 그렸습니다. 지붕, 나무, 전철 배치 코드는 [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 데모 코드를 고쳐 썼습니다([MIT](assets/island/LICENSE-Lemo-Opuscar.txt)). 원작의 영상, 그림, 음악, 문서는 쓰지 않았습니다.
 - 창가 자리: [three.js](https://threejs.org)와 [Remotion](https://www.remotion.dev)으로 만들었습니다. 3D 모델, 그림, 음악, 효과음은 외부 소재 없이 코드로 만들었습니다. 글꼴은 Jua, Do Hyeon, Black Han Sans, Gowun Batang, Nanum Pen Script (SIL OFL 1.1)입니다.
-- 서울 세 편: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 3D 모델, 그림, 음악, 효과음은 외부 소재 없이 코드로 만들었습니다. 까치의 비행의 지도 자료는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), 까치의 비행과 600년의 한 자리의 지형 고도는 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM 등 공개 고도 자료)입니다. 글꼴은 Black Han Sans, Gowun Batang (SIL OFL 1.1)입니다.
-- 서울의 하루: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 사진(Wikimedia Commons)과 음악·효과음(OpenGameArt)은 모두 CC0이고, 원작자는 [출처 목록](https://github.com/JinHarang/seoul-movie/blob/main/CREDITS.md)에 있습니다. 글꼴은 Noto Serif KR (SIL OFL 1.1)입니다.
+- 서울 이야기의 3D 영상 세 편: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 3D 모델, 그림, 음악, 효과음은 외부 소재 없이 코드로 만들었습니다. 까치의 비행의 지도 자료는 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), 까치의 비행과 600년의 한 자리의 지형 고도는 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, SRTM 등 공개 고도 자료)입니다. 글꼴은 Black Han Sans, Gowun Batang (SIL OFL 1.1)입니다.
+- 서울 이야기의 서울의 하루: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 사진(Wikimedia Commons)과 음악·효과음(OpenGameArt)은 모두 CC0이고, 원작자는 [출처 목록](https://github.com/JinHarang/seoul-films/blob/main/04-day/CREDITS.md)에 있습니다. 글꼴은 Noto Serif KR (SIL OFL 1.1)입니다.
 - 몽글이 굿즈 광고: [Remotion](https://www.remotion.dev)으로 만들었고, 상품 넘김 효과는 [Swiper](https://swiperjs.com)(MIT, Copyright (c) 2019 Vladimir Kharlampidi)의 코드를 고쳐 썼습니다.
 - 놀이터 예고편: [Remotion](https://www.remotion.dev)으로 만들었고, 배경의 햇살 무늬는 Remotion Elements의 Rotating Starburst를 고쳐 썼습니다. 음악은 외부 음원 없이 직접 합성했습니다. 글꼴은 Bagel Fat One, Noto Sans KR입니다.
 - 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.

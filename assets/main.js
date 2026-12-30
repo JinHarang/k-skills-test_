@@ -140,7 +140,7 @@ async function start() {
       fit(); new ResizeObserver(fit).observe(stage); paint(true);
       canvas.addEventListener('island-lost', () => flatIsland(true)); canvas.addEventListener('island-back', () => flatIsland(false));
     }, flatIsland),
-    part(window.stages, () => { need(); window.stages = kit.createStages(staged, { calm: calm.matches, onLost: () => flatScenes(true), onBack: () => flatScenes(false) }); dispatchEvent(new Event('stages')); }, flatScenes),
+    part(window.stages, () => { need(); window.stages = kit.createStages(staged, { dress: () => (Theme.look?.ice ? 'snow' : Theme.look?.deck || ''), calm: calm.matches, onLost: () => flatScenes(true), onBack: () => flatScenes(false) }); dispatchEvent(new Event('stages')); }, flatScenes),
     part(window.train, () => {
       need(); const track = document.createElement('canvas'); box.prepend(track);
       try { window.train = kit.createRider(track, { calm: calm.matches }); window.train.setTheme(Theme.name); } catch (e) { track.remove(); throw e; }

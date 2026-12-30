@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { INK, TAU, clamp, hash, box, cyl, ball, torus, gable, star, lamp, line, Kit, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM, sin, cos, PI } from './kit.js';
 import { LOOKS, put } from './themes.js';
+import { giwa } from './places.js';
 export * from './kit.js';
 
 /* ── 되풀이해서 쓰는 소품 ── */
@@ -111,6 +112,11 @@ export const BUILDINGS = {
     k.add(box(.56, 1.02, .08, .08), CREAM, { p: [.92, 1.02, .6], glow: true }); frog(k, 0, 1.0, .62, .5);
     for (const x of [-.85, .85]) k.add(cyl(.3, .3, .2, 18), INK, { p: [x, .3, .56], r: [PI / 2, 0, 0] }).add(cyl(.13, .13, .22, 12), WHITE, { p: [x, .3, .58], r: [PI / 2, 0, 0], edge: false });
     k.add(cyl(.05, .05, 2.2, 8), INK, { p: [-1.75, 1.1, .5], edge: false }).add(cyl(.34, .34, .1, 20), SUN, { p: [-1.75, 2.2, .5], r: [PI / 2, 0, 0] }).add(box(.3, .18, .06, .04), INK, { p: [-1.75, 2.2, .57], edge: false });
+  },
+  seoul: k => {   // 서울 이야기
+    k.add(box(3.2, .25, 1.9, .06), '#d9d4ea', { p: [0, .12, 0] }).add(box(2.5, 1.05, 1.2, .04), '#fff6e2', { p: [0, .75, 0] });
+    for (let i = 0; i < 4; i++) k.add(cyl(.08, .08, 1.05, 10), '#a5523c', { p: [-1.2 + i * .8, .75, .62] }); for (let i = 0; i < 3; i++) k.add(box(.5, .7, .06, .03), CREAM, { p: [-.8 + i * .8, .72, .62], glow: true }).add(box(.04, .7, .04, .01), '#8a4b34', { p: [-.8 + i * .8, .72, .67], edge: false }).add(box(.5, .04, .04, .01), '#8a4b34', { p: [-.8 + i * .8, .72, .67], edge: false });
+    k.add(box(2.8, .14, 1.5, .04), '#a5523c', { p: [0, 1.32, 0] }); giwa(k, 3.7, 2.4, .85, { p: [0, 1.42, 0], gap: .42 });
   },
   studio: k => {   // 제작소
     k.add(cyl(1.15, 1.15, .16, 32), LILAC, { p: [-.45, 1.35, -.35], r: [PI / 2 - .12, 0, 0], s: [1.15, 1, 1] });

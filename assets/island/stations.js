@@ -5,6 +5,8 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
+import { giwa, snowed, settled, jar, sonamu, chorong } from './places.js';
+import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
 
@@ -332,6 +334,28 @@ const SCENES = {
     } };
   },
 
+  /* 한옥 대청에 걸린 영상 네 편. 누르면 그 영상이 열린다. 까치와 갓 쓴 몽글이는 통 튀고 청사초롱은 흔들린다 */
+  seoul({ root, hit, clip, images, play, calm, dress }) {
+    const WOOD = '#a5523c', soft = { edge: false };
+    kit(root, k => {
+      plinth(k, 11.6, 5.6, '#f6ddb0', '#d9a878'); for (let i = 0; i < 4; i++) k.add(cyl(.5 - i * .04, .5 - i * .04, .08, 18), '#fff3dc', { p: [(i % 2) * .5 - .25, .03, 2.5 - i * .32], s: [1.3, 1, .5] });
+      k.add(box(8.9, .5, 3.5, .08), '#d9d4ea', { p: [0, .25, -.5] }).add(box(3, .26, .6, .06), '#c5bfdd', { p: [0, .13, 1.5] }).add(box(8.3, .16, 3, .04), '#c98a5e', { p: [0, .56, -.5] });
+      k.add(box(7.7, 4.5, 1.9, .06), '#fff6e2', { p: [0, 2.8, -.85] }); for (const x of [-3.75, 0, 3.75]) k.add(cyl(.2, .22, 4.55, 14), WOOD, { p: [x, 2.85, .35] });
+      k.add(box(7.7, .16, .22, .04), WOOD, { p: [0, 2.8, .2] }).add(box(8.5, .32, 2.7, .06), WOOD, { p: [0, 5.1, -.5] }).add(box(8.54, .12, 2.74, .03), GRASS, { p: [0, 5.26, -.5], ...soft });
+      jar(k, 4.75, 1.5, .8); jar(k, 5.2, .75, .62); jar(k, 4.15, 2.05, .5);
+    });
+    /* 지붕은 테마를 따라 눈이 쌓이거나 꽃이 내려앉는다. 처음 쓸 때 한 번만 만든다 */
+    const roof = k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6 }), tops = {}, top = { '': roof, snow: snowed(k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6, tile: '#e6edff' })), bloom: settled(roof, 'bloom', .62, 1.9) };
+    let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
+    const pine = kit(root, sonamu, [-5.15, 0, .2]); pine.scale.setScalar(.62);
+    images.slice(0, 4).forEach((im, i) => { const p = panel(root, clip(im, im.dataset.clip), 3.2, 1.8, { color: '#8a4b34', rim: .09, deep: .12 }); p.g.position.set(i % 2 ? 1.87 : -1.87, i < 2 ? 3.86 : 1.76, .3); hit(p.g, im.open || play, [3.35, 1.95, .4]); });
+    const lamps = [-4.55, 4.55].map((x, i) => { const g = kit(root, k => chorong(k, 1), [x, 5.45, 1.75]); let kick = 0; hit(g, () => { kick = 1; }, [1, 2.2, 1], [0, -1.1, 0]); return (dt, t) => { kick = max(0, kick - dt * .6); g.rotation.z = calm ? 0 : sin(t * 1.5 + i) * .07 + sin(t * 9) * .4 * kick; }; });
+    const bird = hopper(kit(root, magpie, [2.4, 7.72, -.5])); bird.g.rotation.y = -.5; hit(bird.g, () => bird.hop(), [1.5, 1.4, 1.2], [0, .6, 0]);
+    const doll = hopper(kit(root, k => { frog(k, 0, 0, 0, 1.05); k.add(cyl(.72, .72, .06, 26), INK, { p: [0, .98, 0] }).add(cyl(.3, .36, .5, 20), INK, { p: [0, 1.24, 0] }); }, [-3.1, 0, 2]));
+    const burst = confetti(root, [RED, BLUE, SUN, WHITE]); hit(doll.g, () => { doll.hop(); burst.fire(V(-3.1, 1.6, 2.1)); }, [1.4, 1.6, 1.2], [0, .7, 0]);
+    let wait = 3; return { cam: { w: 12.8, h: 11.2, y: 3.95, e: .15 }, light: ['#fff3e0', 2.35, '#fff6ea', 1.1], tick(dt, t) { wear(); if (!calm && (wait -= dt) < 0) { bird.hop(); wait = 5; } bird.tick(dt); doll.tick(dt); burst.tick(dt); lamps.forEach(f => f(dt, t)); } };
+  },
+
   /* 캐릭터 작업대. 누르면 동물과 색, 머리 장식이 바뀐다 */
   studio({ root, hit, tex, clip, images, play, calm }) {
     kit(root, k => {
@@ -389,7 +413,7 @@ const SCENES = {
 };
 
 /* ── 무대 관리 ── */
-export function createStages(list, { calm = false, onLost = () => {}, onBack = () => {} } = {}) {
+export function createStages(list, { dress = () => '', calm = false, onLost = () => {}, onBack = () => {} } = {}) {
   const handoff = 'OffscreenCanvas' in window && 'transferToImageBitmap' in OffscreenCanvas.prototype, view = handoff ? new OffscreenCanvas(2, 2) : document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas: view, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.setPixelRatio(1);
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), stages = []; let raf = 0, last = 0, bw = 0, bh = 0, dead = false, dpr = min(devicePixelRatio || 1, 2), slow = 0;
@@ -402,7 +426,7 @@ export function createStages(list, { calm = false, onLost = () => {}, onBack = (
     const def = SCENES[s.kind] || SCENES.frames, redraw = () => { s.dirty = true; kick(); };
     const tex = im => { let done; s.loads.push(new Promise(r => { done = r; })); return tune(loader.load(im.currentSrc || im.src, () => { redraw(); done(); }, undefined, done)); };
     const api = {
-      root, calm: s.still ?? calm, tex, section: s.section, images: s.images, reel: s.reel, play: s.play,
+      root, dress, calm: s.still ?? calm, tex, section: s.section, images: s.images, reel: s.reel, play: s.play,
       hit(g, act, size, p = [0, 0, 0], fixed) { const m = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ visible: false })); if (fixed) { m.position.set(g.position.x + p[0], p[1], g.position.z + p[2]); root.add(m); } else { m.position.set(...p); g.add(m); } m.userData.act = act; s.hits.push(m); },
       /* 그림을 먼저 보여 주고, 움직이는 클립이 준비되면 바꾼다 */
       clip(im, src, ratio) {
@@ -465,7 +489,7 @@ export function createStages(list, { calm = false, onLost = () => {}, onBack = (
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 400);
   const prepare = () => { const s = stages.find(s => !s.def); if (!s || dead) return; build(s); renderer.compileAsync(s.scene, s.camera).catch(() => {}).then(() => setTimeout(() => idle(prepare), 120)); };
   setTimeout(() => idle(prepare), 1200);
-  document.addEventListener('visibilitychange', kick);
+  document.addEventListener('visibilitychange', kick); addEventListener('scenery', kick);
   /* 그림책 책장에 넣을 장면 한 장. 새 역의 책장은 이걸로 저절로 만든다 */
   async function snap(id, w, h, steps = 90) {
     const s = stages.find(s => s.section.id === id); if (!s || dead) return null; if (!s.def) build(s); h ||= Math.round(w * s.def.cam.h / s.def.cam.w);
