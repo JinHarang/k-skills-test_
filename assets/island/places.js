@@ -3,7 +3,7 @@
  * 역의 입체 장면(stations.js)과 구운 배경 소품(props.js)이 함께 쓴다.
  */
 import * as THREE from 'three';
-import { line, Kit, box, cyl, ball, torus, star, frog, TAU, INK, WHITE, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, CREAM } from './island.js';
+import { line, Kit, box, cyl, ball, torus, star, gable, frog, TAU, INK, WHITE, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, CREAM } from './island.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n), F = { edge: false }, G = { edge: false, glow: true }, UPX = [PI / 2, 0, 0];
 const TILE = '#4a4580', RIDGE = '#3b3769', WOOD = '#a5523c', DARK = '#8a4b34', PLASTER = '#fff6e2', PAPER = '#ffe9a8', LEAF = '#57c99a', STONE = '#d9d4ea', CLAY = '#9a5542';
 
@@ -166,3 +166,58 @@ export const sketches = k => {
 };
 /* 붓통과 물감 */
 export const brushes = k => { put(k, pot(LILAC, .62), 0, 0, 0); for (const [a, c] of [[-.4, CORAL], [-.12, MINT], [.16, SUN], [.42, BLUE]]) brush(k, a * .7, .8, 0, a, c, 1.6); put(k, pot(PINK, .36), 1.15, 0, .45); put(k, pot(SUN, .34), -1.1, 0, .5); };
+
+/* ── 파리 비행 역 ── */
+const IRON = '#c07a4e', IRON2 = '#8a4b34', ROOF = '#5673d8', WALL = '#fff0d6', GOLD = '#f2b84b', BLOSSOM = ['#ffb3cf', '#ffc9de', '#ff9fc3'];
+/* 두 점을 잇는 막대 */
+const beam = (k, a, b, w, c, o = {}) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return k.add(new THREE.BoxGeometry(w, d.length(), w), c, { p: A.addScaledVector(d, .5).toArray(), r: [e.x, e.y, e.z], ...o }); };
+/* 네모난 뿔대. 에펠탑의 위쪽과 망사르드 지붕에 쓴다 */
+const taper = (w0, d0, w1, d1, h) => { const g = new THREE.BoxGeometry(1, h, 1).translate(0, h / 2, 0).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const up = p.getY(i) > h / 2; p.setX(i, p.getX(i) * (up ? w1 : w0)); p.setZ(i, p.getZ(i) * (up ? d1 : d0)); } g.computeVertexNormals(); return g; };
+/* 에펠탑. 높이 9, 바닥 너비 4쯤. 반짝이는 등을 달 자리도 함께 돌려준다 */
+export const eiffelHalf = y => 1.95 * Math.exp(-.33 * y) + .03;
+export const eiffel = k => {
+  const leg = y => .62 * Math.exp(-.2 * y);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    k.add(box(.95, .34, .95, .06), '#d9d4ea', { p: [sx * 1.62, .17, sz * 1.62] });
+    for (let i = 0; i < 6; i++) { const y0 = .3 + i * .56, y1 = y0 + .57, c = y => eiffelHalf(y) - leg(y) / 2, a = leg(y0), b = leg(y1), m = c(y1) - c(y0); const g = taper(a, a, b, b, y1 - y0), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const t = p.getY(j) / (y1 - y0); p.setX(j, p.getX(j) + sx * m * t); p.setZ(j, p.getZ(j) + sz * m * t); } k.add(g, IRON, { p: [sx * c(y0), y0, sz * c(y0)] });
+      if (sz > 0) for (const f of [-1, 1]) beam(k, [sx * c(y0) - f * a * .4, y0 + .04, eiffelHalf(y0) + .015], [sx * c(y1) + f * b * .4, y1 - .04, eiffelHalf(y1) + .015], .05, IRON2, F); }
+  }
+  for (let i = 0; i < 4; i++) k.add(torus(1, .09, PI, 26).rotateX(-.37).translate(0, 0, 1.44).rotateY(i * PI / 2), IRON2, { p: [0, .84, 0] });
+  for (const [y, w, h] of [[2, 2.35, .3], [3.72, 1.42, .26]]) k.add(box(w, h, w, .05), '#d99563', { p: [0, y, 0] }).add(box(w + .16, .08, w + .16, .03), GOLD, { p: [0, y + h / 2, 0], ...F });
+  for (let i = 0; i < 6; i++) { const y0 = 3.8 + i * .72, y1 = y0 + .73, a = eiffelHalf(y0) * 1.75, b = eiffelHalf(y1) * 1.75; k.add(taper(a, a, b, b, y1 - y0), IRON, { p: [0, y0, 0] }); for (const f of [-1, 1]) beam(k, [-f * a * .42, y0 + .03, a / 2 + .012], [f * b * .42, y1 - .03, b / 2 + .012], .04, IRON2, F); }
+  k.add(box(.52, .2, .52, .05), '#d99563', { p: [0, 8.16, 0] }).add(ball(.2, 14), IRON, { p: [0, 8.36, 0] }).add(cyl(.03, .05, .8, 8), IRON2, { p: [0, 8.86, 0] }).add(ball(.09, 10), SUN, { p: [0, 9.3, 0], ...G });
+};
+/* 분홍 줄무늬 열기구. (0, 0)이 바구니 바닥이다 */
+export const pinkballoon = (rider = true, c = PINK) => k => {
+  const pts = []; for (let i = 0; i <= 22; i++) { const t = i / 22, a = t * PI; pts.push(new THREE.Vector2(Math.max(.001, sin(a) * 1.5 * (1 - .16 * (1 - t) * (1 - t)) + (1 - t) ** 3 * .36), 3.35 - cos(a) * 1.65)); }
+  k.add(new THREE.LatheGeometry(pts, 32), WHITE, { s: [.99, 1, .99] });
+  for (let i = 0; i < 12; i++) k.add(new THREE.LatheGeometry(pts, 4, i * TAU / 12, TAU / 12), i % 2 ? WHITE : c, { ...F });
+  k.add(cyl(.42, .34, .24, 20), GOLD, { p: [0, 1.62, 0] }).add(torus(1.49, .05, TAU, 40), GOLD, { p: [0, 3.2, 0], r: UPX, ...F });
+  for (const x of [-.27, .27]) for (const z of [-.2, .2]) k.add(cyl(.018, .018, .86, 6), INK, { p: [x, 1.12, z], ...F });
+  if (rider) frog(k, 0, .5, 0, .5);
+  k.add(box(.78, .62, .62, .12), '#c98a5e', { p: [0, .33, 0] }).add(box(.86, .12, .7, .05), IRON2, { p: [0, .64, 0] });
+};
+/* 망사르드 지붕을 얹은 파리의 집. shop: 아래층 차양 색, bare: 위층 벽을 비운다(그림 액자 자리) */
+export const haus = ({ w = 3.2, d = 1.8, floors = 3, shop = PINK, wall = WALL, roof = ROOF, bare = false, fh = 1.02, door = true } = {}) => k => {
+  const H = 1.5 + floors * fh, n = Math.round(w / .95), at = i => (i - (n - 1) / 2) * (w - .5) / n;
+  k.add(box(w, H, d, .05), wall, { p: [0, H / 2, 0] }).add(box(w + .12, .14, d + .12, .04), WHITE, { p: [0, 1.5, 0] }).add(box(w + .24, .2, d + .24, .05), WHITE, { p: [0, H, 0] });
+  k.add(taper(w + .06, d + .06, w - .5, d - .5, 1.05), roof, { p: [0, H + .1, 0] }).add(box(w - .4, .12, d - .4, .04), '#3f55b0', { p: [0, H + 1.18, 0] });
+  for (let i = 0; i < n; i++) k.add(box(.46, .66, .34, .08), WHITE, { p: [at(i), H + .48, d / 2 - .08] }).add(box(.26, .4, .05, .02), SUN, { p: [at(i), H + .46, d / 2 + .1], ...G });
+  for (const x of [-w / 2 + .5, w / 2 - .5]) { k.add(box(.5, .5, .4, .04), '#ffd9b0', { p: [x, H + 1.42, 0] }); for (const e of [-.12, .12]) k.add(cyl(.07, .08, .2, 10), CORAL, { p: [x + e, H + 1.76, 0], ...F }); }
+  if (!bare) for (let f = 0; f < floors; f++) { const y = 1.5 + fh * (f + .52); for (let i = 0; i < n; i++) k.add(box(.44, .72, .06, .03), (i * 3 + f * 2) % 4 ? '#8fb6ee' : SUN, { p: [at(i), y, d / 2 + .01], ...F }).add(box(.04, .7, .04, .01), WHITE, { p: [at(i), y, d / 2 + .05], ...F }); if (f % 2 === 0) k.add(box(w - .3, .07, .3, .02), WHITE, { p: [0, y - .42, d / 2 + .12] }).add(box(w - .34, .04, .04, .01), RIDGE, { p: [0, y - .14, d / 2 + .25], ...F }); }
+  k.add(box(w - .4, .92, .06, .04), '#33407f', { p: [0, .56, d / 2 + .01], ...F }); if (door) k.add(box(w - 1.5, .66, .05, .04), CREAM, { p: [-.4, .6, d / 2 + .05], ...G }).add(box(.5, .84, .06, .04), IRON2, { p: [w / 2 - .62, .46, d / 2 + .05], ...F }); if (door) for (let i = 1; i < 4; i++) k.add(box(.05, .66, .05, .01), '#33407f', { p: [-.4 - (w - 1.5) / 2 + i * (w - 1.5) / 4, .6, d / 2 + .07], ...F });
+  const m = Math.round((w - .1) / .3), sw = (w - .1) / m; for (let i = 0; i < m; i++) k.add(box(sw, .1, .74, .02), i % 2 ? WHITE : shop, { p: [-(w - .1) / 2 + sw * (i + .5), 1.18, d / 2 + .32], r: [.42, 0, 0], edge: i % 2 === 0 });
+};
+/* 언덕 위의 사크레쾨르 성당 */
+export const sacre = k => {
+  const dome = (x, z, y, r, h) => { k.add(cyl(r, r, h, 24), WHITE, { p: [x, y + h / 2, z] }); for (let i = -1; i <= 1; i++) k.add(box(r * .3, h * .6, .06, .02), '#b9b2dc', { p: [x + sin(i * .7) * r, y + h * .5, z + cos(i * .7) * r], r: [0, i * .7, 0], ...F }); k.add(ball(r * 1.04, 24), '#fbf6ff', { p: [x, y + h, z], s: [1, 1.5, 1] }).add(cyl(r * .2, r * .24, r * .5, 12), WHITE, { p: [x, y + h + r * 1.6, z] }).add(ball(r * .2, 10), GOLD, { p: [x, y + h + r * 1.95, z], ...F }); };
+  k.add(box(5.2, 1.9, 2.6, .06), WHITE, { p: [0, .95, 0] }).add(box(5.5, .2, 2.9, .05), '#e4def2', { p: [0, 1.95, 0] });
+  dome(0, -.2, 2, 1.02, 1.3); dome(-1.95, 0, 2, .5, .75); dome(1.95, 0, 2, .5, .75);
+  k.add(box(2.6, 1.6, .5, .05), WHITE, { p: [0, .8, 1.45] }).add(gable(2.8, .7, .8), '#e4def2', { p: [0, 1.6, 1.45] });
+  for (const x of [-.8, 0, .8]) k.add(cyl(.27, .27, .1, 20), '#8f86c4', { p: [x, .85, 1.7], r: UPX, ...F }).add(box(.54, .85, .1, .02), '#8f86c4', { p: [x, .43, 1.7], ...F });
+};
+export const blossom = (s = 1) => k => { k.add(cyl(.09 * s, .15 * s, 1.2 * s, 10), IRON2, { p: [0, .6 * s, 0] }); for (const [x, y, z, r, i] of [[-.42, 1.45, 0, .5, 0], [.44, 1.5, .05, .52, 2], [0, 1.95, -.05, .62, 1], [.05, 1.4, .3, .44, 1]]) k.add(ball(r * s, 20), BLOSSOM[i], { p: [x * s, y * s, z * s] }); };
+/* 두 등이 달린 파리의 가로등 */
+export const parislamp = k => { k.add(cyl(.2, .28, .3, 16), RIDGE, { p: [0, .15, 0] }).add(cyl(.06, .08, 2.5, 10), RIDGE, { p: [0, 1.5, 0] }).add(box(1, .08, .08, .03), RIDGE, { p: [0, 2.55, 0] }); for (const x of [-.46, .46]) k.add(taper(.2, .2, .34, .34, .42), CREAM, { p: [x, 2.62, 0], glow: true }).add(cone(.25, .2, 4), RIDGE, { p: [x, 3.14, 0], r: [0, PI / 4, 0] }); k.add(ball(.1, 12), GOLD, { p: [0, 2.72, 0] }); };
+/* 센강의 유람선. 뱃머리는 오른쪽이다 */
+export const bateau = k => { const hull = new THREE.Shape([[-1.7, -.36], [1.1, -.36], [1.95, 0], [1.1, .36], [-1.7, .36]].map(q => new THREE.Vector2(...q))); k.add(new THREE.ExtrudeGeometry(hull, { depth: .36, bevelEnabled: false }).rotateX(-PI / 2), WHITE).add(box(3, .1, .8, .04), CORAL, { p: [-.3, .1, 0], ...F }).add(box(2.3, .5, .62, .1), '#8fd3f7', { p: [-.4, .6, 0] }).add(box(2.44, .1, .74, .04), WHITE, { p: [-.4, .88, 0] }); for (let i = 0; i < 5; i++) for (const z of [-.32, .32]) k.add(box(.3, .28, .04, .03), CREAM, { p: [-1.28 + i * .44, .6, z], ...G }); k.add(cyl(.03, .03, .6, 6), INK, { p: [1.2, .62, 0], ...F }).add(box(.4, .24, .03, .01), RED, { p: [1.42, .8, 0], ...F }).add(box(.14, .24, .035, .01), BLUE, { p: [1.29, .8, 0], ...F }).add(box(.13, .24, .036, .01), WHITE, { p: [1.42, .8, 0], ...F }); };
