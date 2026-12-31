@@ -22,7 +22,7 @@ const LAND = (() => {
   /* 테마를 고르면 나무, 덤불, 언덕, 풀, 소품 몇 가지를 철에 맞는 것으로 바꿔 놓는다. 값은 theme.js가 준다 */
   let look = null, seat = 0, here = '';   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
   const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes' }, LIKE = { goods: 'street', atelier: 'room', window: 'room', hanok: 'fair', paris: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
-  const art = (given, w = 1) => { const dressed = `${given}-${look?.ice ? 'snow' : look?.deck || look?.leaf}`, name = look?.swap[given] || (ART[dressed] ? dressed : given); const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
+  const art = (given, w = 1) => { const dressed = [look?.id, look?.ice ? 'snow' : look?.deck || look?.leaf].map(n => `${given}-${n}`).find(n => ART[n]), name = look?.swap[given] || dressed || given; const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
   const edge = (color, w, d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
   /* 하늘 쪽 그림은 구역 위에, 땅은 아래에 붙인다. 넓은 화면에서도 위가 잘리지 않는다 */
   const up = s => `<!--up-->${s}<!--/up-->`, top = s => `<!--top-->${s}<!--/top-->`;   // top은 땅보다 앞에 뜬 것
@@ -118,19 +118,19 @@ const LAND = (() => {
       + [[-6, 2], [262, 0], [560, 1], [838, 0], [1140, 2], [1424, 1]].map(([x, i]) => `<path d="M${x - 112} 566H${x + 118}L${x + 158} 546H${x + 60}Z" fill="${INK}" opacity=".16"/>` + item(`hanok${i}`, x, 562, .84, 'house')).join('')
       + lanterns(c) + item('sonamu', 62, 612, 1.06, 'sonamu') + item('jangdok', 1372, 668, .92, 'jars') + lit(look?.ice ? 'stonelamp-snow' : 'stonelamp', 712, 640, .74, glow(0, -106, 62)),
     /* 디지털 광고 거리. 네온빛이 번진 밤하늘에 광고 비행선이 뜨고, 전광판 건물의 불빛이 광장 바닥에 비친다 */
-    neon: c => up(`<path data-zone="night" d="M-40-20H1480V500H-40Z" fill="transparent"/>` + many(18, i => toy('star', (i * 173 + 40) % 1440, (i * 61 + 20) % 170, .3 + i % 3 * .16, art('star-white'))) + item('adblimp', 520, 72, .5, 'airship', 'drift'))
-      + `<defs><linearGradient id="neon-sky" x2="0" y2="1"><stop stop-color="#ff6fa5" stop-opacity="0"/><stop offset=".6" stop-color="#d65cc0" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a8b" stop-opacity=".95"/></linearGradient><linearGradient id="neon-beam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient><linearGradient id="neon-floor" x2="0" y2="1"><stop stop-color="#ff7fc0" stop-opacity=".5"/><stop offset="1" stop-color="#5fe0ff" stop-opacity="0"/></linearGradient></defs><path d="M-40 130H1480V446H-40Z" fill="url(#neon-sky)"/>`
-      + [[214, 90], [650, 560], [1204, 1330]].map(([x, t]) => `<path d="M${x - 8} 330L${t - 60} -20H${t + 60}L${x + 8} 330Z" fill="url(#neon-beam)"/>`).join('') + skyline({ ...c, bg: '#6a4fb8' }, 446, 1.5)
-      + layer(1, [['adtower1', 470, .5], ['adtower0', 880, .5], ['adtower2', 1062, .56], ['adtower2', 236, .6], ['adtower0', 706, .72], ['adtower0', 1206, .58], ['adtower0', 52, .84], ['adtower1', 1372, .82]].map(([n, x, s]) => item(n, x, 446, s, 'house')).join('')) + floor(c, 440)
+    neon: (c, n = NEON[look?.id] || NEON['']) => up(`<path data-zone="night" d="M-40-20H1480V500H-40Z" fill="transparent"/>` + many(18, i => toy('star', (i * 173 + 40) % 1440, (i * 61 + 20) % 170, .3 + i % 3 * .16, art('star-white'))) + item('adblimp', 520, 72, .5, 'airship', 'drift'))
+      + `<defs><linearGradient id="neon-sky" x2="0" y2="1"><stop stop-color="${n.sky[0]}" stop-opacity="0"/><stop offset=".6" stop-color="${n.sky[0]}" stop-opacity=".5"/><stop offset="1" stop-color="${n.sky[1]}" stop-opacity=".95"/></linearGradient><linearGradient id="neon-beam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient><linearGradient id="neon-floor" x2="0" y2="1"><stop stop-color="${n.tiles[0]}" stop-opacity=".5"/><stop offset="1" stop-color="${n.tiles[1]}" stop-opacity="0"/></linearGradient></defs><path d="M-40 130H1480V446H-40Z" fill="url(#neon-sky)"/>`
+      + [[214, 90], [650, 560], [1204, 1330]].map(([x, t]) => `<path d="M${x - 8} 330L${t - 60} -20H${t + 60}L${x + 8} 330Z" fill="url(#neon-beam)"/>`).join('') + skyline({ ...c, bg: n.city }, 446, 1.5)
+      + layer(1, [['adtower1', 470, .5], ['adtower0', 880, .5], ['adtower2', 1062, .56], ['adtower2', 236, .6], ['adtower0', 706, .72], ['adtower0', 1206, .58], ['adtower0', 52, .84], ['adtower1', 1372, .82]].map(([n, x, s]) => item(n, x, 446, s, 'house')).join('')) + floor({ ...c, ...n.floor }, 440)
       /* 켜진 바닥 타일. 원근선(floor)의 칸에 맞춘다 */
-      + [[-9, 0, '#ff6fa5'], [-7, 1, '#5fe0ff'], [-5, 0, '#ffd75e'], [-4, 1, '#ff6fa5'], [-2, 0, '#5fe0ff'], [0, 1, '#7dffb8'], [2, 0, '#ffd75e'], [4, 1, '#ff6fa5'], [6, 0, '#5fe0ff'], [7, 1, '#ffd75e'], [9, 0, '#7dffb8'], [-1, 2, '#ff6fa5'], [3, 2, '#5fe0ff'], [-4, 2, '#7dffb8']].map(([n, r, f]) => { const [a, b] = [[34, 92], [92, 190], [190, 360]][r], at = (k, d) => (720 + k * (66 + 104 * d / 360)).toFixed(1); return `<path d="M${at(n, a)} ${440 + a}H${at(n + 1, a)}L${at(n + 1, b)} ${440 + b}H${at(n, b)}Z" fill="${f}" opacity=".42"/>`; }).join('')
+      + [[-9, 0, 0], [-7, 1, 1], [-5, 0, 2], [-4, 1, 0], [-2, 0, 1], [0, 1, 3], [2, 0, 2], [4, 1, 0], [6, 0, 1], [7, 1, 2], [9, 0, 3], [-1, 2, 0], [3, 2, 1], [-4, 2, 3]].map(([q, r, f]) => { const [a, b] = [[34, 92], [92, 190], [190, 360]][r], at = (k, d) => (720 + k * (66 + 104 * d / 360)).toFixed(1); return `<path d="M${at(q, a)} ${440 + a}H${at(q + 1, a)}L${at(q + 1, b)} ${440 + b}H${at(q, b)}Z" fill="${n.tiles[f]}" opacity=".42"/>`; }).join('')
       + `<path d="M-40 446H1480V640H-40Z" fill="url(#neon-floor)"/>`
       + lit('adkiosk', 56, 706, .84, glow(0, -130, 124, '#8fe3ff')) + lit('adcube', 1376, 704, .92, glow(0, -112, 92, '#ff9ac4')) + item('adselfie', 638, 722, .6, 'mascot') + item('adtruck', 440, 728, .5, 'car', 'lefty'),
     /* 파리의 센강 가. 강 건너에 파란 지붕 집들이 늘어서고, 가운데 언덕 위에 사크레쾨르 성당이 보인다 */
     paris: c => layer(0, cloud(c, 430, 84, .8) + cloud(c, 1060, 60, .7) + item('parisballoon', 566, 196, .5, 'hotair', 'drift') + item('parisballoon', 1400, 226, .56, 'hotair', 'drift') + item('parisballoon', 34, 226, .56, 'hotair', 'drift')) + `<g opacity=".34">${many(22, i => `<g transform="translate(${i * 68 - 6} 462) scale(${i % 3 ? .5 : .54})">${art(`haus${i % 3}`)}</g>`)}</g>`
       + layer(1, item('butte', 716, 446, .76, 'tower'))
       + layer(1, STREET.map(([x, i]) => item(`haus${i}`, x, 464, .8, 'house')).join('') + many(13, i => i === 6 ? '' : item('blossom', i * 118 + 8, 466, i % 2 ? .5 : .56, 'pine')))
-      + `<path d="M-60 460H1500V480H-60Z" fill="#efe3d0"/><path data-zone="water" d="M-60 478H1500V556H-60Z" fill="${look?.ice ? '#b9dcf3' : '#7cc3f2'}"/><path d="M-60 460H1500M-60 479H1500" stroke="${INK}" stroke-width="3" opacity=".55"/>${many(16, i => `<path d="M${i * 96 + rnd(i) * 40 - 20} ${492 + (i % 3) * 13}h${34 + rnd(i + 8) * 40}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`)}`
+      + `<path d="M-60 460H1500V480H-60Z" fill="${mix(c.near, '#ffffff', .25)}"/><path data-zone="water" d="M-60 478H1500V556H-60Z" fill="${look?.water || '#7cc3f2'}"/><path d="M-60 460H1500M-60 479H1500" stroke="${INK}" stroke-width="3" opacity=".55"/>${many(16, i => `<path d="M${i * 96 + rnd(i) * 40 - 20} ${492 + (i % 3) * 13}h${34 + rnd(i + 8) * 40}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`)}`
       + item('bateau', 716, 522, .6, 'boat') + floor(c, 552)
       + [[34, 664, 1.5], [1408, 660, 1.5]].map(([x, y, s]) => item('blossom', x, y, s, 'pine')).join('') + lit('parislamp', 238, 700, 1.2, glow(0, -112, 74)),
     /* 몽글이 브랜드 제작소의 작업실. 벽에는 밑그림과 팔레트, 물감 선반이 걸리고 바닥에는 물감이 튀어 있다 */
@@ -159,6 +159,17 @@ const LAND = (() => {
   };
   /* 역마다의 색. near·mid·front는 땅, joint는 바닥 줄눈, town은 집, mound는 먼 언덕 */
   const GRASS = { near: '#7ddba4', mid: '#baf0c2', front: '#68d09a' };
+  /* 광고 거리의 테마별 빛. sky: 지평선의 노을 [위, 아래], city: 먼 도시, tiles: 켜진 바닥 타일. 하늘색은 theme.js의 neon이다 */
+  const NEON = {
+    '': { sky: ['#d65cc0', '#ff9a8b'], city: '#6a4fb8', floor: {}, tiles: ['#ff6fa5', '#5fe0ff', '#ffd75e', '#7dffb8'] },
+    newyear: { sky: ['#b35fb0', '#ffc65c'], city: '#6a4fa0', floor: { near: '#5f4fa6', front: '#4a3d8c', joint: '#8f79d6', hi: '#ffd98a' }, tiles: ['#ffb52e', '#ff8a78', '#ffe08a', '#8fd3f7'] },
+    seollal: { sky: ['#7fa6e8', '#e6eeff'], city: '#5673b8', floor: { near: '#dbe6f9', front: '#bfd0f0', joint: '#a3b8e2', hi: '#ffffff' }, tiles: ['#ff9d90', '#8fb4ff', '#ffe08a', '#ffffff'] },
+    spring: { sky: ['#f08fc4', '#ffd6e0'], city: '#a070c0', floor: { near: '#e3add2', front: '#cc90c4', joint: '#f3c9e0', hi: '#ffe3ed' }, tiles: ['#ff86b3', '#c9f0d2', '#fff0a8', '#ffffff'] },
+    summer: { sky: ['#45c4e0', '#ffd48a'], city: '#2f86b8', floor: { near: '#3f9fc0', front: '#2f86ab', joint: '#7accdf', hi: '#fff0c4' }, tiles: ['#ffe08a', '#7df0ea', '#ff9f80', '#ffffff'] },
+    chuseok: { sky: ['#e0705c', '#ffc46b'], city: '#8a4a70', floor: { near: '#b0704e', front: '#935540', joint: '#d99a68', hi: '#ffdf9a' }, tiles: ['#ffb84d', '#ff7f5c', '#ffe08a', '#d6e08a'] },
+    halloween: { sky: ['#7a3fa0', '#ff8a3d'], city: '#4b3080', floor: { near: '#4f3d88', front: '#3c2e6c', joint: '#765eb8', hi: '#9a80de' }, tiles: ['#ff9a3d', '#b7f08a', '#cdbdf7', '#ffb347'] },
+    christmas: { sky: ['#3f9f98', '#ffd9c4'], city: '#386f8c', floor: { near: '#e2edfa', front: '#c8daf1', joint: '#a9c0e2', hi: '#ffffff' }, tiles: ['#ff8a80', '#8fe0b8', '#ffe08a', '#ffffff'] },
+  };
   const THEME = {
     hills: { ...GRASS },
     market: { ...GRASS, grass: 'grass-lime', near: '#a3dd84', mid: '#d5f29b', front: '#8bd080', town: 'market' },
@@ -255,7 +266,7 @@ new ResizeObserver(([e]) => e.target.parentNode.style.setProperty('--yard', `${e
 function scenery(look = null, sky = '') {
   LAND.wear(look); let turn = 0;
   /* 테마에는 역의 하늘색이 따로 있다. 영사실과 눈 오는 날의 밤은 그대로 둔다 */
-  views.forEach((v, i) => { const own = look?.skies && i && !v.bg.match(/\d+/g).slice(0, 3).every(n => n < 150) ? look.skies[v.s.dataset.land === 'alps' ? 0 : turn++ % look.skies.length] : ''; v.now = own || v.bg; v.s.style.backgroundColor = own; own || v.inline ? v.s.style.setProperty('--bg', own || v.inline) : v.s.style.removeProperty('--bg'); });
+  views.forEach((v, i) => { const own = v.s.dataset.land === 'neon' ? look?.neon || '' : look?.skies && i && !v.bg.match(/\d+/g).slice(0, 3).every(n => n < 150) ? look.skies[v.s.dataset.land === 'alps' ? 0 : turn++ % look.skies.length] : ''; v.now = own || v.bg; v.s.style.backgroundColor = own; own || v.inline ? v.s.style.setProperty('--bg', own || v.inline) : v.s.style.removeProperty('--bg'); });
   views.forEach(({ s, now: bg, land }, i) => {
     const next = views[i + 1], kind = s.dataset.land;
     land.innerHTML = LAND.page(kind, i ? bg : sky || bg, i) + (i ? '' : LAND.backdrop() + LAND.isles()) + (next && i ? LAND.seam(next.now, kind, bg, next.s.dataset.land) : ''); land.soft = null;

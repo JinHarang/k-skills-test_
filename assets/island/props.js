@@ -441,6 +441,9 @@ for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['dolda
 /* 눈 쌓인 한옥. 얼음이 어는 테마(설날, 크리스마스)에서 이름 뒤에 -snow가 붙은 것으로 바뀐다 */
 for (const n of ['hanok0', 'hanok1', 'hanok2', 'doldam', 'jangdok', 'sonamu', 'stonelamp']) PROPS[`${n}-snow`] = [PLACE.snowed(PROPS[n][0]), { ...PROPS[n][1], ...(PROPS[n][1].haze && { haze: ['#dfe8fb', PROPS[n][1].haze[1]] }) }];
 /* 파리 거리. 눈이 쌓이고, 벚나무와 언덕은 여름에 푸르고 가을에 물들고 핼러윈에는 보랏빛이 된다 */
+/* 광고 거리와 파리의 집은 테마마다 색과 장식까지 갈아입는다. 이름 뒤에 테마 이름이 붙는다 */
+const RIMS = { adtower0: [5, 10.35, 1.8, .55, .17], adtower1: [7, 7.35, 1.8, .55, .17], haus0: [3.4, 4.86, 1.08], haus1: [4.6, 4.86, 1.08], haus2: [3.4, 4.86, 1.08], haus3: [2.3, 4.86, 1.08] }, NIGHTS = { newyear: '#5a4a9e', seollal: '#6f8fd0', spring: '#c98cc0', summer: '#3a93b5', chuseok: '#a8623f', halloween: '#3a2b66', christmas: '#5f8fb0' };
+for (const id in NIGHTS) for (const n of ['adtower0', 'adtower1', 'adtower2', 'adcube', 'adtruck', 'adblimp', 'haus0', 'haus1', 'haus2', 'haus3', 'parisballoon']) { const [make, o] = PROPS[n], rim = RIMS[n]; PROPS[`${n}-${id}`] = [PLACE.festive(make, id, rim && ((k, t) => PLACE.garland(k, t, ...rim)), !/blimp|balloon/.test(n), n === 'adcube' || n === 'adtruck' ? .5 : undefined, undefined, { adcube: .9, adtruck: .64, adtower0: .9, adtower1: .8, adtower2: .8 }[n]), n.startsWith('adtower') ? { ...o, haze: [NIGHTS[id], .12] } : o]; }
 for (const n of ['haus0', 'haus1', 'haus2', 'haus3']) PROPS[`${n}-snow`] = [PLACE.settled(PROPS[n][0], 'snow'), PROPS[n][1]];
 for (const n of ['blossom', 'butte']) for (const kind of ['leaf', 'autumn', 'violet', 'snow']) { const make = PLACE.seasoned(PROPS[n][0], kind); PROPS[`${n}-${kind}`] = [kind === 'snow' && n === 'butte' ? PLACE.settled(make, 'snow') : make, PROPS[n][1]]; }
 Object.assign(PROPS, THEME_PROPS);

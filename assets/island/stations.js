@@ -5,7 +5,7 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
-import { giwa, snowed, settled, seasoned, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau } from './places.js';
+import { giwa, snowed, settled, seasoned, festive, garland, mark, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau } from './places.js';
 import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
@@ -394,7 +394,7 @@ const SCENES = {
 
   /* 디지털 광고 전광판. 크기가 다른 전광판이 한 벽을 이루고, 입체 아이콘이 화면 밖으로 떠오른다 */
   /* 에펠탑을 가운데 둔 센강 가의 파리. 열기구가 탑 둘레를 돌고, 건물 벽의 액자에서 장면이 움직인다 */
-  paris({ root, hit, clip, images, play, calm, dress }) {
+  paris({ root, hit, clip, images, play, calm, dress, theme }) {
     const STONE = '#eadfce', Z = -1.5, soft = { edge: false };
     kit(root, k => {
       k.add(box(13.8, .55, 5, .08), STONE, { p: [0, -.275, -.9] }).add(box(13.9, .14, .34, .04), WHITE, { p: [0, .02, 1.5] }); for (let i = 0; i < 9; i++) k.add(box(.05, .02, 4.6, .01), '#d5c8b6', { p: [-5.6 + i * 1.4, .005, -.9], ...soft }); for (const z of [-1.9, -.4, .8]) k.add(box(13.4, .02, .05, .01), '#d5c8b6', { p: [0, .005, z], ...soft });
@@ -402,8 +402,9 @@ const SCENES = {
       for (let i = 0; i < 9; i++) k.add(box(.7 + hash(i) * .6, .03, .07, .01), '#d4f0ff', { p: [-5.9 + i * 1.45 + hash(i + 4) * .5, -.39, 2 + hash(i + 9) * 1.3], ...soft });
     });
     /* 집과 나무는 테마의 철에 맞춰 갈아입는다. 처음 입을 때 한 번만 만든다 */
-    const sets = {}, clothe = now => { const cold = now === 'snow', kind = now === 'bloom' ? '' : now, home = (x, shop) => { const h = haus({ w: 4, d: 1.9, floors: 2, fh: 2.12, bare: true, shop }); return kit(root, cold ? settled(h, 'snow') : h, [x, 0, Z]); }; return [home(-4.55, PINK), home(4.55, '#6fa0f0'), ...[[-2.2, .2, .82], [2.2, .2, .82], [-6.35, .7, .7], [6.35, .7, .7]].map(([x, z, s]) => kit(root, seasoned(blossom(s), kind), [x, 0, z]))]; };
-    let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; sets[now] ||= clothe(now); for (const n in sets) sets[n].forEach(g => { g.visible = n === now; }); }; wear();
+    const air = new THREE.Group(); root.add(air);
+    const sets = {}, clothe = id => { const now = dress(), kind = now === 'bloom' ? '' : now, home = (x, shop) => kit(root, festive(haus({ w: 4, d: 1.9, floors: 2, fh: 2.12, bare: true, shop }), id, (k, t) => garland(k, t, 4.1, 5.92, 1.16, .2, .085)), [x, 0, Z]); return [kit(air, festive(pinkballoon(), id, null, false)), home(-4.55, PINK), home(4.55, '#6fa0f0'), ...[[-2.2, .2, .82], [2.2, .2, .82], [-6.35, .7, .7], [6.35, .7, .7]].map(([x, z, s]) => kit(root, seasoned(blossom(s), kind), [x, 0, z]))]; };
+    let worn = null; const wear = () => { const now = theme(); if (now === worn) return; worn = now; sets[now] ||= clothe(now); for (const n in sets) sets[n].forEach(g => { g.visible = n === now; }); }; wear();
     const tower = hopper(kit(root, eiffel, [0, 0, Z + .1]));
     for (const x of [-3, 3]) kit(root, parislamp, [x, 0, 1.1]).scale.setScalar(.56);
     /* 카페 앞의 둥근 탁자와 의자 */
@@ -416,7 +417,7 @@ const SCENES = {
     const burst = [0, 1, 2].map(i => confetti(root, [[SUN, WHITE, PINK], [BLUE, WHITE, RED], [PINK, SUN, LILAC]][i]));
     hit(tower.g, () => { flash = 1; burst[0].fire(V(0, 8.6, Z)); burst[1].fire(V(-1.7, 7.4, Z)); burst[2].fire(V(1.7, 7.4, Z)); }, [2.4, 9, 2.4], [0, 4.5, 0]);
     /* 열기구는 탑 둘레를 돌며 오르내린다. 누르면 훌쩍 솟는다 */
-    const air = kit(root, pinkballoon()); air.scale.setScalar(.74); let lift = 0; hit(air, () => { lift = 1; }, [3, 5, 3], [0, 2.4, 0]);
+    air.scale.setScalar(.74); let lift = 0; hit(air, () => { lift = 1; }, [3, 5, 3], [0, 2.4, 0]);
     const far = kit(root, pinkballoon(false, BLUE), [4.6, 8.6, -3.2]); far.scale.setScalar(.36);
     const ship = kit(root, bateau, [0, -.42, 2.6]); let rush = 0; hit(ship, () => { rush = 1; }, [3.8, 1.4, 1.2], [0, .5, 0]);
     const doll = hopper(kit(root, k => { frog(k, 0, 0, 0, .95); k.add(ball(.5, 20), RED, { p: [.06, .98, 0], r: [0, 0, -.16], s: [1.15, .42, 1.1] }).add(cyl(.03, .03, .16, 6), INK, { p: [.1, 1.2, 0], ...soft }).add(torus(.42, .1, TAU, 24), BLUE, { p: [0, .16, .02], r: [PI / 2, 0, 0], s: [1.1, 1, 1] }); }, [.95, 0, 1])); hit(doll.g, () => { doll.hop(); burst[1].fire(V(.95, 1.4, 1.1)); }, [1.3, 1.5, 1.2], [0, .6, 0]);
@@ -427,22 +428,23 @@ const SCENES = {
       if (!calm && (wait -= dt) < 0) { doll.hop(); wait = 5; } doll.tick(dt); tower.tick(dt); burst.forEach(b => b.tick(dt));
     } };
   },
-  billboard({ root, hit, clip, reel, sign, calm }) {
+  billboard({ root, hit, clip, reel, sign, calm, theme }) {
     /* shortcut: 여섯 편까지 건다. 더 늘면 자리를 더한다 */
     const CELLS = [[-3.25, 4.55, 5.3, 2.98], [-4.63, 1.82, 2.54, 1.43], [4.75, 3.67, 2.66, 4.73], [1.2, 2.42, 2.64, 2.64], [1.2, 5.3, 2.64, 1.49], [-1.87, 1.82, 2.54, 1.43]], GLOW = ['#5fe0ff', SUN, '#ff6fa5', '#7dffb8', CORAL, LILAC];
     const UP = 1.75;   // 1층 높이만큼 전광판을 올린다
     /* 배경의 건물(places.js의 adtower)과 같은 색, 같은 지붕 테두리로 지은 건물. 받침 없이 거리에 바로 선다 */
-    kit(root, k => {
+    const hall = k => {
       k.add(box(14.3, .22, 3.4, .1), '#a79df0', { p: [0, .02, .2] }).add(box(13.3, 9, 1.8, .14), '#6a5fc4', { p: [0, 4.5, -1.3] }).add(box(13.9, .42, 2.3, .1), LILAC, { p: [0, 9.05, -1.3] }).add(box(13, 5.9, .5, .2), '#2f2b63', { p: [0, 3.68 + UP, -.3] });
       for (const e of [-1, 1]) for (let i = 0; i < 6; i++) k.add(box(.62, .92, .08, .04), (i * 3 + e) % 4 ? SUN : '#8f86dd', { p: [e * (1.85 + i * .84), 1.35, -.38], edge: false, glow: true });
       k.add(box(1.9, 1.75, .16, .06), '#3b3769', { p: [0, .98, -.36] }); for (const e of [-1, 1]) k.add(box(.76, 1.42, .06, .04), '#8fe3ff', { p: [e * .42, .92, -.26], edge: false, glow: true }); k.add(box(2.7, .26, .95, .1), '#ff6fa5', { p: [0, 2.02, .02] });
       for (const x of [-5, -3.6, 3.6, 5]) k.add(cyl(.06, .06, .9, 8), INK, { p: [x, 9.5, -.2], r: [.7, 0, 0] }).add(cyl(.17, .3, .42, 16), WHITE, { p: [x, 9.75, .2], r: [-.7, 0, 0] });
       k.add(box(5.4, 1.15, .4, .3), '#ff6fa5', { p: [0, 9.75, -.7] });
-    });
+    };
+    const halls = {}, build = id => kit(root, festive(hall, id, (k, t) => garland(k, t, 13.7, 8.98, -.05, .34, .12), true, .4, 1.5, .8));
     /* 전광판 불빛이 바닥에 번진다 */
     const spill = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), sx = spill.getContext('2d'), sg = sx.createRadialGradient(64, 64, 4, 64, 64, 64); sg.addColorStop(0, '#fff'); sg.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128); const soft = new THREE.CanvasTexture(spill);
     const pools = [[-3.6, '#5fe0ff'], [1.2, '#7dffb8'], [5, '#ff6fa5']].map(([x, c]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.4), new THREE.MeshBasicMaterial({ map: soft, color: c, transparent: true, opacity: .4, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x * .86, -.1, 2.4); root.add(m); return m.material; });
-    const name = new THREE.Mesh(new THREE.PlaneGeometry(4.8, .96), new THREE.MeshBasicMaterial({ map: sign('DIGITAL AD', 800, 160, '#ffffff', 124), transparent: true })); name.position.set(0, 9.75, -.48); root.add(name);
+    const name = new THREE.Mesh(new THREE.PlaneGeometry(4.8, .96), new THREE.MeshBasicMaterial({ map: sign('DIGITAL AD', 800, 160, '#ffffff', 124), transparent: true, depthTest: false })); name.position.set(0, 9.75, -.48); root.add(name);
     const sets = reel.slice(0, CELLS.length).map((item, i) => {
       const [x, y, w, h] = CELLS[i], g = new THREE.Group(); g.position.set(x, y + UP, .02); root.add(g);
       const rim = new THREE.Mesh(box(w + .16, h + .16, .12, .05), new THREE.MeshBasicMaterial({ color: GLOW[i] })), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: clip(item.poster, item.clip, w / h) })); face.position.z = .075; g.add(rim, face);
@@ -450,10 +452,12 @@ const SCENES = {
     });
     /* 전광판에서 튀어나온 아이콘: 재생, 하트, 별 */
     const heart = k => { for (const e of [-1, 1]) k.add(ball(.36, 20), CORAL, { p: [e * .27, .16, 0], s: [1, 1, .6] }); k.add(new THREE.ConeGeometry(.56, .8, 24), CORAL, { p: [0, -.34, 0], r: [PI, 0, 0], s: [1, 1, .55] }); };
-    const icons = [[k => k.add(cyl(.62, .62, .26, 30), WHITE, { r: [PI / 2, 0, 0] }).add(cyl(.34, .34, .14, 3), '#ff6fa5', { p: [.05, 0, .16], r: [PI / 2, PI / 2, 0], edge: false }), -.62, 5.75 + UP], [heart, 6.1, 1.7 + UP], [k => k.add(star(.62, .24), SUN), -5.95, 5.95 + UP]].map(([make, x, y]) => { const g = new THREE.Group(); g.position.set(x, y, .95); root.add(g); const h = hopper(kit(g, make)); hit(g, () => h.hop(), [1.2, 1.2, .8]); return { ...h, g, y }; });
+    const icons = [[k => k.add(cyl(.62, .62, .26, 30), WHITE, { r: [PI / 2, 0, 0] }).add(cyl(.34, .34, .14, 3), '#ff6fa5', { p: [.05, 0, .16], r: [PI / 2, PI / 2, 0], edge: false }), -.62, 5.75 + UP], [heart, 6.1, 1.7 + UP], [() => {}, -5.95, 5.95 + UP]].map(([make, x, y]) => { const g = new THREE.Group(); g.position.set(x, y, .95); root.add(g); const h = hopper(kit(g, make)); hit(g, () => h.hop(), [1.2, 1.2, .8]); return { ...h, g, y }; });
     const doll = hopper(kit(root, k => frog(k, 0, 0, 0, 1), [-3.3, .13, .95])), pal = hopper(kit(root, k => { k.add(cyl(.5, .5, .1, 24), WHITE, { p: [0, .05, 0] }).add(box(1.1, 1.5, .16, .1), WHITE, { p: [0, .85, 0], r: [-.12, 0, 0] }).add(box(.86, 1.2, .05, .04), '#5fe0ff', { p: [0, .86, .1], r: [-.12, 0, 0], edge: false }).add(star(.26, .06), SUN, { p: [0, .9, .16], r: [-.12, 0, 0], edge: false }); }, [3.4, .13, .95]));
+    /* 건물과 왼쪽 위 아이콘은 테마를 따라 갈아입는다. 처음 입을 때 한 번만 만든다 */
+    const badges = {}; let worn = null; const wear = () => { const now = theme(); if (now === worn) return; worn = now; halls[now] ||= build(now); badges[now] ||= kit(icons[2].g, now ? mark(now, .82) : k => k.add(star(.62, .24), SUN)); for (const n in halls) halls[n].visible = badges[n].visible = n === now; }; wear();
     hit(doll.g, () => doll.hop(), [1.2, 1.3, 1.2], [0, .6, 0]); hit(pal.g, () => pal.hop(), [1.2, 1.7, .8], [0, .8, 0]); const pop = [...icons, doll], base = GLOW.map(c => new THREE.Color(c));
-    return { flush: true, light: ['#fff6ff', 2.5, '#ded8ff', 1.25], cam: { w: 14.8, h: 11.7, y: 4.75, e: .08 }, tick(dt, t) { [...icons, doll, pal].forEach(h => h.tick(dt)); if (calm) return; icons.forEach((h, i) => { h.g.position.y = h.y + sin(t * 1.6 + i * 2) * .12; h.g.rotation.y = sin(t * .9 + i) * .45; }); sets.forEach((m, i) => m.color.copy(base[i]).lerp(WHITE_C, .25 + .25 * sin(t * 2.4 + i * 1.1))); pools.forEach((m, i) => { m.opacity = .36 + .08 * sin(t * 1.8 + i * 2); }); } };
+    return { flush: true, light: ['#fff6ff', 2.5, '#ded8ff', 1.25], cam: { w: 14.8, h: 11.7, y: 4.75, e: .08 }, tick(dt, t) { wear(); [...icons, doll, pal].forEach(h => h.tick(dt)); if (calm) return; icons.forEach((h, i) => { h.g.position.y = h.y + sin(t * 1.6 + i * 2) * .12; h.g.rotation.y = sin(t * .9 + i) * .45; }); sets.forEach((m, i) => m.color.copy(base[i]).lerp(WHITE_C, .25 + .25 * sin(t * 2.4 + i * 1.1))); pools.forEach((m, i) => { m.opacity = .36 + .08 * sin(t * 1.8 + i * 2); }); } };
   },
 
   /* 새 작품의 기본 장면: 그 구역의 그림을 나란히 세운다. 그림이 없으면 언덕과 표지판을 보여 준다 */
@@ -467,7 +471,7 @@ const SCENES = {
 };
 
 /* ── 무대 관리 ── */
-export function createStages(list, { dress = () => '', calm = false, onLost = () => {}, onBack = () => {} } = {}) {
+export function createStages(list, { dress = () => '', theme = () => '', calm = false, onLost = () => {}, onBack = () => {} } = {}) {
   const handoff = 'OffscreenCanvas' in window && 'transferToImageBitmap' in OffscreenCanvas.prototype, view = handoff ? new OffscreenCanvas(2, 2) : document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas: view, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.setPixelRatio(1);
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), stages = []; let raf = 0, last = 0, bw = 0, bh = 0, dead = false, dpr = min(devicePixelRatio || 1, 2), slow = 0;
@@ -480,7 +484,7 @@ export function createStages(list, { dress = () => '', calm = false, onLost = ()
     const def = SCENES[s.kind] || SCENES.frames, redraw = () => { s.dirty = true; kick(); };
     const tex = im => { let done; s.loads.push(new Promise(r => { done = r; })); return tune(loader.load(im.currentSrc || im.src, () => { redraw(); done(); }, undefined, done)); };
     const api = {
-      root, dress, calm: s.still ?? calm, tex, section: s.section, images: s.images, reel: s.reel, play: s.play,
+      root, dress, theme, calm: s.still ?? calm, tex, section: s.section, images: s.images, reel: s.reel, play: s.play,
       hit(g, act, size, p = [0, 0, 0], fixed) { const m = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ visible: false })); if (fixed) { m.position.set(g.position.x + p[0], p[1], g.position.z + p[2]); root.add(m); } else { m.position.set(...p); g.add(m); } m.userData.act = act; s.hits.push(m); },
       /* 그림을 먼저 보여 주고, 움직이는 클립이 준비되면 바꾼다 */
       clip(im, src, ratio) {
