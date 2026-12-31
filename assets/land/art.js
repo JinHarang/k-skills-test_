@@ -501,7 +501,7 @@ const ART = {
   "mosque":[-183.4,-298.8,366.8,310.8],
   "bigben":[-68.7,-475.1,368.4,483.4],
   "citybridge":[-224,-377.5,447.5,383],
-  "eiffeltower":[-87.2,-376.1,174.4,384.4],
+  "eiffeltower":[-138.4,-433.3,276.9,444.3],
   "worldsign":[-80.2,-219.6,247.9,223.9],
   "pagoda-newyear":[-127.2,-348.1,250.4,357.9],
   "pagoda-seollal":[-127.2,-348.1,250.4,357.9],
@@ -552,11 +552,11 @@ const ART = {
   "citybridge-chuseok":[-224,-377.5,447.5,383],
   "citybridge-halloween":[-224,-377.5,447.5,383],
   "citybridge-christmas":[-224,-377.5,447.5,383],
-  "eiffeltower-newyear":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-seollal":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-spring":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-summer":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-chuseok":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-halloween":[-87.2,-376.1,174.4,384.4],
-  "eiffeltower-christmas":[-87.2,-376.1,174.4,384.4]
+  "eiffeltower-newyear":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-seollal":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-spring":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-summer":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-chuseok":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-halloween":[-138.4,-433.3,276.9,444.3],
+  "eiffeltower-christmas":[-138.4,-433.3,276.9,444.3]
 };

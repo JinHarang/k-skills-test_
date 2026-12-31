@@ -177,3 +177,26 @@ export const citybridge = k => {
   const Y = x => { const a = abs(x); return a < 2.75 ? 2.9 + 3.4 * (a / 2.75) ** 2 : 6.3 - 3.8 * ((a - 2.75) / 2.75) ** .85; };
   for (const z of [-.72, .74]) for (let i = 0; i < 44; i++) { const a = -5.5 + i * .25, b = a + .25; beam(k, [a, Y(a), z], [b, Y(b), z], .085, N, F); if (z > 0 && Y(a) > 2.5) beam(k, [a, 2.4, z], [a, Y(a), z], .024, N, F); if (z > 0 && i % 3 === 0) k.add(ball(.07, 8), SUN, { p: [a, Y(a) + .07, z + .04], ...G }); }
 };
+
+/* ── 파리: 에펠탑 ── */
+/* 어두운 속살 위에 밝은 철골을 얹어, 작게 보여도 격자가 읽힌다. 파리 비행 역의 탑(places.js)과는 따로 둔다 */
+export const eiffeltower = k => {
+  const I = '#d99566', L = '#f0b98c', D = '#9a5a41', half = y => 2.15 * Math.exp(-.36 * y) + .13;
+  /* y0에서 y1까지 한 칸. 앞면에 X자 살과 가로대를 댄다. c는 가운데 자리, w는 반너비 */
+  const bay = (at0, at1, w0, w1, y0, y1, t) => { const h = y1 - y0, g = taper(w0 * 1.8, w0 * 1.8, w1 * 1.8, w1 * 1.8, h), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = p.getY(i) / h; p.setX(i, p.getX(i) + at0[0] + (at1[0] - at0[0]) * v); p.setZ(i, p.getZ(i) + at0[1] + (at1[1] - at0[1]) * v); } g.computeVertexNormals(); k.add(g, D, { p: [0, y0, 0], ...F });
+    const P = (a, b, v) => [at0[0] + (at1[0] - at0[0]) * v + a * (w0 + (w1 - w0) * v), y0 + h * v, at0[1] + (at1[1] - at0[1]) * v + b * (w0 + (w1 - w0) * v)];
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) beam(k, P(a, b, 0), P(a, b, 1), t, I);
+    for (const [a, b, c, d] of [[-1, 1, 1, 1], [1, 1, 1, -1], [-1, -1, -1, 1]]) { beam(k, P(a, b, .02), P(c, d, .98), t * .5, L, F); beam(k, P(c, d, .02), P(a, b, .98), t * .5, L, F); beam(k, P(a, b, 1), P(c, d, 1), t * .62, I, F); } };
+  const legs = (y0, y1, n, q0, q1) => { for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < n; i++) { const u = y0 + (y1 - y0) * i / n, v = y0 + (y1 - y0) * (i + 1) / n, r = y => q0 + (q1 - q0) * (y - y0) / (y1 - y0), c = y => half(y) - r(y); bay([a * c(u), b * c(u)], [a * c(v), b * c(v)], r(u), r(v), u, v, .1); } };
+  /* 난간과 작은 아치를 두른 전망대 */
+  const deck = (y, w, h, n) => { k.add(box(w * 2, h, w * 2, .02), I, { p: [0, y, 0] }).add(box(w * 2 + .16, .08, w * 2 + .16, .02), L, { p: [0, y + h / 2, 0] }).add(box(w * 2 + .1, .06, w * 2 + .1, .01), L, { p: [0, y - h / 2, 0], ...F }); four(k, q => { for (let i = 0; i < n; i++) { const x = (i + .5) / n * 2 * w - w; q.add(point(w * 1.5 / n, h * .72, .04), D, { p: [x, y - h * .4, w], ...F }); if (i % 2 === 0) q.add(point(w * .9 / n, h * .52, .04), '#ffdf8a', { p: [x, y - h * .36, w + .015], ...G }); } q.add(box(w * 2 + .14, .04, .04, .01), L, { p: [0, y + h / 2 + .24, w + .06], ...F }); for (let i = 0; i <= n; i++) q.add(box(.035, .24, .035, .005), I, { p: [(i / n * 2 - 1) * (w + .05), y + h / 2 + .13, w + .06], ...F }); }); };
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { const c = half(.45) - .42; k.add(box(1.25, .22, 1.25, .03), '#cfc6e2', { p: [a * c, .11, b * c] }).add(box(1.05, .26, 1.05, .03), '#ece6f5', { p: [a * c, .34, b * c] }); }
+  legs(.45, 2.3, 4, .42, .3); legs(2.72, 4.35, 4, .27, .17);
+  /* 다리 사이의 둥근 아치 */
+  { const z = half(1.5) - .02, A = (r, t) => [cos(t) * r, .62 + sin(t) * r * 1.12, z]; for (let i = 0; i < 20; i++) { const a = PI * i / 20, b = PI * (i + 1) / 20; beam(k, A(1.12, a), A(1.12, b), .085, I); beam(k, A(1.36, a), A(1.36, b), .06, I, F); beam(k, A(1.12, a), A(1.36, b), .032, L, F); beam(k, A(1.36, a), A(1.12, b), .032, L, F); } }
+  deck(2.5, half(2.5) + .16, .4, 11); deck(4.52, half(4.52) + .13, .32, 7);
+  for (let i = 0; i < 13; i++) { const y = 4.7 + 4.3 * (1 - (1 - i / 13) ** 1.12), v = 4.7 + 4.3 * (1 - (1 - (i + 1) / 13) ** 1.12); bay([0, 0], [0, 0], half(y) * .92, half(v) * .92, y, v, .075); }
+  k.add(box(.62, .1, .62, .02), L, { p: [0, 9.04, 0] }).add(box(.46, .32, .46, .03), I, { p: [0, 9.24, 0] }).add(box(.66, .08, .66, .02), L, { p: [0, 9.42, 0] }).add(cyl(.17, .2, .26, 12), I, { p: [0, 9.58, 0] }).add(ball(.18, 14), L, { p: [0, 9.72, 0] }).add(cyl(.025, .05, .95, 8), D, { p: [0, 10.25, 0] }).add(ball(.07, 10), SUN, { p: [0, 10.75, 0], ...G }); four(k, q => q.add(box(.3, .14, .03, .01), '#ffdf8a', { p: [0, 9.25, .235], ...G }));
+  /* 샹드마르스의 나무 */
+  tree(k, -2.75, 1.5, .85); tree(k, 2.8, 1.5, .78); shrub(k, -1.95, 2.5, .62); shrub(k, 2, 2.5, .62); shrub(k, -.55, 1.7, .5); shrub(k, .6, 1.7, .5);
+};
