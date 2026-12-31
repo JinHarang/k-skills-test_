@@ -218,6 +218,23 @@ export const haus = ({ w = 3.2, d = 1.8, floors = 3, shop = PINK, wall = WALL, r
   k.add(box(w - .4, .92, .06, .04), '#33407f', { p: [0, .56, d / 2 + .01], ...F }); if (door) k.add(box(w - 1.5, .66, .05, .04), CREAM, { p: [-.4, .6, d / 2 + .05], ...G }).add(box(.5, .84, .06, .04), IRON2, { p: [w / 2 - .62, .46, d / 2 + .05], ...F }); if (door) for (let i = 1; i < 4; i++) k.add(box(.05, .66, .05, .01), '#33407f', { p: [-.4 - (w - 1.5) / 2 + i * (w - 1.5) / 4, .6, d / 2 + .07], ...F });
   const m = Math.round((w - .1) / .3), sw = (w - .1) / m; for (let i = 0; i < m; i++) k.add(box(sw, .1, .74, .02), i % 2 ? WHITE : shop, { p: [-(w - .1) / 2 + sw * (i + .5), 1.18, d / 2 + .32], r: [.42, 0, 0], edge: i % 2 === 0 });
 };
+/* 배경 거리의 집. 옆집과 벽을 맞대고 처마 높이가 같아 한 줄로 이어진다. dome: 거리 끝의 둥근 모서리 집 */
+export const immeuble = ({ n = 3, wall = '#ffeed3', shop = '#5b78c8', awn = PINK, dome = false } = {}) => k => {
+  const w = n * 1.14 + .16, H = 5, d = 1.6, f = d / 2, pale = '#fffaf0', slate = '#7088d8', glass = '#8fb0ea', at = i => (i - (n - 1) / 2) * 1.14;
+  const slab = (y, h, out) => k.add(box(w + out, h, d + out * 2, .03), pale, { p: [0, y, 0], ...(h < .12 && F) });
+  k.add(box(w, H, d, .03), wall, { p: [0, H / 2, 0] }); slab(1.42, .12, .04); slab(H, .2, .1);
+  /* 1층: 유리창 가게와 짧은 차양 */
+  k.add(box(w - .24, 1.12, .06, .04), shop, { p: [0, .58, f + .01], ...F }); for (let i = 0; i < n; i++) i === n - 1 ? k.add(box(.52, .9, .05, .04), '#fff0c4', { p: [at(i), .47, f + .05], ...F }).add(box(.04, .86, .05, .01), shop, { p: [at(i), .47, f + .08], ...F }) : k.add(box(.88, .64, .05, .04), '#ffe9ae', { p: [at(i), .56, f + .05], ...F });
+  k.add(box(w - .3, .3, .4, .06), awn, { p: [0, 1.14, f + .16], r: [.3, 0, 0] });
+  /* 위층: 창틀과 유리. 2층과 맨 위층에는 긴 난간 */
+  for (let j = 0; j < 3; j++) { const y = 2.06 + j * 1.14, h = .76; for (let i = 0; i < n; i++) { k.add(box(.6, h + .14, .06, .04), pale, { p: [at(i), y, f + .01], ...F }).add(box(.44, h, .06, .02), (i * 5 + j * 3 + n) % 7 ? glass : '#ffdf8a', { p: [at(i), y, f + .03], ...F }).add(box(.03, h, .06, .005), pale, { p: [at(i), y, f + .05], ...F }); }
+    if (j !== 1) { k.add(box(w - .1, .07, .26, .02), pale, { p: [0, y - .46, f + .1], ...F }).add(box(w - .16, .035, .035, .01), RIDGE, { p: [0, y - .18, f + .2], ...F }); for (let i = 0; i < n * 5; i++) k.add(box(.026, .24, .022, .005), RIDGE, { p: [(i - (n * 5 - 1) / 2) * (w - .2) / (n * 5), y - .31, f + .2], ...F }); } }
+  /* 지붕: 가파른 슬레이트와 둥근 지붕창. 모서리 집은 돔을 얹는다 */
+if (dome) { k.add(taper(w, d, w - .7, d - .5, .62), slate, { p: [0, H + .1, 0] }).add(box(w - .62, .12, d - .42, .03), pale, { p: [0, H + .76, 0] }).add(ball(1, 32), slate, { p: [0, H + .82, 0], s: [(w - .9) / 2, 1.12, .55] }).add(cyl(.2, .24, .34, 16), pale, { p: [0, H + 2.02, 0] }).add(ball(.21, 16), slate, { p: [0, H + 2.2, 0] }).add(cyl(.025, .04, .4, 8), GOLD, { p: [0, H + 2.52, 0], ...F }); k.add(cyl(.27, .27, .1, 24), pale, { p: [0, H + 1.3, .52], r: UPX, ...F }).add(cyl(.18, .18, .12, 22), '#ffdf8a', { p: [0, H + 1.3, .54], r: UPX, ...F }); return; }
+  k.add(taper(w, d, w - .06, d - .8, 1.02), slate, { p: [0, H + .1, 0] }).add(box(w, .1, d - .7, .02), '#566ec0', { p: [0, H + 1.16, 0] });
+  for (let i = 0; i < n; i++) k.add(box(.54, .5, .4, .03), pale, { p: [at(i), H + .42, f - .12] }).add(cyl(.27, .27, .4, 20), pale, { p: [at(i), H + .66, f - .12], r: UPX, ...F }).add(box(.32, .46, .05, .02), glass, { p: [at(i), H + .44, f + .1], ...F }).add(cyl(.16, .16, .05, 18), glass, { p: [at(i), H + .66, f + .1], r: UPX, ...F });
+  k.add(box(.5, .62, .5, .03), '#f0c9a4', { p: [w / 2 - .3, H + 1.46, 0] }); for (const e of [-.13, .13]) k.add(cyl(.07, .08, .22, 10), CORAL, { p: [w / 2 - .3 + e, H + 1.86, 0], ...F });
+};
 /* 언덕 위의 사크레쾨르 성당 */
 export const sacre = k => {
   const dome = (x, z, y, r, h) => { k.add(cyl(r, r, h, 24), WHITE, { p: [x, y + h / 2, z] }); for (let i = -1; i <= 1; i++) k.add(box(r * .3, h * .6, .06, .02), '#b9b2dc', { p: [x + sin(i * .7) * r, y + h * .5, z + cos(i * .7) * r], r: [0, i * .7, 0], ...F }); k.add(ball(r * 1.04, 24), '#fbf6ff', { p: [x, y + h, z], s: [1, 1.5, 1] }).add(cyl(r * .2, r * .24, r * .5, 12), WHITE, { p: [x, y + h + r * 1.6, z] }).add(ball(r * .2, 10), GOLD, { p: [x, y + h + r * 1.95, z], ...F }); };
