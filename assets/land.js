@@ -128,8 +128,8 @@ const LAND = (() => {
       + lit('adkiosk', 56, 706, .84, glow(0, -130, 124, '#8fe3ff')) + lit('adcube', 1376, 704, .92, glow(0, -112, 92, '#ff9ac4')) + item('adselfie', 638, 722, .6, 'mascot') + item('adtruck', 440, 728, .5, 'car', 'lefty'),
     /* 파리의 센강 가. 강 건너에 파란 지붕 집들이 늘어서고, 가운데 언덕 위에 사크레쾨르 성당이 보인다 */
     paris: c => layer(0, cloud(c, 430, 84, .8) + cloud(c, 1060, 60, .7) + item('parisballoon', 566, 196, .5, 'hotair', 'drift') + item('parisballoon', 1400, 226, .56, 'hotair', 'drift') + item('parisballoon', 34, 226, .56, 'hotair', 'drift')) + `<g opacity=".34">${many(22, i => `<g transform="translate(${i * 68 - 6} 462) scale(${i % 3 ? .5 : .54})">${art(`haus${i % 3}`)}</g>`)}</g>`
-      + layer(1, `<path d="M470 470Q560 330 640 306T800 312Q870 350 916 470Z" fill="${c.hill}" stroke="${tone(c.hill, .45)}" stroke-width="3.5"/><path d="M702 306L690 470H738L726 306Z" fill="#f3ead9"/>` + item('sacre', 714, 312, .72, 'tower') + [[596, 372, .42], [640, 350, .4], [796, 356, .42], [846, 392, .46], [560, 420, .5], [890, 430, .5]].map(([x, y, s]) => item('blossom', x, y, s, 'pine')).join(''))
-      + layer(1, STREET.map(([x, i]) => item(`haus${i}`, x, 464, .8, 'house')).join('') + many(13, i => item('blossom', i * 118 + 8, 466, i % 2 ? .5 : .56, 'pine')))
+      + layer(1, item('butte', 716, 446, .76, 'tower'))
+      + layer(1, STREET.map(([x, i]) => item(`haus${i}`, x, 464, .8, 'house')).join('') + many(13, i => i === 6 ? '' : item('blossom', i * 118 + 8, 466, i % 2 ? .5 : .56, 'pine')))
       + `<path d="M-60 460H1500V480H-60Z" fill="#efe3d0"/><path data-zone="water" d="M-60 478H1500V556H-60Z" fill="${look?.ice ? '#b9dcf3' : '#7cc3f2'}"/><path d="M-60 460H1500M-60 479H1500" stroke="${INK}" stroke-width="3" opacity=".55"/>${many(16, i => `<path d="M${i * 96 + rnd(i) * 40 - 20} ${492 + (i % 3) * 13}h${34 + rnd(i + 8) * 40}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`)}`
       + item('bateau', 716, 522, .6, 'boat') + floor(c, 552)
       + [[34, 664, 1.5], [1408, 660, 1.5]].map(([x, y, s]) => item('blossom', x, y, s, 'pine')).join('') + lit('parislamp', 238, 700, 1.2, glow(0, -112, 74)),
@@ -167,7 +167,7 @@ const LAND = (() => {
     desk: { near: '#f6cfa2', front: '#f0c08c', joint: '#e2ac78', hi: '#fff' },
     street: { near: '#ffdcb5', front: '#ffcf9f', joint: '#f3b98c', town: 'street', hi: '#fff' },
     hanok: { near: '#f6ddb0', mid: '#fdeecb', front: '#edcf9a' },
-    paris: { near: '#f3e6d2', front: '#e6d3ba', joint: '#dcc8ae', hi: '#fffaf0', hill: '#9bdcae' },
+    paris: { near: '#f3e6d2', front: '#e6d3ba', joint: '#dcc8ae', hi: '#fffaf0' },
     neon: { near: '#5d52b8', front: '#4b4199', joint: '#7a6fd6', hi: '#a79df0' },
     atelier: { near: '#f8d9b4', front: '#f2c998', joint: '#e2b07e', hi: '#fff' },
     goods: { near: '#ffdbe6', front: '#ffc9da', joint: '#f5a9c3', hi: '#fff' },

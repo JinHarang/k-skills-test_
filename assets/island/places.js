@@ -235,13 +235,50 @@ if (dome) { k.add(taper(w, d, w - .7, d - .5, .62), slate, { p: [0, H + .1, 0] }
   for (let i = 0; i < n; i++) k.add(box(.54, .5, .4, .03), pale, { p: [at(i), H + .42, f - .12] }).add(cyl(.27, .27, .4, 20), pale, { p: [at(i), H + .66, f - .12], r: UPX, ...F }).add(box(.32, .46, .05, .02), glass, { p: [at(i), H + .44, f + .1], ...F }).add(cyl(.16, .16, .05, 18), glass, { p: [at(i), H + .66, f + .1], r: UPX, ...F });
   k.add(box(.5, .62, .5, .03), '#f0c9a4', { p: [w / 2 - .3, H + 1.46, 0] }); for (const e of [-.13, .13]) k.add(cyl(.07, .08, .22, 10), CORAL, { p: [w / 2 - .3 + e, H + 1.86, 0], ...F });
 };
-/* 언덕 위의 사크레쾨르 성당 */
-export const sacre = k => {
-  const dome = (x, z, y, r, h) => { k.add(cyl(r, r, h, 24), WHITE, { p: [x, y + h / 2, z] }); for (let i = -1; i <= 1; i++) k.add(box(r * .3, h * .6, .06, .02), '#b9b2dc', { p: [x + sin(i * .7) * r, y + h * .5, z + cos(i * .7) * r], r: [0, i * .7, 0], ...F }); k.add(ball(r * 1.04, 24), '#fbf6ff', { p: [x, y + h, z], s: [1, 1.5, 1] }).add(cyl(r * .2, r * .24, r * .5, 12), WHITE, { p: [x, y + h + r * 1.6, z] }).add(ball(r * .2, 10), GOLD, { p: [x, y + h + r * 1.95, z], ...F }); };
-  k.add(box(5.2, 1.9, 2.6, .06), WHITE, { p: [0, .95, 0] }).add(box(5.5, .2, 2.9, .05), '#e4def2', { p: [0, 1.95, 0] });
-  dome(0, -.2, 2, 1.02, 1.3); dome(-1.95, 0, 2, .5, .75); dome(1.95, 0, 2, .5, .75);
-  k.add(box(2.6, 1.6, .5, .05), WHITE, { p: [0, .8, 1.45] }).add(gable(2.8, .7, .8), '#e4def2', { p: [0, 1.6, 1.45] });
-  for (const x of [-.8, 0, .8]) k.add(cyl(.27, .27, .1, 20), '#8f86c4', { p: [x, .85, 1.7], r: UPX, ...F }).add(box(.54, .85, .1, .02), '#8f86c4', { p: [x, .43, 1.7], ...F });
+/* 사크레쾨르 성당. 길쭉한 큰 돔 둘레에 작은 돔 넷, 뒤에 종탑, 앞에 세 아치 현관과 청동 기마상이 있다 */
+const sacre = k => {
+  const SHADE = '#e6e0f4', HOLE = '#8f86c4', LINE = '#c9c0e6';
+  const dome = (x, z, y, r, h, n) => {
+    k.add(cyl(r * 1.12, r * 1.16, r * .22, 28), SHADE, { p: [x, y + r * .1, z] }).add(cyl(r, r, h, 28), WHITE, { p: [x, y + h / 2, z] });
+    for (let i = -n; i <= n; i++) { const a = i * 1.25 / n; k.add(box(r * .3, h * .58, .06, .02), HOLE, { p: [x + sin(a) * r, y + h * .54, z + cos(a) * r], r: [0, a, 0], ...F }).add(cyl(r * .15, r * .15, .06, 14), HOLE, { p: [x + sin(a) * r, y + h * .83, z + cos(a) * r], r: [PI / 2, 0, -a], ...F }); }
+    k.add(cyl(r * 1.14, r * 1.08, r * .2, 28), WHITE, { p: [x, y + h + r * .06, z] });
+    const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(Math.max(.001, r * 1.02 * Math.pow(Math.cos(t * PI / 2), .72)), y + h + r * .12 + t * r * 1.75)); } k.add(new THREE.LatheGeometry(pts, 30), '#fbf8ff', { p: [x, 0, z] });
+    for (const t of [.2, .42, .64]) k.add(torus(r * 1.025 * Math.pow(Math.cos(t * PI / 2), .72), .018 + r * .012, TAU, 30), LINE, { p: [x, y + h + r * .12 + t * r * 1.75, z], r: UPX, ...F });
+    const top = y + h + r * 1.78; k.add(cyl(r * .2, r * .25, r * .42, 12), WHITE, { p: [x, top + r * .12, z] }).add(cone(r * .25, r * .42, 14), SHADE, { p: [x, top + r * .52, z] }).add(ball(r * .1, 10), GOLD, { p: [x, top + r * .78, z], ...F });
+  };
+  k.add(box(.95, 5.3, .9, .04), SHADE, { p: [1.15, 2.65, -1.9] }).add(box(1.1, .16, 1.05, .03), WHITE, { p: [1.15, 5.3, -1.9] }); for (const x of [.93, 1.37]) k.add(box(.2, .7, .06, .03), HOLE, { p: [x, 4.75, -1.43], ...F }); k.add(cyl(.36, .42, .5, 16), WHITE, { p: [1.15, 5.6, -1.9] }).add(cone(.44, .8, 18), SHADE, { p: [1.15, 6.25, -1.9] });
+  k.add(box(5.6, 1.9, 2.8, .05), WHITE, { p: [0, 1.15, 0] }).add(box(5.85, .16, 3.05, .04), SHADE, { p: [0, 2.12, 0] }).add(box(5.8, .2, 3, .04), SHADE, { p: [0, .22, 0] });
+  dome(-1.2, -.9, 2.1, .44, .7, 2); dome(-2.12, .35, 2.1, .5, .72, 2); dome(2.12, .35, 2.1, .5, .72, 2); k.add(box(2.7, .8, 2.3, .04), WHITE, { p: [0, 2.5, -.2] }).add(box(2.85, .12, 2.45, .03), SHADE, { p: [0, 2.92, -.2] }); dome(0, -.2, 2.95, .98, 1.1, 3);
+  for (const x of [-2.1, 2.1]) for (const e of [-.34, .34]) k.add(box(.3, .72, .06, .04), HOLE, { p: [x + e, 1.2, 1.41], ...F }).add(cyl(.15, .15, .06, 16), HOLE, { p: [x + e, 1.56, 1.41], r: UPX, ...F });
+  /* 현관과 장미창 */
+  k.add(box(2.9, 1.65, .8, .04), WHITE, { p: [0, .98, 1.6] }).add(box(3.05, .14, .95, .03), SHADE, { p: [0, 1.86, 1.6] }).add(box(1.9, 1.15, .5, .03), WHITE, { p: [0, 2.4, 1.25] }).add(gable(.6, 2.1, .62).rotateY(PI / 2), SHADE, { p: [0, 2.96, 1.25] });
+  k.add(cyl(.36, .36, .08, 26), LINE, { p: [0, 2.46, 1.5], r: UPX, ...F }).add(cyl(.27, .27, .1, 24), '#8fb0ea', { p: [0, 2.46, 1.51], r: UPX, ...F }); for (let i = 0; i < 4; i++) k.add(box(.54, .035, .03, .01), WHITE, { p: [0, 2.46, 1.57], r: [0, 0, i * PI / 4], ...F });
+  for (const x of [-.88, 0, .88]) k.add(cyl(.34, .34, .08, 24), LINE, { p: [x, 1.1, 2], r: UPX, ...F }).add(box(.68, .82, .08, .02), LINE, { p: [x, .7, 2], ...F }).add(cyl(.26, .26, .1, 22), HOLE, { p: [x, 1.08, 2.02], r: UPX, ...F }).add(box(.52, .8, .1, .02), HOLE, { p: [x, .68, 2.02], ...F });
+  for (const e of [-1, 1]) { const c = '#6fb39c', x = e * 1.2, q = (w, h, dx, dy, r = 0) => k.add(box(w, h, .15, .05), c, { p: [x + e * dx, 2.2 + dy, 1.7], r: [0, 0, e * r], ...F }); k.add(box(.56, .16, .36, .03), SHADE, { p: [x, 2, 1.7] }); q(.42, .19, 0, .27); q(.13, .34, .22, .44, -.5); q(.24, .12, .36, .58, -.3); q(.06, .3, -.22, .22, -.25); for (const l of [-.16, -.07, .12, .19]) q(.05, .24, l, .1); q(.13, .26, -.03, .48); k.add(ball(.085, 10), c, { p: [x - e * .03, 2.86, 1.7], ...F }); }
+};
+/* 몽마르트르 언덕. 세 단의 풀밭을 돌계단이 오르고, 난간과 꽃밭, 분수, 작은 집들이 있다. 꼭대기에 성당이 선다 */
+export const butte = k => {
+  const STONE = '#f3e8d8', DEEP = '#dccbb4', LAWN = ['#8fd8a4', '#a2e0b0', '#b4e8bd'], Z = .42, T = [[0, 1.15, 6.3, 5.9], [1.15, 1.15, 5, 4.65], [2.3, 1.15, 3.95, 3.6]];
+  T.forEach(([y, h, r0, r1], j) => {
+    k.add(cyl(r1, r0, h, 56), LAWN[j], { p: [0, y + h / 2, 0], s: [1, 1, Z] }).add(cyl(r1 + .06, r1 + .06, .13, 56), STONE, { p: [0, y + h, 0], s: [1, 1, Z] }).add(cyl(r1 - .22, r1 - .22, .15, 56), LAWN[Math.min(2, j + 1)], { p: [0, y + h, 0], s: [1, 1, Z], ...F });
+    /* 난간 */
+    const rail = []; for (let i = -9; i <= 9; i++) { const a = i * .155; if (Math.abs(sin(a) * r1) < 1.05) continue; const q = [sin(a) * (r1 - .04), y + h + .06, cos(a) * (r1 - .04) * Z]; rail.push([i, q]); k.add(cyl(.045, .06, .3, 8), STONE, { p: [q[0], q[1] + .15, q[2]], ...F }); }
+    for (let i = 1; i < rail.length; i++) if (rail[i][0] - rail[i - 1][0] === 1) beam(k, [rail[i - 1][1][0], y + h + .38, rail[i - 1][1][2]], [rail[i][1][0], y + h + .38, rail[i][1][2]], .09, STONE);
+    /* 돌계단. 단마다 조금씩 좁아진다 */
+    const w = 1.9 - j * .22, n = 7, zf = r1 * Z - .1; for (let i = 0; i < n; i++) k.add(box(w, h * (i + 1) / n, .15, .015), i % 2 ? STONE : '#fff6e8', { p: [0, y + h * (i + 1) / n / 2, zf + (n - i) * .13], edge: i === 0 });
+    for (const e of [-1, 1]) { const x = e * (w / 2 + .13); beam(k, [x, y + .24, zf + n * .13], [x, y + h + .22, zf], .22, DEEP); k.add(box(.3, .5, .3, .04), STONE, { p: [x, y + .25, zf + n * .13 + .1] }).add(ball(.16, 14), BLOSSOM[1], { p: [x, y + .62, zf + n * .13 + .1] }); }
+    /* 비탈의 꽃밭 */
+    for (const e of [-1, 1]) for (let i = 0; i < 7; i++) { const a = e * (.36 + i * .1), r = (r0 + r1) / 2 + .02; k.add(ball(.15, 10), [PINK, SUN, WHITE, CORAL][(i + j) % 4], { p: [sin(a) * r, y + h * (.42 + .1 * sin(i * 2)), cos(a) * r * Z + .04], s: [1, .8, .7], ...F }); }
+  });
+  /* 둥글게 다듬은 나무와 벚나무 */
+  const topiary = (x, y, z, s) => k.add(cyl(.07 * s, .07 * s, .3 * s, 8), IRON2, { p: [x, y + .15 * s, z], ...F }).add(cone(.32 * s, 1.05 * s, 18), '#4fb58c', { p: [x, y + .78 * s, z] });
+  for (const e of [-1, 1]) { topiary(e * 1.7, 1.2, 2.05, .8); topiary(e * 2.35, 1.2, 1.95, .8); topiary(e * 1.55, 2.35, 1.6, .72); put(k, blossom(.62), e * 5.25, 1.2, .4, 1); put(k, blossom(.56), e * 4.25, 2.35, .3, 1); put(k, blossom(.5), e * 3.1, 3.5, .5, 1); }
+  /* 언덕 마을의 작은 집 */
+  const hut = (x, y, z, wall, roof, s = 1) => { k.add(box(.95 * s, 1.05 * s, .7 * s, .04), wall, { p: [x, y + .52 * s, z] }).add(gable(1.12 * s, .9 * s, .5 * s), roof, { p: [x, y + 1.04 * s, z] }); for (const q of [-.24, .24]) k.add(box(.2 * s, .28 * s, .05, .02), SUN, { p: [x + q * s, y + .66 * s, z + .36 * s], ...F }); k.add(box(.2 * s, .4 * s, .05, .02), IRON2, { p: [x, y + .22 * s, z + .36 * s], ...F }); };
+  hut(-3.4, 2.35, 1.02, '#ffd9c2', CORAL, .8); hut(3.4, 2.35, 1.02, '#ffe9b8', '#7088d8', .8); hut(-4.4, 1.2, 1.28, '#fff0d6', '#8a7fd0', .85); hut(4.4, 1.2, 1.28, '#ffd3dd', '#4fa08c', .85);
+  /* 계단 아래의 분수 */
+  k.add(cyl(1.05, 1.15, .34, 32), STONE, { p: [0, .17, 4.1], s: [1, 1, .6] }).add(cyl(.92, .92, .06, 32), '#8fd3f7', { p: [0, .35, 4.1], s: [1, 1, .6], ...F }).add(cyl(.09, .14, .5, 12), STONE, { p: [0, .55, 4.1] }).add(cyl(.4, .16, .16, 22), STONE, { p: [0, .84, 4.1] }).add(ball(.15, 14), '#d4f0ff', { p: [0, 1.02, 4.1], s: [1, 1.5, 1] });
+  put(k, sacre, 0, 3.42, -.35, .92);
 };
 export const blossom = (s = 1) => k => { k.add(cyl(.09 * s, .15 * s, 1.2 * s, 10), IRON2, { p: [0, .6 * s, 0] }); for (const [x, y, z, r, i] of [[-.42, 1.45, 0, .5, 0], [.44, 1.5, .05, .52, 2], [0, 1.95, -.05, .62, 1], [.05, 1.4, .3, .44, 1]]) k.add(ball(r * s, 20), BLOSSOM[i], { p: [x * s, y * s, z * s] }); };
 /* 두 등이 달린 파리의 가로등 */
