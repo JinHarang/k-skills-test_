@@ -194,8 +194,9 @@
   /* ── 옆 선로 ── */
   const sections = all('.stop[data-name]'), rider = document.querySelector('.rider');
   sections.forEach((s, i) => { const m = Object.assign(document.createElement('div'), { className: 'marker', textContent: i + 1 }); m.setAttribute('aria-hidden', 'true'); s.append(m); });
-  const paint = () => all('.stops a').forEach((a, i) => a.style.setProperty('--c', getComputedStyle(sections[i]).backgroundColor)); paint(); addEventListener('scenery', paint);
-  all('.stops a').forEach((a, i) => { a.dataset.no = i + 1; if (sections[i].matches('.cinema, .snow')) a.style.setProperty('--n', '#fff'); });
+  /* 노선도와 역 번호의 동그라미. 무지개 차례로 이어지는 여덟 색을 되풀이한다 */
+  const TINT = ['#ff9d90', '#ffbd7a', '#ffdc6b', '#b5e38a', '#7fdcb4', '#8ad3f5', '#a9b8fa', '#f7a8cf'];
+  all('.stops a').forEach((a, i) => { a.dataset.no = i + 1; const c = TINT[i % TINT.length]; a.style.setProperty('--c', c); sections[i].style.setProperty('--no', c); });
   const line = document.querySelector('.rail');
   function lay() {   // 첫 화면의 휘어진 선로
     const w = line.clientWidth, h = line.clientHeight, r = 78, x = 30, y = 30; if (!w) return;

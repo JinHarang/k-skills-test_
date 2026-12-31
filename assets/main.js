@@ -37,7 +37,7 @@ function arrive(i) {
 /* 역이 한 줄에 다 안 들어가면 화살표, 마우스 끌기, 휠로 넘긴다 */
 const bar = document.querySelector('.stops'), arrows = document.querySelector('.stops-go'), [back, next] = arrows.children;
 const room = () => bar.scrollWidth - bar.clientWidth;
-function ends() { const far = room(); arrows.hidden = far < 2; bar.classList.toggle('long', far >= 2); back.disabled = bar.scrollLeft < 2; next.disabled = bar.scrollLeft > far - 2; }
+function ends() { const far = room(); arrows.hidden = far < 2; bar.classList.toggle('long', far >= 2); back.disabled = bar.scrollLeft < 2; next.disabled = bar.scrollLeft > far - 2; bar.classList.toggle('more-l', !back.disabled && far >= 2); bar.classList.toggle('more-r', !next.disabled && far >= 2); }
 const slide = n => bar.scrollBy({ left: n * bar.clientWidth * .6, behavior: calm.matches ? 'auto' : 'smooth' });
 back.addEventListener('click', () => slide(-1)); next.addEventListener('click', () => slide(1));
 bar.addEventListener('scroll', ends, { passive: true }); new ResizeObserver(ends).observe(bar);

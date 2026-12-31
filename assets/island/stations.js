@@ -5,7 +5,7 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
-import { giwa, snowed, settled, seasoned, festive, garland, mark, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau } from './places.js';
+import { giwa, snowed, settled, seasoned, festive, garland, mark, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau, cat, cattail, catcase, sleeper } from './places.js';
 import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
@@ -426,6 +426,20 @@ const SCENES = {
       const a = calm ? -.6 : t * .32, up = sin(lift * PI) * 1.6; air.position.set(sin(a) * 3, 7 + sin(a * 2 + .6) * .4 + up, Z + .3 + cos(a) * 2.3); air.rotation.set(0, a * .5, calm ? 0 : -cos(a) * .07 + sin(t * 1.3) * .03);
       far.position.y = 8.6 + (calm ? 0 : sin(t * .5) * .3); ship.position.x = sin(sail) * 4.4; ship.position.y = -.42 + (calm ? 0 : sin(t * 1.7) * .035); ship.rotation.y = cos(sail) >= 0 ? 0 : PI; twinkle(calm ? 1 : t);
       if (!calm && (wait -= dt) < 0) { doll.hop(); wait = 5; } doll.tick(dt); tower.tick(dt); burst.forEach(b => b.tick(dt));
+    } };
+  },
+  wagon({ root, hit, clip, images, play, calm, theme }) {
+    const XS = [-4.65, -1.55, 1.55, 4.65], soft = { edge: false };
+    kit(root, k => { k.add(box(15, .3, 4, .12), '#b9b2d6', { p: [0, -.5, 0] }); for (let i = 0; i < 17; i++) k.add(box(.42, .16, 3.3, .04), '#a5623c', { p: [-7 + i * .875, -.3, 0] }); for (const z of [-.95, .95]) k.add(box(15, .16, .16, .03), '#8f93cc', { p: [0, -.15, z] }); });
+    /* 객차와 고양이는 함께 덜컹거린다. 객차의 장식만 테마를 따라 갈아입는다 */
+    const car = new THREE.Group(), cars = {}; root.add(car); let worn = null; const wear = () => { const now = theme(); if (now === worn) return; worn = now; cars[now] ||= kit(car, festive(sleeper(13, XS), now, (k, t) => garland(k, t, 13.2, 5.22, 1.5, .24, .1), true, .4, 1.4, .8)); for (const n in cars) cars[n].visible = n === now; }; wear();
+    const wheels = [-5.2, -3.7, 3.7, 5.2].map(x => { const g = kit(root, k => { k.add(cyl(.56, .56, .3, 26), INK, { r: [PI / 2, 0, 0] }).add(cyl(.36, .36, .34, 22), '#8f93cc', { r: [PI / 2, 0, 0], ...soft }); for (let i = 0; i < 3; i++) k.add(box(.7, .1, .36, .02), WHITE, { r: [0, 0, i * PI / 3], ...soft }); }, [x, .46, 1.1]); return g; });
+    images.slice(0, 4).forEach((im, i) => { const p = panel(car, clip(im, im.dataset.clip, .66), 2.02, 3.06, { color: '#f2b84b', rim: .06, deep: .1 }); p.g.position.set(XS[i], 3.3, 1.32); hit(p.g, im.open || play, [2.3, 3.3, .4]); });
+    /* 지붕 위의 고양이와 가방 */
+    const top = 5.77, kitty = hopper(kit(car, cat, [.9, top, .1])), tail = kit(kitty.g, cattail, [.62, .2, -.2]); kitty.g.rotation.y = -.28; const bag = hopper(kit(car, catcase, [-1.75, top, .1])); bag.g.rotation.y = .16;
+    const burst = confetti(root, [CORAL, SUN, PINK]), cheer = () => { kitty.hop(); burst.fire(V(.9, top + 3, .6)); }; hit(kitty.g, cheer, [2.4, 3.4, 2], [0, 1.6, 0]); hit(bag.g, () => { bag.hop(); cheer(); }, [2.4, 1.9, 1], [0, .9, 0]);
+    let wait = 4; return { light: ['#fff1dc', 2.45, '#fff2ea', 1.15], cam: { w: 15.6, h: 11, y: 4.15, e: .1 }, tick(dt, t) {
+      wear(); if (!calm) { car.position.y = Math.abs(sin(t * 3.4)) * .045; car.rotation.z = sin(t * 1.7) * .0035; wheels.forEach(w => { w.rotation.z = -t * 1.6; }); tail.rotation.set(0, sin(t * 1.5) * .35, sin(t * 1.1) * .12); if ((wait -= dt) < 0) { kitty.hop(); wait = 6; } } kitty.tick(dt); bag.tick(dt); burst.tick(dt);
     } };
   },
   billboard({ root, hit, clip, reel, sign, calm, theme }) {

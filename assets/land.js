@@ -21,7 +21,7 @@ const LAND = (() => {
   const INK = '#25224d', tone = (color, t = .62) => mix(color, INK, t);
   /* 테마를 고르면 나무, 덤불, 언덕, 풀, 소품 몇 가지를 철에 맞는 것으로 바꿔 놓는다. 값은 theme.js가 준다 */
   let look = null, seat = 0, here = '';   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
-  const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes' }, LIKE = { goods: 'street', atelier: 'room', window: 'room', hanok: 'fair', paris: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
+  const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes', trip: 'globe' }, LIKE = { trip: 'fair', goods: 'street', atelier: 'room', window: 'room', hanok: 'fair', paris: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
   const art = (given, w = 1) => { const dressed = [look?.id, look?.ice ? 'snow' : look?.deck || look?.leaf].map(n => `${given}-${n}`).find(n => ART[n]), name = look?.swap[given] || dressed || given; const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
   const edge = (color, w, d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
   /* 하늘 쪽 그림은 구역 위에, 땅은 아래에 붙인다. 넓은 화면에서도 위가 잘리지 않는다 */
@@ -155,6 +155,11 @@ const LAND = (() => {
         + item('busseat', 50, 664, 1.06, 'busseat') + item('busseat1', 1386, 676, 1.06, 'busseat');
     },
     air: c => rays(c) + layer(1, cloud(c, 520, 70, .7) + cloud(c, 1120, 60, .5) + cloud(c, 90, 560, .8)),
+    /* 고양이의 세계여행. 기차가 지나온 도시의 명소가 언덕 너머에 늘어서고, 비행기가 발자국 길을 그리며 난다 */
+    trip: c => up(`<defs><linearGradient id="trip-sky" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient></defs><path d="M-60 0H1500V520H-60Z" fill="url(#trip-sky)"/><path d="M-40 150Q220 20 520 74T1080 70T1480 20" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="3 18" stroke-linecap="round" opacity=".95"/>`) + layer(0, cloud(c, 330, 120, .7) + cloud(c, 1220, 130, .8) + plane(c, 610, 84, 4, .62))
+      + layer(1, `<path d="M640 520Q720 330 960 344T1330 372Q1440 420 1500 520Z" fill="${mix(look?.lawn?.near || '#b4e8b4', c.bg, .35)}"/>` + [['taj', 836, 372, .66], ['mosque', 1176, 372, .66], ['citybridge', 470, 500, .84], ['pyramids', 6, 512, .84], ['pagoda', 112, 500, .84], ['bigben', 712, 500, .98], ['wat', 1420, 500, .84], ['eiffeltower', 1306, 500, .92]].map(([n, x, y, k]) => item(n, x, y, k, 'tower')).join(''))
+      + hill(c, 520) + ground(look?.lawn ? c : { ...c, near: '#8fd9a0', mid: '#c9f0c0', front: '#74c98c' }, 520)
+      + item('worldsign', 58, 690, 1.05, 'frame') + item('globe', 1352, 724, .8),
     sky: c => layer(0, cloud(c, 60, 110, .8) + cloud(c, 1010, 70, .9) + cloud(c, 1370, 190, .8) + item('hotair', 66, 292, .6, 'hotair', 'drift')) + hill(c, 560) + layer(2, windmill(1376, 596, .62) + pine(c, 50, 590, 1) + pine(c, 1286, 590, .8)) + ground(look?.lawn ? c : { ...c, near: '#6ad6a8', mid: '#a5e6c9', front: '#57c99a' }, 570),
   };
   /* 역마다의 색. near·mid·front는 땅, joint는 바닥 줄눈, town은 집, mound는 먼 언덕 */
@@ -191,7 +196,7 @@ const LAND = (() => {
     night: { mound: 'night', front: '#e9edfd', side: '#a9b1e6' },
     studio: { near: '#d9cdfb', front: '#cdbdf7', joint: '#bba9ee', hi: '#fff' },
   };
-  const palette = (bg, kind) => { const lawn = look?.lawn && ['hills', 'market', 'fair', 'sky'].includes(kind) ? look.lawn : look?.floor && ['street', 'city', 'hanok', 'paris'].includes(kind) ? (kind === 'city' ? { near: look.floor.near } : look.floor) : look?.water && kind === 'pond' ? { water: look.water } : {}; const dark = rgb(bg).reduce((a, b) => a + b) < 330, k = INK, t = THEME[kind] || {}; const c = { bg, ink: k, roof: mix(bg, '#ffffff', .72), joint: mix(bg, k, .1), hi: mix(bg, '#ffffff', dark ? .5 : .72), mid: mix(bg, '#ffffff', dark ? .12 : .34), far: mix(bg, dark ? '#8f86dd' : k, dark ? .2 : .1), near: mix(bg, dark ? '#17143a' : k, dark ? .3 : .17), front: mix(bg, k, .23), deep: mix(bg, k, dark ? .5 : .45), ray: mix(bg, '#ffffff', .2), ...t, ...lawn }; return c; };
+  const palette = (bg, kind) => { const lawn = look?.lawn && ['hills', 'market', 'fair', 'sky', 'trip'].includes(kind) ? look.lawn : look?.floor && ['street', 'city', 'hanok', 'paris'].includes(kind) ? (kind === 'city' ? { near: look.floor.near } : look.floor) : look?.water && kind === 'pond' ? { water: look.water } : {}; const dark = rgb(bg).reduce((a, b) => a + b) < 330, k = INK, t = THEME[kind] || {}; const c = { bg, ink: k, roof: mix(bg, '#ffffff', .72), joint: mix(bg, k, .1), hi: mix(bg, '#ffffff', dark ? .5 : .72), mid: mix(bg, '#ffffff', dark ? .12 : .34), far: mix(bg, dark ? '#8f86dd' : k, dark ? .2 : .1), near: mix(bg, dark ? '#17143a' : k, dark ? .3 : .17), front: mix(bg, k, .23), deep: mix(bg, k, dark ? .5 : .45), ray: mix(bg, '#ffffff', .2), ...t, ...lawn }; return c; };
   /* 바깥 풍경은 지평선으로 갈수록 하늘이 밝다 */
   /* 하늘에는 해나 달, 나는 것 가운데 하나만. 장식 줄 아래, 간판과 작품 사이의 빈 곳이라 가려지지 않는다 */
   const SLOTS = { hanok: ['orb', 640, 190], market: ['orb', 722, 184], pond: ['orb', 742, 190], fair: ['fly', 735, 186], night: ['fly', 1080, 172], sky: ['fly', 1290, 230] };
