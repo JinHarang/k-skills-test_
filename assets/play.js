@@ -83,7 +83,7 @@
     rack(el, x, y) { sway(el, 3, 500); burst(x, y, { n: 10, skin: ['coral', 'lilac', 'gold'] }); }, cabinet(el, x, y) { hop(el); burst(x, y, { n: 14, wide: 90 }); }, bags(el, x, y) { hop(el); burst(x, y - 20, { n: 16, wide: 90 }); }, display(el, x, y) { hop(el); burst(x, y - 20, { n: 14, wide: 100 }); }, mascot(el, x, y) { hop(el); burst(x, y, { n: 12, skin: ['gold', 'coral', 'white'] }); },
     busseat(el) { hop(el); },
     /* 오른쪽으로 달려 나갔다가 왼쪽에서 돌아온다 */
-    car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; el.animate([{ transform: 'none' }, { transform: 'translateX(-22px) scale(.94, 1.06)', offset: .1 }, { transform: 'translateX(1600px)', offset: .5 }, { transform: 'translateX(-1600px)', offset: .5001 }, { transform: 'translateX(16px) scale(1.04, .96)', offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
+    car(el, x, y) { burst(x, y, { n: 6, wide: 40, skin: ['white', 'ice'], shape: 'dot' }); if (el.away || calm.matches) return; el.away = true; const k = el.classList.contains('lefty') ? -1 : 1, far = 1600 * k / el.parentNode.transform.baseVal[1].matrix.a; el.animate([{ transform: 'none' }, { transform: `translateX(${-22 * k}px) scale(.94, 1.06)`, offset: .1 }, { transform: `translateX(${far}px)`, offset: .5 }, { transform: `translateX(${-far}px)`, offset: .5001 }, { transform: `translateX(${16 * k}px) scale(1.04, .96)`, offset: .94 }, { transform: 'none' }], { duration: 3200, easing: 'ease-in-out' }).onfinish = () => { el.away = false; }; },
   };
 
   /* 벽시계 */
