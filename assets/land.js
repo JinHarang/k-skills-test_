@@ -21,7 +21,7 @@ const LAND = (() => {
   const INK = '#25224d', tone = (color, t = .62) => mix(color, INK, t);
   /* 테마를 고르면 나무, 덤불, 언덕, 풀, 소품 몇 가지를 철에 맞는 것으로 바꿔 놓는다. 값은 theme.js가 준다 */
   let look = null, seat = 0, here = '';   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
-  const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes' }, LIKE = { goods: 'street', atelier: 'room', window: 'room', hanok: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
+  const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes' }, LIKE = { goods: 'street', atelier: 'room', window: 'room', hanok: 'fair', paris: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
   const art = (given, w = 1) => { const dressed = `${given}-${look?.ice ? 'snow' : look?.deck}`, name = look?.swap[given] || (ART[dressed] ? dressed : given); const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
   const edge = (color, w, d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
   /* 하늘 쪽 그림은 구역 위에, 땅은 아래에 붙인다. 넓은 화면에서도 위가 잘리지 않는다 */
@@ -80,7 +80,7 @@ const LAND = (() => {
   /* 테마의 손님. 크기가 제각각인 소품을 size칸 안에 맞춘다 */
   const guest = (name, x, y, size) => { const [, , w, h] = ART[name]; return toy('gifts', x, y, (size / Math.max(w * .72, h)).toFixed(3), art(name)); };
   /* 테마의 소품은 역마다 많아야 하나, 어울리는 자리에만 둔다. 계절은 하늘과 땅, 나무와 장식 줄로 보여 준다 */
-  const PLACES = { hanok: [1130, 716, 92], window: [1010, 698, 92], market: [384, 742, 100], room: [694, 684, 104], night: [716, 680, 104], alps: [372, 742, 96], sky: [1300, 606, 150] };
+  const PLACES = { paris: [672, 700, 84], hanok: [1130, 716, 92], window: [1010, 698, 92], market: [384, 742, 100], room: [694, 684, 104], night: [716, 680, 104], alps: [372, 742, 96], sky: [1300, 606, 150] };
   const glow = (x, y, r, color = '#fff0a8') => `<circle class="beam" cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
   const lit = (name, x, y, s, light) => toy('light', x, y, s, light + art(name));
   /* 영사실의 커튼. 위 역의 물결(seam)에 단 금색 봉에서 주름이 그대로 이어져 내려온다. 가로 자리가 물결과 같아 이음매가 없다 */
@@ -120,6 +120,13 @@ const LAND = (() => {
       + ['#ff6fa5', '#5fe0d0', '#ffd75e'].map((f, i) => `<path d="M${[250, 720, 1290][i]} 446L${[60, 640, 1180][i]} -20H${[190, 790, 1330][i]}Z" fill="${f}" opacity=".1"/>`).join('')
       + layer(1, [['adtower2', 214, .62], ['adtower1', 540, .56], ['adtower0', 712, .74], ['adtower1', 900, .5], ['adtower2', 1062, .56], ['adtower0', 1204, .6], ['adtower0', 40, .82], ['adtower1', 1366, .8]].map(([n, x, s]) => item(n, x, 446, s, 'house')).join('')) + floor(c, 440)
       + lit('adkiosk', 56, 706, .84, glow(0, -130, 124, '#8fe3ff')) + lit('adkiosk', 1386, 700, .84, glow(0, -130, 124, '#8fe3ff')),
+    /* 파리의 센강 가. 강 건너에 파란 지붕 집들이 늘어서고, 가운데 언덕 위에 사크레쾨르 성당이 보인다 */
+    paris: c => layer(0, cloud(c, 430, 84, .8) + cloud(c, 1060, 60, .7) + item('parisballoon', 566, 196, .5, 'hotair', 'drift') + item('parisballoon', 1352, 262, .74, 'hotair', 'drift') + item('parisballoon', 62, 286, .84, 'hotair', 'drift')) + `<g transform="translate(0 6)">${skyline(c, 446, 1.2)}</g>`
+      + layer(1, `<path d="M470 470Q560 330 640 306T800 312Q890 350 980 470Z" fill="${c.hill}" stroke="${tone(c.hill, .45)}" stroke-width="3.5"/><path d="M702 306L690 470H738L726 306Z" fill="#f3ead9"/>` + item('sacre', 714, 312, .72, 'tower') + [[596, 372, .42], [640, 350, .4], [796, 356, .42], [846, 392, .46], [560, 420, .5], [890, 430, .5]].map(([x, y, s]) => item('blossom', x, y, s, 'pine')).join(''))
+      + layer(1, [[-8, 0], [118, 2], [252, 1], [392, 0], [510, 2], [900, 2], [1176, 0], [1312, 2], [1440, 1]].map(([x, i]) => item(`haus${i}`, x, 462, .8, 'house')).join('') + many(13, i => item('blossom', i * 118 + 8, 466, i % 2 ? .5 : .56, 'pine')))
+      + `<path d="M-60 460H1500V480H-60Z" fill="#efe3d0"/><path data-zone="water" d="M-60 478H1500V556H-60Z" fill="${look?.ice ? '#b9dcf3' : '#7cc3f2'}"/><path d="M-60 460H1500M-60 479H1500" stroke="${INK}" stroke-width="3" opacity=".55"/>${many(16, i => `<path d="M${i * 96 + rnd(i) * 40 - 20} ${492 + (i % 3) * 13}h${34 + rnd(i + 8) * 40}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`)}`
+      + item('bateau', 716, 522, .6, 'boat') + floor(c, 552)
+      + [[34, 664, 1.5], [1408, 660, 1.5]].map(([x, y, s]) => item('blossom', x, y, s, 'pine')).join('') + lit('parislamp', 238, 700, 1.2, glow(0, -112, 74)),
     /* 몽글이 브랜드 제작소의 작업실. 벽에는 밑그림과 팔레트, 물감 선반이 걸리고 바닥에는 물감이 튀어 있다 */
     atelier: c => up(many(15, i => `<path d="M${i * 100} 0h50v${HORIZON}h-50z" fill="${c.hi}" opacity=".3"/>`) + item('sketches', 800, 62, .8, 'frame') + item('palette', 1050, 112, .82, 'frame') + item('paintrack', 1282, 150, .86, 'rack')) + floor(c)
       + [[330, 690, 62, '#ff9db0'], [860, 742, 74, '#8fdcb4'], [1130, 700, 52, '#ffd75e'], [1236, 756, 58, '#8fc4f4'], [600, 640, 40, '#b9a8f2']].map(([x, y, r, f]) => `<g fill="${f}" opacity=".75"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * .3).toFixed()}"/><ellipse cx="${x + r * .85}" cy="${y + r * .2}" rx="${(r * .32).toFixed()}" ry="${(r * .12).toFixed()}"/><ellipse cx="${x - r * 1.15}" cy="${y - r * .1}" rx="${(r * .2).toFixed()}" ry="${(r * .08).toFixed()}"/></g>`).join('')
@@ -154,6 +161,7 @@ const LAND = (() => {
     desk: { near: '#f6cfa2', front: '#f0c08c', joint: '#e2ac78', hi: '#fff' },
     street: { near: '#ffdcb5', front: '#ffcf9f', joint: '#f3b98c', town: 'street', hi: '#fff' },
     hanok: { near: '#f6ddb0', mid: '#fdeecb', front: '#edcf9a' },
+    paris: { near: '#f3e6d2', front: '#e6d3ba', joint: '#dcc8ae', hi: '#fffaf0', hill: '#9bdcae' },
     neon: { near: '#5d52b8', front: '#4b4199', joint: '#7a6fd6', hi: '#a79df0' },
     atelier: { near: '#f8d9b4', front: '#f2c998', joint: '#e2b07e', hi: '#fff' },
     goods: { near: '#ffdbe6', front: '#ffc9da', joint: '#f5a9c3', hi: '#fff' },
@@ -166,7 +174,7 @@ const LAND = (() => {
     night: { mound: 'night', front: '#e9edfd', side: '#a9b1e6' },
     studio: { near: '#d9cdfb', front: '#cdbdf7', joint: '#bba9ee', hi: '#fff' },
   };
-  const palette = (bg, kind) => { const lawn = look?.lawn && ['hills', 'market', 'fair', 'sky'].includes(kind) ? look.lawn : look?.floor && ['street', 'city', 'hanok'].includes(kind) ? (kind === 'city' ? { near: look.floor.near } : look.floor) : look?.water && kind === 'pond' ? { water: look.water } : {}; const dark = rgb(bg).reduce((a, b) => a + b) < 330, k = INK, t = THEME[kind] || {}; const c = { bg, ink: k, roof: mix(bg, '#ffffff', .72), joint: mix(bg, k, .1), hi: mix(bg, '#ffffff', dark ? .5 : .72), mid: mix(bg, '#ffffff', dark ? .12 : .34), far: mix(bg, dark ? '#8f86dd' : k, dark ? .2 : .1), near: mix(bg, dark ? '#17143a' : k, dark ? .3 : .17), front: mix(bg, k, .23), deep: mix(bg, k, dark ? .5 : .45), ray: mix(bg, '#ffffff', .2), ...t, ...lawn }; return c; };
+  const palette = (bg, kind) => { const lawn = look?.lawn && ['hills', 'market', 'fair', 'sky'].includes(kind) ? look.lawn : look?.floor && ['street', 'city', 'hanok', 'paris'].includes(kind) ? (kind === 'city' ? { near: look.floor.near } : look.floor) : look?.water && kind === 'pond' ? { water: look.water } : {}; const dark = rgb(bg).reduce((a, b) => a + b) < 330, k = INK, t = THEME[kind] || {}; const c = { bg, ink: k, roof: mix(bg, '#ffffff', .72), joint: mix(bg, k, .1), hi: mix(bg, '#ffffff', dark ? .5 : .72), mid: mix(bg, '#ffffff', dark ? .12 : .34), far: mix(bg, dark ? '#8f86dd' : k, dark ? .2 : .1), near: mix(bg, dark ? '#17143a' : k, dark ? .3 : .17), front: mix(bg, k, .23), deep: mix(bg, k, dark ? .5 : .45), ray: mix(bg, '#ffffff', .2), ...t, ...lawn }; return c; };
   /* 바깥 풍경은 지평선으로 갈수록 하늘이 밝다 */
   /* 하늘에는 해나 달, 나는 것 가운데 하나만. 장식 줄 아래, 간판과 작품 사이의 빈 곳이라 가려지지 않는다 */
   const SLOTS = { hanok: ['orb', 640, 190], market: ['orb', 722, 184], pond: ['orb', 742, 190], fair: ['fly', 735, 186], night: ['fly', 1080, 172], sky: ['fly', 1290, 230] };
@@ -175,7 +183,7 @@ const LAND = (() => {
     return up((name ? guest(name, x, y, what === 'orb' ? 128 : w.size || 90) : '') + (w.corner?.[3].includes(kind) ? `<g class="at-r"><g transform="translate(1444 ${w.corner[1]}) scale(-1 1)">${guest(w.corner[0], 0, 0, w.corner[2])}</g></g>` : ''));
   };
   /* 땅에 흩어진 꽃잎, 낙엽, 눈송이 */
-  const strewn = kind => { const w = look?.scene; if (!w?.strew || !['hills', 'market', 'fair', 'street', 'sky', 'hanok'].includes(kind)) return ''; return many(9, i => { const n = w.strew[i % w.strew.length], s = 22 + rnd(i + seat * 5) * 16; return `<g transform="translate(${(rnd(i + seat * 11 + 2) * 1440).toFixed()} ${(566 + rnd(i + seat * 3 + 40) * 190).toFixed()}) rotate(${(rnd(i + 9) * 120 - 60).toFixed()}) scale(${(s / Math.max(ART[n][2], ART[n][3])).toFixed(3)} ${(s * .72 / Math.max(ART[n][2], ART[n][3])).toFixed(3)})">${art(n)}</g>`; }); };
+  const strewn = kind => { const w = look?.scene; if (!w?.strew || !['hills', 'market', 'fair', 'street', 'sky', 'hanok', 'paris'].includes(kind)) return ''; return many(9, i => { const n = w.strew[i % w.strew.length], s = 22 + rnd(i + seat * 5) * 16; return `<g transform="translate(${(rnd(i + seat * 11 + 2) * 1440).toFixed()} ${(566 + rnd(i + seat * 3 + 40) * 190).toFixed()}) rotate(${(rnd(i + 9) * 120 - 60).toFixed()}) scale(${(s / Math.max(ART[n][2], ART[n][3])).toFixed(3)} ${(s * .72 / Math.max(ART[n][2], ART[n][3])).toFixed(3)})">${art(n)}</g>`; }); };
   const air = (kind, bg) => (['theater', 'room', 'studio', 'air', 'goods', 'window'].includes(kind) ? '' : up(`<defs><linearGradient id="haze-${kind}" x2="0" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="${rgb(bg).reduce((a, b) => a + b) < 330 ? .2 : .5}"/></linearGradient></defs><path d="M-40 0H1480V${kind === 'sky' ? 600 : 520}H-40Z" fill="url(#haze-${kind})"/>`));
   /* 테마의 장식 줄. 이미 다른 것이 걸린 영사실(커튼), 케이블카, 첫 화면은 비워 둔다 */
   const TAKEN = { market: [960], pond: [420], night: [600], hills: [420] }, INDOOR = ['desk', 'room', 'studio', 'goods', 'atelier'];   // 비행선, 잠자리, 달이 있는 자리는 비우고, 벽에 액자가 걸린 실내에서는 왼쪽 한 칸만 건다

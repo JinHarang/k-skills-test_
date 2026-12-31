@@ -95,7 +95,7 @@ k-skills-test_/
 | --- | --- |
 | `id`, `data-name` | 주소와 역 이름 (꼭 필요) |
 | `style="--bg: #dff2ff"` | 바탕색. 배경 풍경의 색도 여기서 만들어집니다. |
-| `data-land` | 배경 풍경: `hills` `market` `theater` `city` `fair` `desk` `street` `room` `night` `alps` `pond` `studio` `sky` `hanok`(한옥 마을) `goods`(캐릭터샵 안) `window`(버스 창가) `atelier`(그림 작업실) `neon`(디지털 광고 거리) |
+| `data-land` | 배경 풍경: `hills` `market` `theater` `city` `fair` `desk` `street` `room` `night` `alps` `pond` `studio` `sky` `hanok`(한옥 마을) `goods`(캐릭터샵 안) `window`(버스 창가) `atelier`(그림 작업실) `neon`(디지털 광고 거리) `paris`(파리 센강 가) |
 | `data-scene` | 입체 장면. `frames`는 구역 안의 그림을 최대 4장까지 겹치지 않게 세웁니다. 전용 장면은 `stations.js`의 `SCENES`에 추가합니다. |
 | `data-line` | 그림책에 들어갈 짧은 설명. `\|`로 줄을 나눕니다. |
 | `data-build` | 섬에 놓을 건물 모양. 적지 않으면 집이 생깁니다. |
