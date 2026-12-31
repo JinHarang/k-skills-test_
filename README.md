@@ -37,6 +37,7 @@
 | [HTML 영상](https://jinharang.github.io/k-skills-test_/#my-video) | HTML로 만든 영상 여섯 편입니다. [AI 뉴스 브리핑](https://jinharang.github.io/k-skills-test_/my-video/news.mp4)(24초), [분기별 지수 차트](https://jinharang.github.io/k-skills-test_/my-video/chart.mp4)(16초), [HTML로 영상 만들기](https://jinharang.github.io/k-skills-test_/my-video/reels.mp4)(15초), [HTML에서 MP4까지](https://jinharang.github.io/k-skills-test_/my-video/cardnews.mp4)(15초), [NOVA 가상 이어폰 광고](https://jinharang.github.io/k-skills-test_/my-video/promo.mp4)(15초), [HyperFrames 설치부터 MP4까지](https://jinharang.github.io/k-skills-test_/my-video/explainer.mp4)(20초). 뉴스는 2026년 12월 30일 보도를 정리한 실습용 영상이고 실제 방송이 아닙니다. 차트의 숫자는 예시이고, 이어폰과 할인은 지어낸 것입니다. [코드](https://github.com/JinHarang/my-video)는 따로 있습니다. | `my-video/` |
 | [파리 비행](https://jinharang.github.io/k-skills-test_/#paris) | 열기구를 따라 루브르 박물관, 카페 거리, 몽마르트르, 센강, 에펠탑을 나는 3D [영상](https://jinharang.github.io/k-skills-test_/paris/paris-final.mp4)(33초)입니다. 파리를 본뜬 연출이라 건물과 거리, 배치는 실제와 다릅니다. [코드](https://github.com/JinHarang/paris-movie)는 따로 있습니다. | `paris/` |
 | [고양이의 세계여행](https://jinharang.github.io/k-skills-test_/#cat-window) | 기차 창가에 앉은 고양이가 서울에서 출발해 도쿄, 방콕, 아그라, 카이로, 이스탄불, 파리, 알프스, 런던, 뉴욕을 지나 다시 서울로 돌아오는 세로 3D [영상](https://jinharang.github.io/k-skills-test_/cat-window/cat-world-trip.mp4)(90초)입니다. 도시를 본뜬 연출이라 건물과 거리, 배치는 실제와 다릅니다. [코드](https://github.com/JinHarang/cat-window)는 따로 있습니다. | `cat-window/` |
+| [HyperFrames 연습](https://jinharang.github.io/k-skills-test_/#hyperframes-practice) | HTML로 만든 영상 세 편입니다. 서울에서 보낸 한마디가 지구 반대편까지 가는 [하나로 이어진 지구](https://jinharang.github.io/k-skills-test_/hyperframes-practice/sphere.mp4)(48초), 종이 등불로 만든 야경 [서울의 밤](https://jinharang.github.io/k-skills-test_/hyperframes-practice/seoul-night.mp4)(44초), 명화 일곱 점의 전시실 [밤을 그린 화가들](https://jinharang.github.io/k-skills-test_/hyperframes-practice/night-painters.mp4)(74초). 지구의 이동 경로와 서울의 배치는 연출입니다. [코드](https://github.com/JinHarang/hyperframes-practice)는 따로 있습니다. | `hyperframes-practice/` |
 
 ### 다른 곳에 있는 것
 
@@ -80,6 +81,7 @@ k-skills-test_/
 ├─ my-video/               HTML로 만든 영상 여섯 편과 장면 이미지 6장
 ├─ paris/                  파리 비행 영상과 장면 이미지 4장
 ├─ cat-window/             고양이의 세계여행 영상과 장면 이미지 4장
+├─ hyperframes-practice/   HyperFrames 연습 영상 세 편과 장면 이미지 3장
 ├─ videos/                 영상 여섯 편과 스미싱 예방 영상, 장면 이미지 7장, 영상 놀이방(play/), 텔레비전용 짧은 클립(clips/), 놀이터 예고편
 └─ law/
    ├─ cardnews/            카드뉴스 웹페이지, 이미지 5장, 파워포인트
@@ -143,6 +145,7 @@ npx esbuild <저장소>/assets/island/index.js --bundle --minify --format=esm --
 - HTML 영상: [HyperFrames](https://hyperframes.heygen.com)로 만들었습니다. 음악과 효과음은 Freesound의 CC0 음원이고, 원작자와 쓴 코드의 라이선스는 [my-video 저장소](https://github.com/JinHarang/my-video#출처와-라이선스)에 있습니다. 글꼴은 Noto Sans KR (SIL OFL 1.1)입니다.
 - 파리 비행: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 3D 모델과 음악은 외부 소재 없이 코드로 만들었습니다. 글꼴은 Playfair Display, Nanum Myeongjo (SIL OFL 1.1)입니다.
 - 고양이의 세계여행: [HyperFrames](https://hyperframes.heygen.com)와 [three.js](https://threejs.org)로 만들었습니다. 3D 모델과 음악은 코드로 만들었고, 악기 소리는 [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)(CC0 1.0)입니다. 글꼴은 Gowun Batang, Yusei Magic (SIL OFL 1.1)입니다.
+- HyperFrames 연습: [HyperFrames](https://hyperframes.heygen.com)로 만들었습니다. 지구 사진은 NASA, 명화 사진은 메트로폴리탄·클리블랜드·예일대학교 미술관의 공개 자료입니다. 「밤을 그린 화가들」의 음악은 드뷔시 「달빛」, Laurens Goedhart 연주([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), 일부 편집)입니다. 나머지 음악, 코드, 글꼴의 출처는 [hyperframes-practice 저장소](https://github.com/JinHarang/hyperframes-practice#출처와-라이선스)에 있습니다.
 - 몽글이 굿즈 광고: [Remotion](https://www.remotion.dev)으로 만들었고, 상품 넘김 효과는 [Swiper](https://swiperjs.com)(MIT, Copyright (c) 2019 Vladimir Kharlampidi)의 코드를 고쳐 썼습니다.
 - 놀이터 예고편: [Remotion](https://www.remotion.dev)으로 만들었고, 배경의 햇살 무늬는 Remotion Elements의 Rotating Starburst를 고쳐 썼습니다. 음악은 외부 음원 없이 직접 합성했습니다. 글꼴은 Bagel Fat One, Noto Sans KR입니다.
 - 첫 페이지 그림책의 책장 넘김과 돋보기: [ThreeUI Community](https://github.com/MengTo/threeui)의 Sketchbook 코드를 고쳐 썼습니다. Copyright (c) 2026 Meng To, [MIT 라이선스](assets/book/LICENSE-ThreeUI.txt). 원작의 그림, 글, 글꼴은 쓰지 않았고, 그림은 이 저장소의 것으로 새로 만들었습니다.
