@@ -12,6 +12,7 @@ import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, li
 
 const { sin, cos, PI, abs, exp, min, max } = Math;
 const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const WHITE_C = new THREE.Color('#fff');
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ── 장면 도구 ── */
@@ -389,6 +390,30 @@ const SCENES = {
       });
     });
     return { cam: { w: W + 2.1, h: top + 2.6, y: top / 2 + .25, e: .1 }, tick(dt) { doll.tick(dt); sets.forEach(s => s.tick(dt)); } };
+  },
+
+  /* 디지털 광고 전광판. 크기가 다른 전광판이 한 벽을 이루고, 입체 아이콘이 화면 밖으로 떠오른다 */
+  billboard({ root, hit, clip, reel, sign, calm }) {
+    /* shortcut: 여섯 편까지 건다. 더 늘면 자리를 더한다 */
+    const CELLS = [[-3.25, 4.55, 5.3, 2.98], [-4.63, 1.82, 2.54, 1.43], [4.75, 3.67, 2.66, 4.73], [1.2, 2.42, 2.64, 2.64], [1.2, 5.3, 2.64, 1.49], [-1.87, 1.82, 2.54, 1.43]], GLOW = ['#5fe0ff', SUN, '#ff6fa5', '#7dffb8', CORAL, LILAC];
+    kit(root, k => {
+      plinth(k, 14.6, 3.8, '#6f64cf', '#4a4199'); for (const x of [-5, 0, 5]) k.add(box(.5, 1.6, .7, .08), '#8f86dd', { p: [x, .6, -.5] });
+      k.add(box(13, 5.9, .7, .22), '#2f2b63', { p: [0, 3.68, -.45] });
+      for (const x of [-5, -3.6, 3.6, 5]) k.add(cyl(.06, .06, 1, 8), INK, { p: [x, 7, .1], r: [.7, 0, 0] }).add(cyl(.17, .3, .42, 16), WHITE, { p: [x, 7.3, .55], r: [-.7, 0, 0] });
+      k.add(box(5.4, 1.15, .4, .3), '#ff6fa5', { p: [0, 7.45, -.5] });
+    });
+    const name = new THREE.Mesh(new THREE.PlaneGeometry(4.8, .96), new THREE.MeshBasicMaterial({ map: sign('DIGITAL AD', 800, 160, '#ffffff', 124), transparent: true })); name.position.set(0, 7.45, -.28); root.add(name);
+    const sets = reel.slice(0, CELLS.length).map((item, i) => {
+      const [x, y, w, h] = CELLS[i], g = new THREE.Group(); g.position.set(x, y, .02); root.add(g);
+      const rim = new THREE.Mesh(box(w + .16, h + .16, .12, .05), new THREE.MeshBasicMaterial({ color: GLOW[i] })), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: clip(item.poster, item.clip, w / h) })); face.position.z = .075; g.add(rim, face);
+      hit(g, () => { pop[i % pop.length].hop(); item.open(); }, [w, h, .4]); return rim.material;
+    });
+    /* 전광판에서 튀어나온 아이콘: 재생, 하트, 별 */
+    const heart = k => { for (const e of [-1, 1]) k.add(ball(.36, 20), CORAL, { p: [e * .27, .16, 0], s: [1, 1, .6] }); k.add(new THREE.ConeGeometry(.56, .8, 24), CORAL, { p: [0, -.34, 0], r: [PI, 0, 0], s: [1, 1, .55] }); };
+    const icons = [[k => k.add(cyl(.62, .62, .26, 30), WHITE, { r: [PI / 2, 0, 0] }).add(cyl(.34, .34, .14, 3), '#ff6fa5', { p: [.05, 0, .16], r: [PI / 2, PI / 2, 0], edge: false }), -.62, 5.75], [heart, 6.05, 1.75], [k => k.add(star(.62, .24), SUN), -5.95, 5.95]].map(([make, x, y]) => { const g = new THREE.Group(); g.position.set(x, y, .95); root.add(g); const h = hopper(kit(g, make)); hit(g, () => h.hop(), [1.2, 1.2, .8]); return { ...h, g, y }; });
+    const doll = hopper(kit(root, k => frog(k, 0, 0, 0, 1), [-3.3, 0, 1.15])), pal = hopper(kit(root, k => { k.add(cyl(.5, .5, .1, 24), WHITE, { p: [0, .05, 0] }).add(box(1.1, 1.5, .16, .1), WHITE, { p: [0, .85, 0], r: [-.12, 0, 0] }).add(box(.86, 1.2, .05, .04), '#5fe0ff', { p: [0, .86, .1], r: [-.12, 0, 0], edge: false }).add(star(.26, .06), SUN, { p: [0, .9, .16], r: [-.12, 0, 0], edge: false }); }, [3.4, 0, 1.2]));
+    hit(doll.g, () => doll.hop(), [1.2, 1.3, 1.2], [0, .6, 0]); hit(pal.g, () => pal.hop(), [1.2, 1.7, .8], [0, .8, 0]); const pop = [...icons, doll], base = GLOW.map(c => new THREE.Color(c));
+    return { light: ['#fff6ff', 2.7, '#ded8ff', 1.3], cam: { w: 14.8, h: 9.6, y: 3.45, e: .08 }, tick(dt, t) { [...icons, doll, pal].forEach(h => h.tick(dt)); if (calm) return; icons.forEach((h, i) => { h.g.position.y = h.y + sin(t * 1.6 + i * 2) * .12; h.g.rotation.y = sin(t * .9 + i) * .45; }); sets.forEach((m, i) => m.color.copy(base[i]).lerp(WHITE_C, .25 + .25 * sin(t * 2.4 + i * 1.1))); } };
   },
 
   /* 새 작품의 기본 장면: 그 구역의 그림을 나란히 세운다. 그림이 없으면 언덕과 표지판을 보여 준다 */

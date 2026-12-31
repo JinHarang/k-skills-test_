@@ -115,6 +115,11 @@ const LAND = (() => {
       /* 기와집은 담 앞마당에 선다. 담 뒤에 두면 주춧돌이 가려 떠 보인다 */
       + [[-6, 2], [262, 0], [560, 1], [838, 0], [1140, 2], [1424, 1]].map(([x, i]) => `<path d="M${x - 112} 566H${x + 118}L${x + 158} 546H${x + 60}Z" fill="${INK}" opacity=".16"/>` + item(`hanok${i}`, x, 562, .84, 'house')).join('')
       + lanterns(c) + item('sonamu', 62, 612, 1.06, 'sonamu') + item('jangdok', 1372, 668, .92, 'jars') + lit(look?.ice ? 'stonelamp-snow' : 'stonelamp', 712, 640, .74, glow(0, -106, 62)),
+    /* 디지털 광고 거리. 밤하늘 아래 전광판을 단 건물이 서고, 불빛이 바닥에 비친다 */
+    neon: c => up(`<path data-zone="night" d="M-40-20H1480V500H-40Z" fill="transparent"/>` + many(18, i => toy('star', (i * 173 + 40) % 1440, (i * 61 + 20) % 210, .3 + i % 3 * .16, art('star-white')))) + skyline(c, 446, 1.7)
+      + ['#ff6fa5', '#5fe0d0', '#ffd75e'].map((f, i) => `<path d="M${[250, 720, 1290][i]} 446L${[60, 640, 1180][i]} -20H${[190, 790, 1330][i]}Z" fill="${f}" opacity=".1"/>`).join('')
+      + layer(1, [['adtower2', 214, .62], ['adtower1', 540, .56], ['adtower0', 712, .74], ['adtower1', 900, .5], ['adtower2', 1062, .56], ['adtower0', 1204, .6], ['adtower0', 40, .82], ['adtower1', 1366, .8]].map(([n, x, s]) => item(n, x, 446, s, 'house')).join('')) + floor(c, 440)
+      + lit('adkiosk', 56, 706, .84, glow(0, -130, 124, '#8fe3ff')) + lit('adkiosk', 1386, 700, .84, glow(0, -130, 124, '#8fe3ff')),
     /* 몽글이 브랜드 제작소의 작업실. 벽에는 밑그림과 팔레트, 물감 선반이 걸리고 바닥에는 물감이 튀어 있다 */
     atelier: c => up(many(15, i => `<path d="M${i * 100} 0h50v${HORIZON}h-50z" fill="${c.hi}" opacity=".3"/>`) + item('sketches', 800, 62, .8, 'frame') + item('palette', 1050, 112, .82, 'frame') + item('paintrack', 1282, 150, .86, 'rack')) + floor(c)
       + [[330, 690, 62, '#ff9db0'], [860, 742, 74, '#8fdcb4'], [1130, 700, 52, '#ffd75e'], [1236, 756, 58, '#8fc4f4'], [600, 640, 40, '#b9a8f2']].map(([x, y, r, f]) => `<g fill="${f}" opacity=".75"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * .3).toFixed()}"/><ellipse cx="${x + r * .85}" cy="${y + r * .2}" rx="${(r * .32).toFixed()}" ry="${(r * .12).toFixed()}"/><ellipse cx="${x - r * 1.15}" cy="${y - r * .1}" rx="${(r * .2).toFixed()}" ry="${(r * .08).toFixed()}"/></g>`).join('')
@@ -149,6 +154,7 @@ const LAND = (() => {
     desk: { near: '#f6cfa2', front: '#f0c08c', joint: '#e2ac78', hi: '#fff' },
     street: { near: '#ffdcb5', front: '#ffcf9f', joint: '#f3b98c', town: 'street', hi: '#fff' },
     hanok: { near: '#f6ddb0', mid: '#fdeecb', front: '#edcf9a' },
+    neon: { near: '#5d52b8', front: '#4b4199', joint: '#7a6fd6', hi: '#a79df0' },
     atelier: { near: '#f8d9b4', front: '#f2c998', joint: '#e2b07e', hi: '#fff' },
     goods: { near: '#ffdbe6', front: '#ffc9da', joint: '#f5a9c3', hi: '#fff' },
     window: { front: '#ffd75e' },

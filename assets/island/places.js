@@ -120,6 +120,18 @@ export const strap = c => k => { k.add(box(.24, 1.25, .08, .03), c, { p: [0, -.6
 export const bell = k => k.add(box(.74, 1, .34, .14), SUN, { p: [0, 0, 0] }).add(cyl(.25, .25, .16, 22), RED, { p: [0, .06, .2], r: UPX }).add(cyl(.15, .15, .18, 18), '#ff9d90', { p: [0, .06, .22], r: UPX, ...F });
 export const ginkgo = k => { k.add(cyl(.2, .3, 2.6, 10), '#a5623c', { p: [0, 1.2, 0] }); for (const [x, y, r, c] of [[0, 4.4, 1.15, 0], [-.95, 3.3, 1, 1], [.95, 3.4, 1.05, 0], [.05, 2.9, .9, 1]]) k.add(ball(r, 22), c ? '#ffc94a' : SUN, { p: [x, y, c * .2] }); };
 
+/* ── HTML 영상 역의 디지털 광고 거리 ── */
+const lights = (k, w, y0, y1, z, seed = 0) => { for (let y = y0, j = 0; y < y1; y += .8, j++) for (let x = -w / 2 + .5, i = 0; x < w / 2 - .2; x += .75, i++) k.add(box(.34, .42, .06, .02), (i * 3 + j * 5 + seed) % 4 ? SUN : '#8f86dd', { p: [x, y, z], ...G }); };
+const led = (k, x, y, z, w, h, c, rim = WHITE) => k.add(box(w + .36, h + .36, .3, .12), rim, { p: [x, y, z] }).add(box(w, h, .1, .06), c, { p: [x, y, z + .14], ...G });
+/* 재생 단추가 뜬 세로 전광판 건물 */
+export const adtower0 = k => { k.add(box(4.6, 10.4, 3, .12), '#6a5fc4', { p: [0, 5.2, 0] }).add(box(5, .4, 3.4, .1), LILAC, { p: [0, 10.5, 0] }); lights(k, 4.6, .8, 3, 1.52); led(k, 0, 6.5, 1.6, 3.5, 5.6, '#ff6fa5'); k.add(cyl(1.15, 1.15, .14, 34), WHITE, { p: [0, 6.8, 1.85], r: UPX, ...G }).add(cyl(.62, .62, .12, 3), '#ff6fa5', { p: [.1, 6.8, 1.97], r: [PI / 2, PI / 2, 0], ...G }); for (const [w, y] of [[2.4, 4.9], [1.6, 4.4]]) k.add(box(w, .22, .08, .04), WHITE, { p: [0, y, 1.85], ...G }); };
+/* 별 광고가 뜬 가로 전광판 건물 */
+export const adtower1 = k => { k.add(box(6.6, 7.4, 3, .12), '#4a78cf', { p: [0, 3.7, 0] }).add(box(7, .4, 3.4, .1), BLUE, { p: [0, 7.5, 0] }); lights(k, 6.6, .8, 2.9, 1.52, 2); led(k, 0, 5.2, 1.6, 5.6, 3.1, '#5fe0d0'); k.add(star(1.05, .12), SUN, { p: [-1.5, 5.2, 1.88], ...G }); for (const [w, y, c] of [[2.4, 5.9, WHITE], [1.8, 5.3, WHITE], [1.3, 4.6, CORAL]]) k.add(box(w, .32, .08, .05), c, { p: [.55 + w / 2 - .2, y, 1.86], ...G }); for (const x of [-2, 2]) k.add(cyl(.05, .05, 1.1, 8), INK, { p: [x, 8.2, 0] }).add(ball(.2, 12), CORAL, { p: [x, 8.8, 0], ...G }); };
+/* 띠 전광판을 두른 둥근 건물 */
+export const adtower2 = k => { k.add(cyl(2.1, 2.1, 11, 36), '#8a63c9', { p: [0, 5.5, 0] }); [[2.2, CORAL], [5.1, SUN], [8, '#5fe0d0']].forEach(([y, c]) => { k.add(cyl(2.4, 2.4, 1.9, 36), WHITE, { p: [0, y, 0] }).add(cyl(2.44, 2.44, 1.5, 36), c, { p: [0, y, 0], ...G }); for (let i = -2; i <= 2; i++) k.add(ball(.24, 14), WHITE, { p: [sin(i * .5) * 2.46, y, cos(i * .5) * 2.46], s: [1, 1, .4], ...G }); }); k.add(cyl(1.3, 1.9, .7, 30), LILAC, { p: [0, 11.3, 0] }).add(cyl(.07, .07, 1.6, 8), INK, { p: [0, 12.3, 0] }).add(ball(.26, 14), CORAL, { p: [0, 13.1, 0], ...G }); };
+/* 몽글이가 뜬 길가의 디지털 광고 기둥 */
+export const adkiosk = k => { k.add(box(3, .36, 1.6, .12), '#3b3769', { p: [0, .18, 0] }).add(box(2.7, 5.6, .7, .24), WHITE, { p: [0, 3.1, 0] }).add(box(2.2, 4.4, .1, .1), '#8fe3ff', { p: [0, 3.4, .36], ...G }); put(k, mongle, 0, 2.05, .42, 1.25); for (const [w, y, c] of [[1.6, 5, WHITE], [1, 4.55, '#ff6fa5']]) k.add(box(w, .26, .08, .05), c, { p: [0, y, .44], ...G }); k.add(cyl(.12, .12, .1, 14), CORAL, { p: [0, .75, .36], r: UPX, ...F }); };
+
 /* ── 몽글이 브랜드 제작소의 작업실 ── */
 const TIMBER = '#d99a62', TINTS = [CORAL, SUN, MINT, BLUE, LILAC, PINK];
 const pot = (c, r = .3) => k => k.add(cyl(r, r * .9, r * 1.7, 18), WHITE, { p: [0, r * .85, 0] }).add(cyl(r * 1.02, r * 1.02, r * .7, 18), c, { p: [0, r * .8, 0], ...F }).add(cyl(r * .84, r * .84, .05, 18), c, { p: [0, r * 1.7, 0], ...F });
