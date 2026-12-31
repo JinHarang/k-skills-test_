@@ -10,17 +10,17 @@ const cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 
 /* ── 공통 조각 ── */
 /* 끝이 뾰족한 아치 모양. w 너비, h 전체 높이, d 두께 */
-const point = (w, h, d = .06, s = new THREE.Shape()) => { const a = w / 2, b = max(h - w * .95, h * .35); s.moveTo(-a, 0); s.lineTo(a, 0); s.lineTo(a, b); s.quadraticCurveTo(a * .95, b + (h - b) * .62, 0, h); s.quadraticCurveTo(-a * .95, b + (h - b) * .62, -a, b); return s instanceof THREE.Path && !(s instanceof THREE.Shape) ? s : new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 8 }); };
+export const point = (w, h, d = .06, s = new THREE.Shape()) => { const a = w / 2, b = max(h - w * .95, h * .35); s.moveTo(-a, 0); s.lineTo(a, 0); s.lineTo(a, b); s.quadraticCurveTo(a * .95, b + (h - b) * .62, 0, h); s.quadraticCurveTo(-a * .95, b + (h - b) * .62, -a, b); return s instanceof THREE.Path && !(s instanceof THREE.Shape) ? s : new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 8 }); };
 /* 테두리와 그늘이 있는 아치 창. 안쪽에 불빛이나 살을 넣을 수 있다 */
-const niche = (k, x, y, z, w, h, frame, dark, lit) => { k.add(point(w, h, .05), frame, { p: [x, y, z], ...F }).add(point(w * .72, h * .86, .05), dark, { p: [x, y, z + .02], ...F }); if (lit) k.add(point(w * .5, h * .7, .05), lit, { p: [x, y, z + .035], ...G }).add(box(.035, h * .72, .04, .01), dark, { p: [x, y + h * .36, z + .08], ...F }); };
+export const niche = (k, x, y, z, w, h, frame, dark, lit) => { k.add(point(w, h, .05), frame, { p: [x, y, z], ...F }).add(point(w * .72, h * .86, .05), dark, { p: [x, y, z + .02], ...F }); if (lit) k.add(point(w * .5, h * .7, .05), lit, { p: [x, y, z + .035], ...G }).add(box(.035, h * .72, .04, .01), dark, { p: [x, y + h * .36, z + .08], ...F }); };
 /* 네 면에 같은 것을 두른다 */
-const four = (k, make, at = [0, 0, 0]) => { for (let i = 0; i < 4; i++) put(k, make, ...at, 1, i * PI / 2); };
-const lathe = (k, pts, c, p, n = 32, o) => k.add(new THREE.LatheGeometry(pts.map(q => V2(...q)), n), c, { p, ...o });
+export const four = (k, make, at = [0, 0, 0]) => { for (let i = 0; i < 4; i++) put(k, make, ...at, 1, i * PI / 2); };
+export const lathe = (k, pts, c, p, n = 32, o) => k.add(new THREE.LatheGeometry(pts.map(q => V2(...q)), n), c, { p, ...o });
 const finial = (k, x, y, z, s = 1) => { k.add(cyl(.025 * s, .05 * s, .9 * s, 8), GOLD, { p: [x, y + .4 * s, z], ...F }); for (const [h, r] of [[.12, .11], [.34, .08], [.52, .055]]) k.add(ball(r * s, 10), GOLD, { p: [x, y + h * s, z], ...F }); };
 /* 나무들. 명소의 발치를 땅과 이어 준다 */
 const LEAVES = ['#5fc29a', '#7ad3a8', '#4caf8c'];
-const cypress = (k, x, z, h = 1.6) => k.add(cyl(.05, .06, .3, 6), '#a5704e', { p: [x, .12, z], ...F }).add(ball(.5, 16), LEAVES[2], { p: [x, .2 + h / 2, z], s: [h * .3, h, h * .3] }).add(ball(.5, 14), LEAVES[1], { p: [x - h * .03, .24 + h * .52, z + h * .06], s: [h * .16, h * .72, h * .16], ...F });
-const shrub = (k, x, z, s = 1, c = LEAVES) => { for (const [dx, dy, r, i] of [[-.32, .24, .3, 0], [.32, .22, .28, 2], [0, .36, .36, 1]]) k.add(ball(r * s, 16), c[i], { p: [x + dx * s, dy * s, z + i * .04] }); };
+export const cypress = (k, x, z, h = 1.6) => k.add(cyl(.05, .06, .3, 6), '#a5704e', { p: [x, .12, z], ...F }).add(ball(.5, 16), LEAVES[2], { p: [x, .2 + h / 2, z], s: [h * .3, h, h * .3] }).add(ball(.5, 14), LEAVES[1], { p: [x - h * .03, .24 + h * .52, z + h * .06], s: [h * .16, h * .72, h * .16], ...F });
+export const shrub = (k, x, z, s = 1, c = LEAVES) => { for (const [dx, dy, r, i] of [[-.32, .24, .3, 0], [.32, .22, .28, 2], [0, .36, .36, 1]]) k.add(ball(r * s, 16), c[i], { p: [x + dx * s, dy * s, z + i * .04] }); };
 const tree = (k, x, z, s = 1, c = LEAVES) => { k.add(cyl(.07 * s, .1 * s, .9 * s, 8), '#a5704e', { p: [x, .45 * s, z] }); for (const [dx, dy, r, i] of [[-.34, 1.05, .4, 0], [.36, 1.1, .38, 2], [0, 1.42, .46, 1]]) k.add(ball(r * s, 18), c[i], { p: [x + dx * s, dy * s, z + i * .05] }); };
 const palm = (k, x, z, h = 2, lean = .15) => { k.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, h * .6, z), new THREE.Vector3(x + lean * h, h, z)), 10, .07, 7), '#c08a58'); for (let i = 0; i < 7; i++) { const a = -.35 + i / 6 * (PI + .7), dx = cos(a), dy = sin(a); k.add(ball(.5, 12), LEAVES[i % 3], { p: [x + lean * h + dx * .36, h + dy * .2 - .05, z + (i % 2) * .1], r: [0, 0, Math.atan2(dy * .7 - .25, dx)], s: [.95, .2, .3] }); } k.add(ball(.09, 8), '#d98a4f', { p: [x + lean * h, h - .12, z + .16], ...F }); };
 /* 네 모서리가 들린 기와지붕. 아래 (w, d)에서 위 (tw, td)로 오목하게 모인다 */
@@ -111,7 +111,7 @@ export const pyramids = k => {
 };
 
 /* ── 이스탄불: 겹겹의 돔과 여섯 첨탑 ── */
-const dome = (k, x, y, z, r, c, rib, n = 16) => { k.add(new THREE.SphereGeometry(r, 36, 16, 0, TAU, 0, PI / 2), c, { p: [x, y, z], s: [1, .86, 1] }).add(torus(r * 1.01, r * .04, TAU, 36), rib, { p: [x, y + .02, z], r: UPX, ...F }); for (let i = 0; i < n; i++) { const a = i / n * TAU; let last; for (let j = 0; j <= 6; j++) { const t = j / 6 * PI / 2 * .94, q = [x + sin(a) * cos(t) * r * 1.005, y + sin(t) * r * .866, z + cos(a) * cos(t) * r * 1.005]; if (last) beam(k, last, q, r * .022, rib, F); last = q; } } finial(k, x, y + r * .85, z, r * .6); };
+export const dome = (k, x, y, z, r, c, rib, n = 16) => { k.add(new THREE.SphereGeometry(r, 36, 16, 0, TAU, 0, PI / 2), c, { p: [x, y, z], s: [1, .86, 1] }).add(torus(r * 1.01, r * .04, TAU, 36), rib, { p: [x, y + .02, z], r: UPX, ...F }); for (let i = 0; i < n; i++) { const a = i / n * TAU; let last; for (let j = 0; j <= 6; j++) { const t = j / 6 * PI / 2 * .94, q = [x + sin(a) * cos(t) * r * 1.005, y + sin(t) * r * .866, z + cos(a) * cos(t) * r * 1.005]; if (last) beam(k, last, q, r * .022, rib, F); last = q; } } finial(k, x, y + r * .85, z, r * .6); };
 const lights = (k, x, y, z, r, n, w, h, W, D, L) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; if (cos(a) < -.2) continue; put(k, q => niche(q, 0, 0, 0, w, h, W, D, L), x + sin(a) * r, y, z + cos(a) * r, 1, a); } };
 export const mosque = k => {
   const W = '#fff0e0', S = '#f0cdbb', S2 = '#dcae9e', D = '#8fa3e4', R = '#b9c6f5', H = '#9a6a92', L = '#ffdf8a';

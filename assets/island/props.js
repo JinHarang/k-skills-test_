@@ -8,6 +8,7 @@ import { Kit, box, cyl, ball, torus, star, gable, toon, lamp, line, TAU, INK, WH
 import { THEME_PROPS } from './themes.js';
 import * as PLACE from './places.js';
 import * as MARK3D from './marks.js';
+import * as MUSEUM from './museum.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -455,6 +456,9 @@ for (const n of ['blossom', 'butte']) for (const kind of ['leaf', 'autumn', 'vio
 Object.assign(PROPS, THEME_PROPS);
 
 /* 소품마다 한 장씩 굽는다. { 이름: [webp, [x, y, w, h]] } */
+/* 밤의 미술관. 밤빛이 옅게 덮이고, 눈은 얇게 쌓인다 */
+const HALLS = { muswing: [MUSEUM.wing, { ground: false, e: .07, rim: 2.4 }, [12.4, 4.6, 1.72, .5, .11]], musdome: [MUSEUM.rotunda, { ground: false, e: .07, rim: 2.4 }, [7.6, 5.1, 1.55, .4, .1]], musstatue: [MUSEUM.statue, { yaw: .25, rim: 3 }], musvase: [MUSEUM.vase, { rim: 3 }], muspaint: [MUSEUM.nightpaint, { yaw: -.3, rim: 3 }] };
+for (const n in HALLS) { const [make, o, rim] = HALLS[n], dusk = (c, t) => (rim ? { haze: [c, t] } : {}); PROPS[n] = [make, { ...o, ...dusk('#5a4fb0', .1) }]; for (const id in NIGHTS) PROPS[`${n}-${id}`] = [PLACE.festive(make, id, rim && ((k, t) => PLACE.garland(k, t, ...rim)), id === 'spring', .62, 1), { ...o, ...dusk(NIGHTS[id], .16), snow: /seollal|christmas/.test(id) && .5 }]; }
 /* 위를 향한 면만 눈으로 희게 덮는다. 덩어리를 얹지 않아 섬세한 건물의 모양이 묻히지 않는다. snow 값이 클수록 평평한 면에만 쌓인다 */
 const steep = { value: .44 }, white = toon.clone(); white.onBeforeCompile = s => {
   s.uniforms.steep = steep; s.vertexShader = 'varying vec3 up3, at3;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nup3 = mat3(modelMatrix) * normal; at3 = (modelMatrix * vec4(position, 1.)).xyz;');

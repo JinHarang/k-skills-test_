@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { giwa, snowed, settled, seasoned, festive, garland, mark, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau, cat, cattail, catcase, sleeper } from './places.js';
+import { gallery, HANG, bench, rope, marble } from './museum.js';
 import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
@@ -472,6 +473,25 @@ const SCENES = {
     const badges = {}; let worn = null; const wear = () => { const now = theme(); if (now === worn) return; worn = now; halls[now] ||= build(now); badges[now] ||= kit(icons[2].g, now ? mark(now, .82) : k => k.add(star(.62, .24), SUN)); for (const n in halls) halls[n].visible = badges[n].visible = n === now; }; wear();
     hit(doll.g, () => doll.hop(), [1.2, 1.3, 1.2], [0, .6, 0]); hit(pal.g, () => pal.hop(), [1.2, 1.7, .8], [0, .8, 0]); const pop = [...icons, doll], base = GLOW.map(c => new THREE.Color(c));
     return { flush: true, light: ['#fff6ff', 2.5, '#ded8ff', 1.25], cam: { w: 14.8, h: 11.7, y: 4.75, e: .08 }, tick(dt, t) { wear(); [...icons, doll, pal].forEach(h => h.tick(dt)); if (calm) return; icons.forEach((h, i) => { h.g.position.y = h.y + sin(t * 1.6 + i * 2) * .12; h.g.rotation.y = sin(t * .9 + i) * .45; }); sets.forEach((m, i) => m.color.copy(base[i]).lerp(WHITE_C, .25 + .25 * sin(t * 2.4 + i * 1.1))); pools.forEach((m, i) => { m.opacity = .36 + .08 * sin(t * 1.8 + i * 2); }); } };
+  },
+
+  /* 밤의 미술관: 앞이 열린 전시실 벽에 영상 세 편이 금빛 액자로 걸려 있다. 벽과 지붕은 테마를 따라 갈아입는다 */
+  museum({ root, hit, clip, images, play, sign, calm, theme }) {
+    const halls = {}, marks = {}, crest = new THREE.Group(); crest.position.set(0, 12.45, .2);
+    const wash = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), wx = wash.getContext('2d'), wg = wx.createRadialGradient(32, 10, 2, 32, 26, 36); wg.addColorStop(0, '#fff'); wg.addColorStop(1, 'rgba(255,255,255,0)'); wx.fillStyle = wg; wx.fillRect(0, 0, 64, 64); const soft = new THREE.CanvasTexture(wash);
+    let worn = null; const wear = () => { const now = theme(); if (now === worn) return; worn = now; halls[now] ||= kit(root, festive(gallery, now, (k, t) => garland(k, t, 14.6, 9.1, 1.75, .22, .1), true, .4, 1.4, .82)); marks[now] ||= kit(crest, now ? mark(now, .8) : k => k.add(star(.72, .24), SUN)); for (const n in halls) halls[n].visible = marks[n].visible = n === now; }; wear(); root.add(crest);
+    const name = new THREE.Mesh(new THREE.PlaneGeometry(6, .9), new THREE.MeshBasicMaterial({ map: sign('밤의 미술관', 1000, 150, INK, 128), transparent: true, depthTest: false })); name.position.set(0, 9.56, 1.62); root.add(name);
+    /* 그림등 불빛이 벽에 번진다 */
+    const pools = HANG.map(([x, y, w]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.3, w * .95), new THREE.MeshBasicMaterial({ map: soft, color: '#ffe2a0', transparent: true, opacity: .5, depthWrite: false })); m.position.set(x, y, -1.12); root.add(m); return m.material; });
+    const frames = images.slice(0, HANG.length).map((im, i) => {
+      const [x, y, w] = HANG[i], h = w * 9 / 16, p = panel(root, clip(im, im.dataset.clip, 16 / 9), w - .5, h - .5, { color: '#f2b84b', rim: .25, deep: .2 }); p.g.position.set(x, y, -.95);
+      kit(p.g, k => { for (const e of [-1, 1]) k.add(box(w - .34, .07, .1, .02), '#c98a2e', { p: [0, e * (h / 2 - .17), .11], edge: false }).add(box(.07, h - .34, .1, .02), '#c98a2e', { p: [e * (w / 2 - .17), 0, .11], edge: false }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.add(ball(.17, 12), '#ffd77a', { p: [a * (w / 2 - .06), b * (h / 2 - .06), .1], s: [1, 1, .6] }); });
+      hit(p.g, () => { guard.hop(); (im.open || play)(); }, [w, h, .5]); return p.g;
+    });
+    kit(root, k => { rope(k, -6.1, -3.5, .3, 2.05); rope(k, 3.5, 6.1, .3, 2.05); }); kit(root, bench, [0, .42, 1.15]);
+    const guard = hopper(kit(root, k => { frog(k, 0, 0, 0, 1.15); k.add(cyl(.09, .09, .4, 12), INK, { p: [.62, .42, .5], r: [PI / 2 - .25, 0, .3] }).add(cyl(.17, .1, .16, 14), SUN, { p: [.68, .47, .74], r: [PI / 2 - .25, 0, .3] }); }, [2.35, .42, 1.35])), art = hopper(kit(root, k => { k.add(box(1.15, .9, 1.15, .04), '#ffeed3', { p: [0, .45, 0] }).add(box(1.35, .14, 1.35, .03), WHITE, { p: [0, .95, 0] }); const m = new Kit(); marble(m); for (const n of ['body', 'glow', 'edge']) m[n].forEach(g => k[n].push(g.translate(0, 1.02, 0))); }, [-7.2, .14, 2.15]));
+    const burst = confetti(root, [SUN, '#ffe08a', WHITE]); hit(guard.g, () => guard.hop(), [1.6, 1.6, 1.4], [0, .7, 0]); hit(art.g, () => { art.hop(); burst.fire(V(-7, 2.6, 2.4)); }, [1.5, 2.3, 1.4], [0, 1.1, 0]);
+    let wait = 5; return { flush: true, light: ['#fff3e0', 2.35, '#e6e0ff', 1.2], cam: { w: 17.4, h: 13.9, y: 6.2, e: .07 }, tick(dt, t) { wear(); if (!calm) { if ((wait -= dt) < 0) { guard.hop(); wait = 7; } pools.forEach((m, i) => { m.opacity = .48 + .07 * sin(t * 1.3 + i * 2); }); crest.rotation.y = sin(t * .8) * .35; } guard.tick(dt); art.tick(dt); burst.tick(dt); } };
   },
 
   /* 새 작품의 기본 장면: 그 구역의 그림을 나란히 세운다. 그림이 없으면 언덕과 표지판을 보여 준다 */
