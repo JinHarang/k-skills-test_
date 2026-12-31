@@ -440,6 +440,9 @@ for (const n of DRESSED) for (const kind of ['snow', 'bloom']) PROPS[`${n}-${kin
 for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['doldam', 1.2], ['jangdok', 1], ['stonelamp', 1]]) PROPS[`${n}-bloom`] = [PLACE.settled(PROPS[n][0], 'bloom', .34 * s, s), PROPS[n][1]];
 /* 눈 쌓인 한옥. 얼음이 어는 테마(설날, 크리스마스)에서 이름 뒤에 -snow가 붙은 것으로 바뀐다 */
 for (const n of ['hanok0', 'hanok1', 'hanok2', 'doldam', 'jangdok', 'sonamu', 'stonelamp']) PROPS[`${n}-snow`] = [PLACE.snowed(PROPS[n][0]), { ...PROPS[n][1], ...(PROPS[n][1].haze && { haze: ['#dfe8fb', PROPS[n][1].haze[1]] }) }];
+/* 파리 거리. 눈이 쌓이고, 벚나무와 언덕은 여름에 푸르고 가을에 물들고 핼러윈에는 보랏빛이 된다 */
+for (const n of ['haus0', 'haus1', 'haus2', 'haus3']) PROPS[`${n}-snow`] = [PLACE.settled(PROPS[n][0], 'snow'), PROPS[n][1]];
+for (const n of ['blossom', 'butte']) for (const kind of ['leaf', 'autumn', 'violet', 'snow']) { const make = PLACE.seasoned(PROPS[n][0], kind); PROPS[`${n}-${kind}`] = [kind === 'snow' && n === 'butte' ? PLACE.settled(make, 'snow') : make, PROPS[n][1]]; }
 Object.assign(PROPS, THEME_PROPS);
 
 /* 소품마다 한 장씩 굽는다. { 이름: [webp, [x, y, w, h]] } */

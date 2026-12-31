@@ -5,7 +5,7 @@
  * 전용 장면이 없으면 frames가 그 구역의 그림을 겹치지 않게 세워 준다.
  */
 import * as THREE from 'three';
-import { giwa, snowed, settled, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau } from './places.js';
+import { giwa, snowed, settled, seasoned, chorong, bolbal, busseat, strap, bell, DOLLS, eiffel, eiffelHalf, pinkballoon, haus, blossom, parislamp, bateau } from './places.js';
 import { magpie } from './themes.js';
 import { onScreen, Kit, box, cyl, ball, torus, gable, star, tree, frog, lamp, line, clamp, hash, TAU,
   INK, WHITE, GRASS, SUN, CORAL, RED, BLUE, LILAC, PURPLE, MINT, PINK, EARTH, CREAM } from './island.js';
@@ -337,7 +337,7 @@ const SCENES = {
     kit(root, k => { for (const [x, z, s] of [[.1, 4.1, .62]]) k.add(cyl(s, s, .06, 28), '#efe6d6', { p: [x, -.7, z], s: [1.15, 1, .9] }); for (const [x, z, s] of [[-5.25, 2.5, 1], [-3.6, 2.62, .7], [-2.2, 2.6, .55], [2.5, 2.62, .6], [3.9, 2.62, .8], [5.3, 2.4, 1.05]]) for (const [e, h] of [[-.55, .7], [0, 1], [.55, .75]]) k.add(ball(.2 * s, 12), e ? '#57c99a' : '#6ad6a8', { p: [x + e * .42 * s, -.68 + .24 * s * h, z], r: [0, 0, -e * .9], s: [.75, 1.9 * h, .6] }); for (const [x, z, s] of [[-4.5, 2.75, .2], [-2.75, 2.8, .14], [3.2, 2.8, .17], [4.7, 2.7, .13]]) k.add(ball(s, 12), '#e4def2', { p: [x, -.66, z], s: [1.4, .7, 1] }); });
     /* 지붕은 테마를 따라 눈이 쌓이거나 꽃이 내려앉는다. 처음 쓸 때 한 번만 만든다 */
     const roof = k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6 }), tops = {}, top = { '': roof, snow: snowed(k => giwa(k, 11, 5.6, 2, { p: [0, 5.42, -.5], gap: .6, tile: '#e6edff' })), bloom: settled(roof, 'bloom', .62, 1.9) };
-    let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
+    let worn = null; const wear = () => { const now = top[dress()] ? dress() : ''; if (now === worn) return; worn = now; tops[now] ||= kit(root, top[now]); for (const n in tops) tops[n].visible = n === now; }; wear();
     images.slice(0, 4).forEach((im, i) => { const p = panel(root, clip(im, im.dataset.clip), 3.2, 1.8, { color: '#8a4b34', rim: .09, deep: .12 }); p.g.position.set(i % 2 ? 1.87 : -1.87, i < 2 ? 3.86 : 1.76, .3); hit(p.g, im.open || play, [3.35, 1.95, .4]); });
     const lamps = [-4.55, 4.55].map((x, i) => { const g = kit(root, k => chorong(k, 1), [x, 5.45, 1.75]); let kick = 0; hit(g, () => { kick = 1; }, [1, 2.2, 1], [0, -1.1, 0]); return (dt, t) => { kick = max(0, kick - dt * .6); g.rotation.z = calm ? 0 : sin(t * 1.5 + i) * .07 + sin(t * 9) * .4 * kick; }; });
     const bird = hopper(kit(root, magpie, [2.4, 7.72, -.5])); bird.g.rotation.y = -.5; hit(bird.g, () => bird.hop(), [1.5, 1.4, 1.2], [0, .6, 0]);
@@ -394,16 +394,17 @@ const SCENES = {
 
   /* 디지털 광고 전광판. 크기가 다른 전광판이 한 벽을 이루고, 입체 아이콘이 화면 밖으로 떠오른다 */
   /* 에펠탑을 가운데 둔 센강 가의 파리. 열기구가 탑 둘레를 돌고, 건물 벽의 액자에서 장면이 움직인다 */
-  paris({ root, hit, clip, images, play, calm }) {
+  paris({ root, hit, clip, images, play, calm, dress }) {
     const STONE = '#eadfce', Z = -1.5, soft = { edge: false };
     kit(root, k => {
       k.add(box(13.8, .55, 5, .08), STONE, { p: [0, -.275, -.9] }).add(box(13.9, .14, .34, .04), WHITE, { p: [0, .02, 1.5] }); for (let i = 0; i < 9; i++) k.add(box(.05, .02, 4.6, .01), '#d5c8b6', { p: [-5.6 + i * 1.4, .005, -.9], ...soft }); for (const z of [-1.9, -.4, .8]) k.add(box(13.4, .02, .05, .01), '#d5c8b6', { p: [0, .005, z], ...soft });
       k.add(box(13.8, .9, 7.1, .1), '#cdbfe0', { p: [0, -1, .15] }).add(box(13.5, .2, 2.1, .06), '#62b4f0', { p: [0, -.5, 2.55] });
       for (let i = 0; i < 9; i++) k.add(box(.7 + hash(i) * .6, .03, .07, .01), '#d4f0ff', { p: [-5.9 + i * 1.45 + hash(i + 4) * .5, -.39, 2 + hash(i + 9) * 1.3], ...soft });
     });
-    kit(root, haus({ w: 4, d: 1.9, floors: 2, fh: 2.12, bare: true, shop: PINK }), [-4.55, 0, Z]); kit(root, haus({ w: 4, d: 1.9, floors: 2, fh: 2.12, bare: true, shop: '#6fa0f0' }), [4.55, 0, Z]);
+    /* 집과 나무는 테마의 철에 맞춰 갈아입는다. 처음 입을 때 한 번만 만든다 */
+    const sets = {}, clothe = now => { const cold = now === 'snow', kind = now === 'bloom' ? '' : now, home = (x, shop) => { const h = haus({ w: 4, d: 1.9, floors: 2, fh: 2.12, bare: true, shop }); return kit(root, cold ? settled(h, 'snow') : h, [x, 0, Z]); }; return [home(-4.55, PINK), home(4.55, '#6fa0f0'), ...[[-2.2, .2, .82], [2.2, .2, .82], [-6.35, .7, .7], [6.35, .7, .7]].map(([x, z, s]) => kit(root, seasoned(blossom(s), kind), [x, 0, z]))]; };
+    let worn = null; const wear = () => { const now = dress(); if (now === worn) return; worn = now; sets[now] ||= clothe(now); for (const n in sets) sets[n].forEach(g => { g.visible = n === now; }); }; wear();
     const tower = hopper(kit(root, eiffel, [0, 0, Z + .1]));
-    for (const [x, z, s] of [[-2.2, .2, .82], [2.2, .2, .82], [-6.35, .7, .7], [6.35, .7, .7]]) kit(root, blossom(s), [x, 0, z]);
     for (const x of [-3, 3]) kit(root, parislamp, [x, 0, 1.1]).scale.setScalar(.56);
     /* 카페 앞의 둥근 탁자와 의자 */
     kit(root, k => { for (const x of [-5.45, -4.15]) { k.add(cyl(.3, .3, .06, 20), WHITE, { p: [x, .56, .55] }).add(cyl(.04, .04, .54, 8), INK, { p: [x, .28, .55], ...soft }).add(cyl(.07, .05, .1, 10), CORAL, { p: [x, .64, .55], ...soft }); for (const e of [-1, 1]) k.add(cyl(.17, .17, .06, 16), PINK, { p: [x + e * .46, .34, .55] }).add(cyl(.03, .03, .34, 6), INK, { p: [x + e * .46, .17, .55], ...soft }).add(box(.05, .36, .3, .02), PINK, { p: [x + e * .62, .54, .55] }); } });
@@ -420,7 +421,7 @@ const SCENES = {
     const ship = kit(root, bateau, [0, -.42, 2.6]); let rush = 0; hit(ship, () => { rush = 1; }, [3.8, 1.4, 1.2], [0, .5, 0]);
     const doll = hopper(kit(root, k => { frog(k, 0, 0, 0, .95); k.add(ball(.5, 20), RED, { p: [.06, .98, 0], r: [0, 0, -.16], s: [1.15, .42, 1.1] }).add(cyl(.03, .03, .16, 6), INK, { p: [.1, 1.2, 0], ...soft }).add(torus(.42, .1, TAU, 24), BLUE, { p: [0, .16, .02], r: [PI / 2, 0, 0], s: [1.1, 1, 1] }); }, [.95, 0, 1])); hit(doll.g, () => { doll.hop(); burst[1].fire(V(.95, 1.4, 1.1)); }, [1.3, 1.5, 1.2], [0, .6, 0]);
     let wait = 3, sail = 0; return { light: ['#fff3e2', 2.4, '#fff4fb', 1.15], cam: { w: 15.4, h: 13.8, y: 4.75, e: .13 }, tick(dt, t) {
-      flash = max(0, flash - dt * .4); lift = max(0, lift - dt * .45); rush = max(0, rush - dt * .4); if (!calm) sail += dt * (.22 + rush * .9);
+      wear(); flash = max(0, flash - dt * .4); lift = max(0, lift - dt * .45); rush = max(0, rush - dt * .4); if (!calm) sail += dt * (.22 + rush * .9);
       const a = calm ? -.6 : t * .32, up = sin(lift * PI) * 1.6; air.position.set(sin(a) * 3, 7 + sin(a * 2 + .6) * .4 + up, Z + .3 + cos(a) * 2.3); air.rotation.set(0, a * .5, calm ? 0 : -cos(a) * .07 + sin(t * 1.3) * .03);
       far.position.y = 8.6 + (calm ? 0 : sin(t * .5) * .3); ship.position.x = sin(sail) * 4.4; ship.position.y = -.42 + (calm ? 0 : sin(t * 1.7) * .035); ship.rotation.y = cos(sail) >= 0 ? 0 : PI; twinkle(calm ? 1 : t);
       if (!calm && (wait -= dt) < 0) { doll.hop(); wait = 5; } doll.tick(dt); tower.tick(dt); burst.forEach(b => b.tick(dt));

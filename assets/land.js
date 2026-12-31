@@ -22,7 +22,7 @@ const LAND = (() => {
   /* 테마를 고르면 나무, 덤불, 언덕, 풀, 소품 몇 가지를 철에 맞는 것으로 바꿔 놓는다. 값은 theme.js가 준다 */
   let look = null, seat = 0, here = '';   // seat: 몇 번째 구역인지. 역마다 다른 손님이 온다
   const CENTER = { fair: 'gifts', street: 'mailbox', goods: 'bags', atelier: 'brushes' }, LIKE = { goods: 'street', atelier: 'room', window: 'room', hanok: 'fair', paris: 'fair' }, spotOf = kind => look?.spot?.[LIKE[kind] || kind];   // 원래 물건 대신 테마의 것이 놓이는 자리
-  const art = (given, w = 1) => { const dressed = `${given}-${look?.ice ? 'snow' : look?.deck}`, name = look?.swap[given] || (ART[dressed] ? dressed : given); const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
+  const art = (given, w = 1) => { const dressed = `${given}-${look?.ice ? 'snow' : look?.deck || look?.leaf}`, name = look?.swap[given] || (ART[dressed] ? dressed : given); const [x, y, a, b] = ART[name]; return `<image data-art="${name}" x="${x * w}" y="${y}" width="${a * w}" height="${b}" preserveAspectRatio="none"/>`; };
   const edge = (color, w, d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
   /* 하늘 쪽 그림은 구역 위에, 땅은 아래에 붙인다. 넓은 화면에서도 위가 잘리지 않는다 */
   const up = s => `<!--up-->${s}<!--/up-->`, top = s => `<!--top-->${s}<!--/top-->`;   // top은 땅보다 앞에 뜬 것

@@ -179,6 +179,9 @@ export const brushes = k => { put(k, pot(LILAC, .62), 0, 0, 0); for (const [a, c
 
 /* ── 파리 비행 역 ── */
 const IRON = '#c07a4e', IRON2 = '#8a4b34', ROOF = '#5673d8', WALL = '#fff0d6', GOLD = '#f2b84b', BLOSSOM = ['#ffb3cf', '#ffc9de', '#ff9fc3'];
+/* 파리의 나무와 언덕이 철마다 입는 색 [나뭇잎 셋, 풀밭 셋, 뾰족한 나무]. 그림과 무대가 같은 색을 쓴다 */
+const SEASON = { '': [BLOSSOM, ['#8fd8a4', '#a2e0b0', '#b4e8bd'], '#4fb58c'], leaf: [['#6fcf97', '#8fdeab', '#55bd86'], ['#8fd8a4', '#a2e0b0', '#b4e8bd'], '#3fa583'], autumn: [['#ff9f4d', '#ffc256', '#f0804a'], ['#d3dc86', '#dde69a', '#e8eeae'], '#c98a3c'], violet: [['#8468cf', '#9d84e0', '#6d54b8'], ['#a893e2', '#b5a2ea', '#c3b3f0'], '#5d4b9f'], snow: [['#e3eefc', '#ffffff', '#d3e2f7'], ['#e6f0fc', '#f1f7ff', '#ffffff'], '#7fb8b0'] };
+let season = ''; export const seasoned = (make, kind) => k => { season = kind; make(k); season = ''; };
 /* 두 점을 잇는 막대 */
 const beam = (k, a, b, w, c, o = {}) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return k.add(new THREE.BoxGeometry(w, d.length(), w), c, { p: A.addScaledVector(d, .5).toArray(), r: [e.x, e.y, e.z], ...o }); };
 /* 네모난 뿔대. 에펠탑의 위쪽과 망사르드 지붕에 쓴다 */
@@ -258,7 +261,7 @@ const sacre = k => {
 };
 /* 몽마르트르 언덕. 세 단의 풀밭을 돌계단이 오르고, 난간과 꽃밭, 분수, 작은 집들이 있다. 꼭대기에 성당이 선다 */
 export const butte = k => {
-  const STONE = '#f3e8d8', DEEP = '#dccbb4', LAWN = ['#8fd8a4', '#a2e0b0', '#b4e8bd'], Z = .42, T = [[0, 1.15, 6.3, 5.9], [1.15, 1.15, 5, 4.65], [2.3, 1.15, 3.95, 3.6]];
+  const STONE = '#f3e8d8', DEEP = '#dccbb4', [LEAF, LAWN, CONE] = SEASON[season], Z = .42, T = [[0, 1.15, 6.3, 5.9], [1.15, 1.15, 5, 4.65], [2.3, 1.15, 3.95, 3.6]];
   T.forEach(([y, h, r0, r1], j) => {
     k.add(cyl(r1, r0, h, 56), LAWN[j], { p: [0, y + h / 2, 0], s: [1, 1, Z] }).add(cyl(r1 + .06, r1 + .06, .13, 56), STONE, { p: [0, y + h, 0], s: [1, 1, Z] }).add(cyl(r1 - .22, r1 - .22, .15, 56), LAWN[Math.min(2, j + 1)], { p: [0, y + h, 0], s: [1, 1, Z], ...F });
     /* 난간 */
@@ -266,12 +269,12 @@ export const butte = k => {
     for (let i = 1; i < rail.length; i++) if (rail[i][0] - rail[i - 1][0] === 1) beam(k, [rail[i - 1][1][0], y + h + .38, rail[i - 1][1][2]], [rail[i][1][0], y + h + .38, rail[i][1][2]], .09, STONE);
     /* 돌계단. 단마다 조금씩 좁아진다 */
     const w = 1.9 - j * .22, n = 7, zf = r1 * Z - .1; for (let i = 0; i < n; i++) k.add(box(w, h * (i + 1) / n, .15, .015), i % 2 ? STONE : '#fff6e8', { p: [0, y + h * (i + 1) / n / 2, zf + (n - i) * .13], edge: i === 0 });
-    for (const e of [-1, 1]) { const x = e * (w / 2 + .13); beam(k, [x, y + .24, zf + n * .13], [x, y + h + .22, zf], .22, DEEP); k.add(box(.3, .5, .3, .04), STONE, { p: [x, y + .25, zf + n * .13 + .1] }).add(ball(.16, 14), BLOSSOM[1], { p: [x, y + .62, zf + n * .13 + .1] }); }
+    for (const e of [-1, 1]) { const x = e * (w / 2 + .13); beam(k, [x, y + .24, zf + n * .13], [x, y + h + .22, zf], .22, DEEP); k.add(box(.3, .5, .3, .04), STONE, { p: [x, y + .25, zf + n * .13 + .1] }).add(ball(.16, 14), LEAF[1], { p: [x, y + .62, zf + n * .13 + .1] }); }
     /* 비탈의 꽃밭 */
     for (const e of [-1, 1]) for (let i = 0; i < 7; i++) { const a = e * (.36 + i * .1), r = (r0 + r1) / 2 + .02; k.add(ball(.15, 10), [PINK, SUN, WHITE, CORAL][(i + j) % 4], { p: [sin(a) * r, y + h * (.42 + .1 * sin(i * 2)), cos(a) * r * Z + .04], s: [1, .8, .7], ...F }); }
   });
   /* 둥글게 다듬은 나무와 벚나무 */
-  const topiary = (x, y, z, s) => k.add(cyl(.07 * s, .07 * s, .3 * s, 8), IRON2, { p: [x, y + .15 * s, z], ...F }).add(cone(.32 * s, 1.05 * s, 18), '#4fb58c', { p: [x, y + .78 * s, z] });
+  const topiary = (x, y, z, s) => k.add(cyl(.07 * s, .07 * s, .3 * s, 8), IRON2, { p: [x, y + .15 * s, z], ...F }).add(cone(.32 * s, 1.05 * s, 18), CONE, { p: [x, y + .78 * s, z] });
   for (const e of [-1, 1]) { topiary(e * 1.7, 1.2, 2.05, .8); topiary(e * 2.35, 1.2, 1.95, .8); topiary(e * 1.55, 2.35, 1.6, .72); put(k, blossom(.62), e * 5.25, 1.2, .4, 1); put(k, blossom(.56), e * 4.25, 2.35, .3, 1); put(k, blossom(.5), e * 3.1, 3.5, .5, 1); }
   /* 언덕 마을의 작은 집 */
   const hut = (x, y, z, wall, roof, s = 1) => { k.add(box(.95 * s, 1.05 * s, .7 * s, .04), wall, { p: [x, y + .52 * s, z] }).add(gable(1.12 * s, .9 * s, .5 * s), roof, { p: [x, y + 1.04 * s, z] }); for (const q of [-.24, .24]) k.add(box(.2 * s, .28 * s, .05, .02), SUN, { p: [x + q * s, y + .66 * s, z + .36 * s], ...F }); k.add(box(.2 * s, .4 * s, .05, .02), IRON2, { p: [x, y + .22 * s, z + .36 * s], ...F }); };
@@ -280,7 +283,7 @@ export const butte = k => {
   k.add(cyl(1.05, 1.15, .34, 32), STONE, { p: [0, .17, 4.1], s: [1, 1, .6] }).add(cyl(.92, .92, .06, 32), '#8fd3f7', { p: [0, .35, 4.1], s: [1, 1, .6], ...F }).add(cyl(.09, .14, .5, 12), STONE, { p: [0, .55, 4.1] }).add(cyl(.4, .16, .16, 22), STONE, { p: [0, .84, 4.1] }).add(ball(.15, 14), '#d4f0ff', { p: [0, 1.02, 4.1], s: [1, 1.5, 1] });
   put(k, sacre, 0, 3.42, -.35, .92);
 };
-export const blossom = (s = 1) => k => { k.add(cyl(.09 * s, .15 * s, 1.2 * s, 10), IRON2, { p: [0, .6 * s, 0] }); for (const [x, y, z, r, i] of [[-.42, 1.45, 0, .5, 0], [.44, 1.5, .05, .52, 2], [0, 1.95, -.05, .62, 1], [.05, 1.4, .3, .44, 1]]) k.add(ball(r * s, 20), BLOSSOM[i], { p: [x * s, y * s, z * s] }); };
+export const blossom = (s = 1) => k => { k.add(cyl(.09 * s, .15 * s, 1.2 * s, 10), IRON2, { p: [0, .6 * s, 0] }); for (const [x, y, z, r, i] of [[-.42, 1.45, 0, .5, 0], [.44, 1.5, .05, .52, 2], [0, 1.95, -.05, .62, 1], [.05, 1.4, .3, .44, 1]]) k.add(ball(r * s, 20), SEASON[season][0][i], { p: [x * s, y * s, z * s] }); };
 /* 두 등이 달린 파리의 가로등 */
 export const parislamp = k => { k.add(cyl(.2, .28, .3, 16), RIDGE, { p: [0, .15, 0] }).add(cyl(.06, .08, 2.5, 10), RIDGE, { p: [0, 1.5, 0] }).add(box(1, .08, .08, .03), RIDGE, { p: [0, 2.55, 0] }); for (const x of [-.46, .46]) k.add(taper(.2, .2, .34, .34, .42), CREAM, { p: [x, 2.62, 0], glow: true }).add(cone(.25, .2, 4), RIDGE, { p: [x, 3.14, 0], r: [0, PI / 4, 0] }); k.add(ball(.1, 12), GOLD, { p: [0, 2.72, 0] }); };
 /* 센강의 유람선. 뱃머리는 오른쪽이다 */
