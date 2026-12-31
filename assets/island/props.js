@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Kit, box, cyl, ball, torus, star, gable, toon, lamp, line, TAU, INK, WHITE, SUN, CORAL, BLUE, LILAC, PURPLE, MINT, PINK, CREAM, frog } from './island.js';
 import { THEME_PROPS } from './themes.js';
 import * as PLACE from './places.js';
+import * as MARK3D from './marks.js';
 const { PI, sin, cos } = Math, cone = (r, h, n = 18) => new THREE.ConeGeometry(r, h, n);
 const LEAF = ['#57c99a', '#6ad6a8'], NIGHT = ['#6f7cc4', '#8490d6'], ICE = ['#4a92d8', '#67aaea'];
 
@@ -442,9 +443,9 @@ for (const [n, s] of [['hanok0', 1.3], ['hanok1', 1.3], ['hanok2', 1.3], ['dolda
 for (const n of ['hanok0', 'hanok1', 'hanok2', 'doldam', 'jangdok', 'sonamu', 'stonelamp']) PROPS[`${n}-snow`] = [PLACE.snowed(PROPS[n][0]), { ...PROPS[n][1], ...(PROPS[n][1].haze && { haze: ['#dfe8fb', PROPS[n][1].haze[1]] }) }];
 /* 파리 거리. 눈이 쌓이고, 벚나무와 언덕은 여름에 푸르고 가을에 물들고 핼러윈에는 보랏빛이 된다 */
 /* 고양이의 세계여행: 기차가 지나는 명소와 플랫폼의 소품. 명소는 테마의 빛에 물들고, 눈이나 꽃이 내려앉는다 */
-const eiffeltower = PLACE.eiffel, FAR = { ground: false, e: .06, rim: 2.2, ink: far('#8f86dd', .4) }, MARKS = { pagoda: PLACE.pagoda, wat: PLACE.wat, taj: PLACE.taj, pyramids: PLACE.pyramids, mosque: PLACE.mosque, bigben: PLACE.bigben, citybridge: PLACE.citybridge, eiffeltower };
+const eiffeltower = PLACE.eiffel, FAR = { ground: false, e: .06, rim: 2.2, ink: far('#8f86dd', .4) }, MARKS = { pagoda: MARK3D.pagoda, wat: MARK3D.wat, taj: MARK3D.taj, pyramids: MARK3D.pyramids, mosque: MARK3D.mosque, bigben: MARK3D.bigben, citybridge: MARK3D.citybridge, eiffeltower };
 const DUSK = { '': ['#ffe3d6', .14], newyear: ['#ffd28f', .24], seollal: ['#dfe8fb', .22], spring: ['#ffd3e2', .24], summer: ['#d5f4ff', .12], chuseok: ['#ffb766', .3], halloween: ['#8a6fd0', .46], christmas: ['#dfe8fb', .22] };
-for (const n in MARKS) for (const id in DUSK) { const kind = { seollal: 'snow', christmas: 'snow', spring: 'bloom' }[id]; PROPS[id ? `${n}-${id}` : n] = [kind ? PLACE.settled(MARKS[n], kind, kind === 'snow' ? .3 : .42, 1.1) : MARKS[n], { ...FAR, haze: DUSK[id] }]; }
+for (const n in MARKS) for (const id in DUSK) { const kind = { seollal: 'snow', christmas: 'snow', spring: 'bloom' }[id]; PROPS[id ? `${n}-${id}` : n] = [kind === 'bloom' ? PLACE.settled(MARKS[n], kind, .56, .95) : MARKS[n], { ...FAR, haze: DUSK[id], snow: kind === 'snow' }]; }
 Object.assign(PROPS, { worldsign: [PLACE.worldsign, { yaw: -.12, rim: 3 }] });
 /* 광고 거리와 파리의 집은 테마마다 색과 장식까지 갈아입는다. 이름 뒤에 테마 이름이 붙는다 */
 const RIMS = { adtower0: [5, 10.35, 1.8, .55, .17], adtower1: [7, 7.35, 1.8, .55, .17], haus0: [3.4, 4.86, 1.08], haus1: [4.6, 4.86, 1.08], haus2: [3.4, 4.86, 1.08], haus3: [2.3, 4.86, 1.08] }, NIGHTS = { newyear: '#5a4a9e', seollal: '#6f8fd0', spring: '#c98cc0', summer: '#3a93b5', chuseok: '#a8623f', halloween: '#3a2b66', christmas: '#5f8fb0' };
@@ -454,12 +455,17 @@ for (const n of ['blossom', 'butte']) for (const kind of ['leaf', 'autumn', 'vio
 Object.assign(PROPS, THEME_PROPS);
 
 /* 소품마다 한 장씩 굽는다. { 이름: [webp, [x, y, w, h]] } */
+/* 위를 향한 면만 눈으로 희게 덮는다. 덩어리를 얹지 않아 섬세한 건물의 모양이 묻히지 않는다 */
+const white = toon.clone(); white.onBeforeCompile = s => {
+  s.vertexShader = 'varying vec3 up3, at3;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nup3 = mat3(modelMatrix) * normal; at3 = (modelMatrix * vec4(position, 1.)).xyz;');
+  s.fragmentShader = 'varying vec3 up3, at3;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat edge = normalize(up3).y - .44 - .09 * sin(at3.x * 5.3 + at3.y * 2.) - .06 * sin(at3.x * 11.7 - at3.z * 4.); diffuseColor.rgb = mix(diffuseColor.rgb, edge > .07 ? vec3(.97, .985, 1.) : vec3(.6, .68, .93), step(0., edge));');
+};
 export async function bake(only) {
   const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; const out = {};
-  for (const [name, [make, { ground = true, e = .2, yaw = 0, unit = 40, res = 2, rim = 2.4, ink = NEAR, haze, cut, dim = .2 } = {}]] of Object.entries(PROPS)) {
+  for (const [name, [make, { ground = true, e = .2, yaw = 0, unit = 40, res = 2, rim = 2.4, ink = NEAR, haze, cut, snow, dim = .2 } = {}]] of Object.entries(PROPS)) {
     if (only && !only.includes(name)) continue;
-    const scene = new THREE.Scene(), k = new Kit(); make(k); const g = k.build(); g.rotation.y = yaw; scene.add(g);
+    const scene = new THREE.Scene(), k = new Kit(); make(k); const g = k.build(); g.rotation.y = yaw; scene.add(g); if (snow) g.traverse(m => { if (m.material === toon) m.material = white; });
     const sun = new THREE.DirectionalLight('#ffffff', 2.5), sky = new THREE.HemisphereLight('#ffffff', '#e4e2ff', 1); sun.position.set(-12, 24, 18); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0008; sun.shadow.normalBias = .04;
     g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), R = b.getSize(new THREE.Vector3()).length() / 2 + 1.5, mid = b.getCenter(new THREE.Vector3());
     sun.position.add(mid); sun.target.position.copy(mid); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 70 }); scene.add(sun, sun.target, sky);
